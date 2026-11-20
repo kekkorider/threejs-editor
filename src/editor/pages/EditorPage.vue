@@ -27,11 +27,11 @@ const metrics = reactive({ ...readSettings().layout })
 
 function styleVars(): Record<string, string> {
   return {
-    '--left': `${metrics.left}px`,
-    '--right': `${metrics.right}px`,
-    '--bottom': `${metrics.bottom}px`,
-    '--files': `${metrics.files}px`,
-    '--node': `${metrics.node}px`,
+    '--dock-left': `${metrics.left}px`,
+    '--dock-right': `${metrics.right}px`,
+    '--dock-bottom': `${metrics.bottom}px`,
+    '--dock-files': `${metrics.files}px`,
+    '--dock-node': `${metrics.node}px`,
   }
 }
 

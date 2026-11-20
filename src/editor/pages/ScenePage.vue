@@ -28,10 +28,12 @@ useMountedScene(
 </template>
 
 <style>
+@import '../tokens.css';
+
 .scene-page {
   position: relative;
   height: 100%;
-  background: #3a3a3a;
+  background: var(--fill);
 }
 
 .scene-host {
@@ -50,9 +52,9 @@ useMountedScene(
   top: 12px;
   right: 12px;
   z-index: 2;
-  color: #f4f8ff;
-  background: rgba(28, 28, 28, 0.92);
-  border: 1px solid #151515;
+  color: var(--accent-ink);
+  background: var(--float);
+  border: 1px solid var(--float-line);
   border-radius: 5px;
   padding: 6px 10px;
   font: 13px/1 "Segoe UI", "Noto Sans", Ubuntu, sans-serif;
@@ -60,7 +62,7 @@ useMountedScene(
 }
 
 .scene-editor-link:hover {
-  background: #484848;
+  background: var(--button-hover);
 }
 
 .scene-boot-error {
@@ -70,9 +72,9 @@ useMountedScene(
   right: 24px;
   z-index: 2;
   margin: 0;
-  background: #3a2424;
-  border: 1px solid #7a3a3a;
-  color: #ffd7d7;
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-line);
+  color: var(--danger-ink);
   padding: 12px 14px;
   border-radius: 6px;
 }

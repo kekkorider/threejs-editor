@@ -155,7 +155,7 @@ function onScope(name: string, event: Event): void {
 }
 .node-tab.active {
   color: white;
-  background: #3a3a3a;
+  background: var(--fill);
   box-shadow: inset 0 -2px 0 var(--accent);
 }
 .node-body {
@@ -188,7 +188,7 @@ function onScope(name: string, event: Event): void {
 .scope-select {
   height: 22px;
   background: var(--inset);
-  border: 1px solid #121212;
+  border: 1px solid var(--field-border);
   border-radius: 3px;
   color: inherit;
 }
@@ -215,7 +215,7 @@ function onScope(name: string, event: Event): void {
 .node-add input, .node-add select {
   height: 24px;
   background: var(--inset);
-  border: 1px solid #141414;
+  border: 1px solid var(--field-line);
   border-radius: 3px;
   padding: 0 6px;
   min-width: 0;
@@ -237,5 +237,5 @@ function onScope(name: string, event: Event): void {
   white-space: pre;
   user-select: text;
 }
-.signal-block + .signal-block { border-top: 1px solid #262626; }
+.signal-block + .signal-block { border-top: 1px solid var(--section); }
 </style>

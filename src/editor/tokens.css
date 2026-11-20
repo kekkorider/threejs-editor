@@ -1,0 +1,114 @@
+:root {
+  --accent: #569eff;
+  --accent-hover: #6aabff;
+  --accent-line: #3c78c4;
+  --accent-ink: #f4f8ff;
+  --on-accent: #071018;
+  --white: #fff;
+  --black: #000;
+
+  --base: #292929;
+  --chrome: #2e2e2e;
+  --dock: #2b2b2b;
+  --title: #313131;
+  --track: #232323;
+  --tabs: #2a2a2a;
+  --tab: #353535;
+  --tab-active: #3e3e3e;
+  --fill: #3a3a3a;
+  --stage: #202020;
+  --section: #262626;
+  --menu: #2c2c2c;
+  --splitter: #242424;
+  --splitter-hover: #3d5678;
+  --raised: #333;
+  --button: #3c3c3c;
+  --button-hover: #484848;
+  --inset: #1e1e1e;
+  --well: #1b1b1b;
+  --code: #1d1d1d;
+  --gutter: #191919;
+  --shader: #111;
+  --checker: #343434;
+
+  --line: #1a1a1a;
+  --edge: #1c1c1c;
+  --float-line: #151515;
+  --field-line: #141414;
+  --field-border: #121212;
+  --preview-rule: #222;
+  --menu-sep: #444;
+  --scroll: #555;
+
+  --font: #e4e4e4;
+  --font-dim: #a4a4a4;
+  --font-mute: #737373;
+  --code-ink: #e6e6e6;
+  --mute-ink: #e0e0e0;
+  --gutter-ink: color-mix(in srgb, var(--mute-ink) 38%, transparent);
+
+  --danger: #e06a6a;
+  --danger-bg: #3a2424;
+  --danger-line: #7a3a3a;
+  --danger-ink: #ffd7d7;
+  --danger-text: #ffb4b4;
+  --ok: #63c97a;
+  --warn: #e3b341;
+  --warn-text: #f0d39a;
+
+  --x: #f07178;
+  --y: #7dce7a;
+  --z: #6aa8ff;
+  --mesh: #e0943f;
+  --node: #78aef8;
+  --light: #f0d264;
+  --camera: #6ec8e0;
+  --world: #6ec8a0;
+  --body: #3dce7a;
+  --component: #7ec8e3;
+  --scene-file: #7aa2ff;
+  --folder: #d2b56b;
+  --material: #e39b6a;
+  --material-mark: #3d9a78;
+
+  --tool-active: #3a4e68;
+  --tool-active-line: #2c4f7a;
+  --select: color-mix(in srgb, var(--accent) 28%, transparent);
+  --select-hover: color-mix(in srgb, var(--accent) 40%, transparent);
+  --select-line: color-mix(in srgb, var(--accent) 85%, transparent);
+  --select-line-strong: color-mix(in srgb, var(--accent) 95%, transparent);
+  --select-mark: #d6e8ff;
+  --drop: color-mix(in srgb, var(--accent) 16%, transparent);
+  --drop-soft: color-mix(in srgb, var(--accent) 8%, transparent);
+  --row-hover: color-mix(in srgb, var(--white) 4%, transparent);
+  --row-hover-strong: color-mix(in srgb, var(--white) 6%, transparent);
+  --prop-hover: color-mix(in srgb, var(--white) 3%, transparent);
+
+  --float: color-mix(in srgb, var(--edge) 92%, transparent);
+  --float-solid: color-mix(in srgb, var(--edge) 98%, transparent);
+  --chip: color-mix(in srgb, #0c0c0c 72%, transparent);
+  --scrim: color-mix(in srgb, var(--black) 46%, transparent);
+  --shadow: color-mix(in srgb, var(--black) 45%, transparent);
+  --shadow-deep: color-mix(in srgb, var(--black) 50%, transparent);
+  --meta: color-mix(in srgb, var(--white) 78%, transparent);
+  --meta-shadow: color-mix(in srgb, var(--black) 65%, transparent);
+  --marquee: #f7fbff;
+  --marquee-fill: color-mix(in srgb, #2878ff 42%, transparent);
+  --marquee-shade: color-mix(in srgb, #081c40 55%, transparent);
+
+  --tok-k: #ff7085;
+  --tok-f: #57b3ff;
+  --tok-n: #a1ffe0;
+  --tok-s: #ffe9a0;
+  --tok-c: color-mix(in srgb, var(--mute-ink) 45%, transparent);
+  --tok-t: #8ff0c8;
+  --tok-m: #9ecbff;
+
+  --dock-left: 272px;
+  --dock-right: 318px;
+  --dock-bottom: 236px;
+  --dock-files: 200px;
+  --dock-node: 280px;
+  --dock-script: 240px;
+  --bar: 34px;
+}

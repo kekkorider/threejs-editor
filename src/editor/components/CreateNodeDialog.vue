@@ -328,8 +328,8 @@ function onBackdrop(event: PointerEvent): void {
 .dialog-actions input[type="text"] {
   width: 220px;
   height: 28px;
-  background: #1e1e1e;
-  border: 1px solid #121212;
+  background: var(--inset);
+  border: 1px solid var(--field-border);
   border-radius: 3px;
   padding: 0 8px;
 }

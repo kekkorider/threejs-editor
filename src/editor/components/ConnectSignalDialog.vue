@@ -120,7 +120,7 @@ function connect(): void {
 .connect-body select {
   height: 28px;
   background: var(--inset);
-  border: 1px solid #141414;
+  border: 1px solid var(--field-line);
   border-radius: 3px;
   padding: 0 6px;
   color: var(--font);
