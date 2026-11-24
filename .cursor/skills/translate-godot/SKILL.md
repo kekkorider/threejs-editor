@@ -31,12 +31,7 @@ Match Godot's names when the idea is the same (Energy, Look at, File system). Us
 
 Editor UI is Vue single-file components, TypeScript, and plain CSS. Pinia is the store. `/editor` is the only editor page.
 
-| Concern | File |
-| --- | --- |
-| Live Three.js graph | `src/editor/state.ts` |
-| Vue snapshots, menus, history | `src/editor/stores/editor.ts` |
-| Docks and inspector | `src/editor/components/` |
-| Shared chrome | `src/editor/editor.css` |
+Put each new file in the directory from [code-structure](../code-structure/SKILL.md).
 
 Three.js objects stay in `EditorState`. The store keeps plain snapshots. Scene runtime changes still follow [threejs-game-conventions](../threejs-game-conventions/SKILL.md).
 

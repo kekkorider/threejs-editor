@@ -36,7 +36,7 @@ Files in [src/webgl/materials/](../../../src/webgl/materials/) export one `Mesh*
 ## Events, tweens, time
 
 - Module events (load progress, flow changes) use `eventemitter3`, already a dependency.
-- GSAP tweens camera blends and HUD fades only. Per-frame simulation stays on `ctx.getDeltaTime()`.
+- GSAP tweens camera blends and HUD fades only. Per-frame simulation stays on `ctx.getDeltaTime()`. `gsap` is unused in `src`, and ROADMAP.md keeps it. Do not remove the dependency.
 - Input actions shipped by phase 3: `moveForward`, `moveBack`, `moveLeft`, `moveRight`, `jump`.
 
 ## Libraries

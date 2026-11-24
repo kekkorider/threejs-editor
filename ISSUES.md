@@ -1,6 +1,6 @@
 # Issues
 
-Review of the editor against `AGENTS.md`. The items below are resolved.
+Review of the editor against `AGENTS.md`. Resolved items are below. Open items follow.
 
 ## Resolved
 
@@ -34,4 +34,6 @@ Every mounted view is interactive editor UI inside the Vite custom element. Ther
 
 ## Open
 
-None.
+### Scene tree root
+
+Vite warns that `SceneTreeNode` has a non-element root. A runtime directive on that component does not apply. The root is a `<template v-if>` in `src/editor/components/SceneTreeNode.vue`.
