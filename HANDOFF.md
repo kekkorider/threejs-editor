@@ -6,7 +6,7 @@ Godot-style Three.js editor. Continue from `ISSUES.md` and `GODOT.md`. Do not re
 
 Vue 3 + TypeScript + Vite. Client-only. There is no server-component layer. `AI_RULES.md` line about server-side components does not apply.
 
-Boot: `index.html` → `src/main.ts` → `src/editor/element.ts`. The custom element `<threejs-editor>` moves itself to `document.body`, creates one Pinia app, and mounts `EditorPage`. `App.vue`, `router.ts`, and `ScenePage.vue` are not imported. `wiki/Architecture.md` still describes the old `/` and `/editor` router. That page is stale.
+Boot: `index.html` → `src/main.ts` → `src/editor/element.ts`. The custom element `<threejs-editor>` moves itself to `document.body`, creates one Pinia app, and mounts `EditorPage`. `Viewport.vue` mounts the canvas. There is no router.
 
 Published entry is `src/package.ts`, which exports `ThreejsEditor`. Library build: `vite.lib.config.ts`.
 
@@ -75,13 +75,12 @@ Still missing, and only when the editor can actually use them (`GODOT.md` **Not 
 - Physics is crashcat. Turning it on or off, or changing a collision pair, saves and reloads because the world is created with those layers.
 - An empty scene uses the preview sun and preview environment. They are project settings in `settings.json`, not baked nodes.
 - Node 24 and pnpm. `pnpm dev` fails on Node 14. The verified server is `http://127.0.0.1:5173/` with Node 24.
-- `gsap` is unused in `src`, but `ROADMAP.md` keeps it for later camera and UI motion. Do not remove it as part of the dead-router cleanup.
+- `gsap` is unused in `src`. `ROADMAP.md` keeps it for later camera and UI motion. Do not remove it.
 
 ## Known issues
 
 Open items are in `ISSUES.md`.
 
-- Dead route shell: `App.vue`, `router.ts`, `ScenePage.vue`, and the `vue-router` devDependency. `GODOT.md` Conventions and `wiki/Architecture.md` still describe `/` and `/editor`.
 - Dialogs Create New Node, Create Component, and Help have no dialog role, name, or focus move. Close buttons and tree expand buttons are icon-only with no accessible name. Tree and file rows are click-only `div`s. The popup menu has no menu semantics. Toolbar toggles use a CSS class only. Toolbar selects hide the focus ring. Inspector labels are `div`s, so inputs are unnamed.
 - `NodeDock.vue`, `CreateNodeDialog.vue`, `ConnectSignalDialog.vue`, and `Icon.vue` use unscoped `<style>`, so names such as `.text-btn` are global.
 - Below 1100px the docks only shrink to 220px and 250px. The center column is `minmax(0, 1fr)` and can go to zero width.
@@ -89,8 +88,4 @@ Open items are in `ISSUES.md`.
 
 ## Next task
 
-Resolve the dead route shell, then update the two stale docs in the same change.
-
-Keep the running boot: `<threejs-editor>` always mounts `EditorPage`. Remove `App.vue`, `router.ts`, `ScenePage.vue`, and `vue-router` unless `/` and `/editor` are required again. Leave `gsap`. Point `GODOT.md` Conventions and `wiki/Architecture.md` at the custom element, and say `Viewport.vue` is what mounts the canvas.
-
-After that, the keyboard and dialog work in `ISSUES.md` is the next editor task. Do not start skeleton, audio, or import until those issues are closed or explicitly deferred.
+The keyboard and dialog work in `ISSUES.md` is the next editor task. Do not start skeleton, audio, or import until those issues are closed or explicitly deferred.

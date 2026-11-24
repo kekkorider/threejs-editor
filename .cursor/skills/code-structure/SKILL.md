@@ -7,7 +7,7 @@ description: >-
   src/editor/components/icons. Feature components go in src/editor/components/. Docks go in
   src/editor/components/docks. Panels go in src/editor/components/panels.
   Dialogs go in src/editor/components/dialogs. Inspector sections go in
-  src/editor/components/inspector/. Route screens go in src/editor/pages/.
+  src/editor/components/inspector/. The shell page goes in src/editor/pages/.
   State modules stay in src/editor/. The store stays in src/editor/stores/.
   Helpers stay in src/editor/lib/. Scene mount code stays in src/editor/scene/.
   Use when adding, moving, or choosing a path for an editor Vue component, page,
@@ -30,7 +30,7 @@ Use this file before you add or move an editor file. Put the file in one path fr
 | Panel              | `src/editor/components/panels`     |
 | Dialog             | `src/editor/components/dialogs`    |
 | Inspector section  | `src/editor/components/inspector/` |
-| Route screen       | `src/editor/pages/`                |
+| Shell page         | `src/editor/pages/`                |
 | State module       | `src/editor/`                      |
 | Store              | `src/editor/stores/`               |
 | Helper             | `src/editor/lib/`                  |
@@ -54,7 +54,7 @@ A **dialog** is a Vue component that opens over the editor and closes when the a
 
 An **inspector section** is a Vue component that shows one group of inspector properties, or a field that only the inspector uses. `Section.vue`, `PropRow.vue`, `Vec3Field.vue`, and `ResourceSlot.vue` are inspector sections.
 
-A **route screen** is a Vue page on the router. `EditorPage.vue` and `ScenePage.vue` are route screens.
+A **shell page** is the Vue page the custom element mounts. `EditorPage.vue` is the shell page. There is no router.
 
 A **state module** is a TypeScript module for editor state, the scene file, or a related editor rule. It is not a Vue component.
 
@@ -88,7 +88,7 @@ A **helper** is a TypeScript function with no Vue component and no scene object.
 | `BottomPanel.vue`, `OutputPanel.vue`, `HistoryPanel.vue`, or `PhysicsPanel.vue`     | Panel              | `src/editor/components/panels`     |
 | `CreateNodeDialog.vue`, `HelpDialog.vue`, or another dialog                         | Dialog             | `src/editor/components/dialogs`    |
 | `Section.vue`, `PropRow.vue`, or another inspector field                            | Inspector section  | `src/editor/components/inspector/` |
-| `EditorPage.vue` or `ScenePage.vue`                                                 | Route screen       | `src/editor/pages/`                |
+| `EditorPage.vue`                                                                    | Shell page         | `src/editor/pages/`                |
 | Scene file, history, or editor state                                                | State module       | `src/editor/`                      |
 | Pinia editor store                                                                  | Store              | `src/editor/stores/`               |
 | `format.ts` or `scrub.ts`                                                           | Helper             | `src/editor/lib/`                  |

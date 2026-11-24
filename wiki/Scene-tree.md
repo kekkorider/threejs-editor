@@ -50,8 +50,8 @@ Read [[Viewport]].
 Create puts the new node under the selection.
 If nothing valid is selected, the new node goes under the root.
 
-A node that you create stays in the scene when you leave `/editor`.
-Only the editor chrome hides.
+A node that you create stays in the scene.
+There is no route to leave.
 
 ## Filter and folders
 

@@ -6,20 +6,14 @@ The user tasks are on the other pages.
 ## Boot
 
 `index.html` loads `src/main.ts`.
-`main.ts` creates Vue, Pinia, and the router.
-`src/editor/App.vue` renders `router-view`.
+`main.ts` loads the custom element `<threejs-editor>`.
+The element creates Vue and Pinia, then mounts `EditorPage`.
 `vite.config.ts` enables the Vue plugin.
-There is no second HTML page for the editor.
+There is no router and no second HTML page.
 
-| Route | Component |
-| --- | --- |
-| `/` | `src/editor/pages/ScenePage.vue` |
-| `/editor` | `src/editor/pages/EditorPage.vue` |
-
-`ScenePage` calls `useMountedScene`.
-`Viewport.vue` calls `useMountedScene` on `/editor`.
+`Viewport.vue` calls `useMountedScene`.
 The hook is `src/editor/scene/useMountedScene.ts`.
-A generation ticket ignores a late release from an old route.
+A generation ticket ignores a late release from an old mount.
 
 ## One ThreeStart
 

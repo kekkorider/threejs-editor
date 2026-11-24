@@ -22,11 +22,11 @@ When a feature lands, move it from **Not yet** into **Already in place**. Do not
 - A World root.
 - Node kinds: Node, WorldEnvironment, MeshInstance, Camera, DirectionalLight, OmniLight, SpotLight, HemisphereLight. Visible names do not use a `3D` suffix.
 - Add, rename, duplicate, delete, and reparent.
-- Nodes created in the editor stay in the scene when you leave `/editor`.
+- Nodes created in the editor stay in the scene.
 
 ### Viewport
 
-- `/` is the scene. `/editor` mounts the same canvas into the viewport.
+- `Viewport.vue` mounts the canvas in the editor.
 - Grid at an editable position, with visibility, size, divisions, center color, and cell color. It hides outside the editor and while playing.
 - Move, rotate, and scale gizmos, in world or local space, with optional snapping.
 - Camera views: Perspective, Top, Front, Right.
@@ -149,6 +149,6 @@ Build these in an order that keeps the editor usable. A half-wired Godot feature
 
 ## Conventions
 
-- Editor UI lives in `src/editor/` as Vue single-file components, TypeScript, and plain CSS. Pinia is the store. The route `/editor` is the only editor page.
+- Editor UI lives in `src/editor/` as Vue single-file components, TypeScript, and plain CSS. Pinia is the store. The custom element mounts `EditorPage`. `Viewport.vue` mounts the canvas.
 - Three.js objects stay in `EditorState`. The store keeps plain snapshots.
 - Match Godot's names when the idea is the same (Energy, Look at, File system). Use the Three.js name when Godot has no equivalent (TSL, MeshStandardNodeMaterial).

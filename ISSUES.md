@@ -12,13 +12,11 @@ Surface, border, selection, and syntax colors were also repeated as raw values i
 
 Tokens now live in `src/editor/tokens.css` on `:root`. Layout sizes use `--dock-left`, `--dock-right`, `--dock-bottom`, `--dock-files`, `--dock-node`, and `--dock-script`. `--node` is only the kind color. `EditorPage` writes the dock sizes onto the layout variables.
 
-## Open
-
 ### Unused route shell
 
-`index.html` mounts `<threejs-editor>`, which always mounts `EditorPage`. `App.vue`, `router.ts`, and `ScenePage.vue` are never imported. `vue-router` is only used there, and `gsap` is never imported. `gsap` is also listed as a library external in `vite.lib.config.ts`.
+`index.html` mounts `<threejs-editor>`, which mounts `EditorPage`. `App.vue`, `router.ts`, `ScenePage.vue`, and the `vue-router` dependency are removed. `gsap` stays. `ROADMAP.md` reserves it for camera and UI motion, and `vite.lib.config.ts` still lists it as a library external.
 
-Remove those files and both dependencies, or mount the router from `main.ts` again if `/` and `/editor` are still required.
+## Open
 
 ### Keyboard and dialog semantics
 
