@@ -19,15 +19,19 @@
       <div class="dialog-body">
         <div class="dialog-list">
           <input v-model="draft.query" class="filter dialog-filter" placeholder="Filter components" />
-          <div class="tree dialog-nodes">
+          <div class="tree dialog-nodes" role="listbox" aria-label="Components">
             <template v-if="showNew">
               <div class="group-label">New</div>
               <div
                 class="tree-row"
+                role="option"
+                tabindex="0"
+                :aria-selected="isNew"
                 :class="{ selected: isNew }"
                 style="padding-left: 12px"
                 @click="choose('new')"
                 @dblclick="submit"
+                @keydown="onRowKey($event, 'new')"
               >
                 <span class="kind-icon component"><Icon name="component" /></span>
                 <span class="label">Component</span>
@@ -39,17 +43,21 @@
                 v-for="file in files"
                 :key="file.id"
                 class="tree-row"
+                role="option"
+                tabindex="0"
+                :aria-selected="file.id === selectedId"
                 :class="{ selected: file.id === selectedId }"
                 style="padding-left: 12px"
                 draggable="true"
                 @click="choose(file.id)"
                 @dblclick="addExisting"
+                @keydown="onRowKey($event, file.id)"
                 @dragstart="onDragStart($event, file.id)"
                 @dragend="onDragEnd"
               >
                 <span class="kind-icon component"><Icon name="component" /></span>
                 <span class="label">{{ file.name }}</span>
-                <button type="button" class="icon-btn danger row-delete" title="Delete" @click.stop="store.requestDeleteComponent(file.id)">
+                <button type="button" class="icon-btn danger row-delete" title="Delete" aria-label="Delete" @click.stop="store.requestDeleteComponent(file.id)">
                   <Icon name="delete" />
                 </button>
               </div>
@@ -129,6 +137,13 @@ watch(() => draft.name, (name) => {
   if (!isNew.value || sourceDirty.value) return
   draft.source = componentTemplate(identifierName(name))
 })
+
+function onRowKey(event: KeyboardEvent, id: string): void {
+  if (event.target !== event.currentTarget) return
+  if (event.key !== 'Enter' && event.key !== ' ') return
+  event.preventDefault()
+  choose(id)
+}
 
 function choose(id: string): void {
   selectedId.value = id

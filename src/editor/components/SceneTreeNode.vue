@@ -2,11 +2,16 @@
   <template v-if="node && visible">
     <div
       class="tree-row"
+      role="treeitem"
+      tabindex="0"
+      :aria-selected="rowSelected"
+      :aria-expanded="nested ? open : undefined"
       :class="{ selected: rowSelected, current: rowCurrent, 'drop-target': drop }"
       :style="{ paddingLeft: `${6 + depth * 14}px` }"
       :draggable="!node.isRoot"
       :title="node.instancePath ? `Instance of ${node.instancePath}` : undefined"
       @click="onSelect"
+      @keydown="onRowKey"
       @dblclick.stop="store.beginRename(node.id)"
       @contextmenu.prevent="store.openContextMenu(node.id, $event.clientX, $event.clientY)"
       @dragstart="onDragStart"
@@ -16,13 +21,17 @@
       @drop.stop.prevent="acceptDrop"
     >
       <button
+        v-if="nested"
         type="button"
         class="twist"
-        :class="{ empty: !nested, collapsed: !store.expanded.has(node.id) }"
+        :class="{ collapsed: !open }"
+        :aria-expanded="open"
+        :aria-label="open ? 'Collapse' : 'Expand'"
         @click.stop="store.toggleExpanded(node.id)"
       >
         <Icon name="chevron-down" />
       </button>
+      <span v-else class="twist empty" aria-hidden="true"><Icon name="chevron-down" /></span>
       <span class="kind-icon" :class="node.instancePath ? 'scene' : kindClass(node.kind)">
         <Icon :name="node.instancePath ? 'scene' : kindIcon(node.kind)" />
       </span>
@@ -42,6 +51,7 @@
         type="button"
         class="icon-btn script-btn"
         :title="scriptTitle"
+        :aria-label="scriptTitle"
         @click.stop="onScriptClick"
         @dblclick.stop
       >
@@ -54,10 +64,14 @@
         v-show="componentVisible(componentId)"
         :key="componentId"
         class="tree-row"
+        role="treeitem"
+        tabindex="0"
+        :aria-selected="store.selectedComponentId === componentId"
         :class="{ selected: store.selectedComponentId === componentId }"
         :style="{ paddingLeft: `${6 + (depth + 1) * 14}px` }"
         draggable="true"
         @click.stop="store.selectComponent(componentId)"
+        @keydown="onComponentKey($event, componentId)"
         @dblclick.stop="store.editComponent(componentId)"
         @contextmenu.prevent.stop="store.openComponentMenu(componentId, $event.clientX, $event.clientY)"
         @dragstart="onInstanceDrag($event, componentId)"
@@ -66,7 +80,7 @@
         @dragleave="clearDrop"
         @drop.stop.prevent="acceptDrop"
       >
-        <button type="button" class="twist empty"><Icon name="chevron-down" /></button>
+        <span class="twist empty" aria-hidden="true"><Icon name="chevron-down" /></span>
         <span class="kind-icon component"><Icon name="component" /></span>
         <span class="label">{{ store.componentById.get(componentId)?.name }}</span>
       </div>
@@ -126,6 +140,20 @@ function onScriptClick(event: MouseEvent): void {
 
 function onSelect(event: MouseEvent): void {
   store.selectFromTree(props.id, event.shiftKey, event.ctrlKey || event.metaKey)
+}
+
+function onRowKey(event: KeyboardEvent): void {
+  if (event.target !== event.currentTarget) return
+  if (event.key !== 'Enter' && event.key !== ' ') return
+  event.preventDefault()
+  store.selectFromTree(props.id, event.shiftKey, event.ctrlKey || event.metaKey)
+}
+
+function onComponentKey(event: KeyboardEvent, componentId: string): void {
+  if (event.target !== event.currentTarget) return
+  if (event.key !== 'Enter' && event.key !== ' ') return
+  event.preventDefault()
+  store.selectComponent(componentId)
 }
 
 watch(renaming, async (active) => {

@@ -2,11 +2,16 @@
   <div v-if="visible">
     <div
       class="file-row"
+      role="treeitem"
+      tabindex="0"
+      :aria-selected="store.fileSelection.includes(entry.path)"
+      :aria-expanded="entry.kind === 'dir' ? open : undefined"
       :class="{ selected: store.fileSelection.includes(entry.path), 'drop-target': over }"
       :style="{ paddingLeft: `${8 + depth * 14}px` }"
       :title="entry.path"
       draggable="true"
       @click.stop="onClick($event)"
+      @keydown="onRowKey"
       @dblclick.stop="onDoubleClick"
       @contextmenu.prevent.stop="store.openProjectMenu(entry.path, $event.clientX, $event.clientY)"
       @dragstart.stop="onDrag"
@@ -19,6 +24,8 @@
         type="button"
         class="twist"
         :class="{ closed: !open }"
+        :aria-expanded="open"
+        :aria-label="open ? 'Collapse' : 'Expand'"
         @click.stop="store.toggleProjectFolder(entry.path)"
       >
         <Icon name="chevron-down" />
@@ -122,6 +129,13 @@ function onClick(event: MouseEvent): void {
     suppressClick = false
     return
   }
+  store.selectProjectPath(props.entry.path, event.shiftKey, event.ctrlKey || event.metaKey)
+}
+
+function onRowKey(event: KeyboardEvent): void {
+  if (event.target !== event.currentTarget) return
+  if (event.key !== 'Enter' && event.key !== ' ') return
+  event.preventDefault()
   store.selectProjectPath(props.entry.path, event.shiftKey, event.ctrlKey || event.metaKey)
 }
 

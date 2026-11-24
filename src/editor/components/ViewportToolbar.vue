@@ -7,6 +7,8 @@
         type="button"
         class="tool-btn"
         :class="{ active: store.tool === item.id }"
+        :aria-pressed="store.tool === item.id"
+        :aria-label="toolTitle(item)"
         :title="toolTitle(item)"
         @click="store.setTool(item.id)"
       >
@@ -14,10 +16,10 @@
       </button>
     </div>
     <div class="tool-group">
-      <button type="button" class="tool-btn" title="Toggle local/world space" @click="store.toggleSpace()">
+      <button type="button" class="tool-btn" :aria-pressed="store.space === 'local'" aria-label="Toggle local/world space" title="Toggle local/world space" @click="store.toggleSpace()">
         <Icon :name="store.space === 'local' ? 'local' : 'world'" />
       </button>
-      <button type="button" class="tool-btn" :class="{ active: store.snap }" title="Use snap — 0.5 m, 15°, 0.1" @click="store.toggleSnap()">
+      <button type="button" class="tool-btn" :class="{ active: store.snap }" :aria-pressed="store.snap" aria-label="Use snap" title="Use snap — 0.5 m, 15°, 0.1" @click="store.toggleSnap()">
         <Icon name="snap" />
       </button>
     </div>
@@ -44,7 +46,9 @@
         type="button"
         class="tool-btn"
         :class="{ active: store.previewSunEnabled && store.canTogglePreviewSun }"
+        :aria-pressed="store.previewSunEnabled && store.canTogglePreviewSun"
         :disabled="!store.canTogglePreviewSun"
+        :aria-label="sunTitle()"
         :title="sunTitle()"
         @click="store.setPreviewSunEnabled(!(store.previewSunEnabled && store.canTogglePreviewSun))"
       >
@@ -54,7 +58,9 @@
         type="button"
         class="tool-btn"
         :class="{ active: store.previewEnvEnabled && store.canTogglePreviewEnv }"
+        :aria-pressed="store.previewEnvEnabled && store.canTogglePreviewEnv"
         :disabled="!store.canTogglePreviewEnv"
+        :aria-label="envTitle()"
         :title="envTitle()"
         @click="store.setPreviewEnvEnabled(!(store.previewEnvEnabled && store.canTogglePreviewEnv))"
       >
@@ -64,6 +70,8 @@
         type="button"
         class="tool-btn preview-menu-btn"
         :class="{ active: store.previewMenuOpen }"
+        :aria-pressed="store.previewMenuOpen"
+        aria-label="Edit preview sun and environment settings"
         title="Edit preview sun and environment settings"
         @click="openPreviewMenu"
       >

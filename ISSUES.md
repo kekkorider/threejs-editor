@@ -20,14 +20,11 @@ Tokens now live in `src/editor/tokens.css` on `:root`. Layout sizes use `--dock-
 
 Create New Node, Create Component, and Help use `role="dialog"`, `aria-modal="true"`, and a title id. Opening a dialog moves focus to it. Closing it returns focus to the control that opened it. Each close button has the name Close.
 
-## Open
-
 ### Keyboard and dialog semantics
 
-- Scene-tree rows, file rows, and component rows are click-only `div`s. Expand buttons are icon-only and have no name. The popup menu has no menu role or arrow-key behavior.
-- Viewport tool buttons expose their state only through a CSS class. Toolbar `<select>` elements use `outline: none` and `border: 0`, so keyboard focus is invisible.
-- Inspector labels are `div`s, so the color and number inputs are unnamed.
-- `NodeDock.vue`, `CreateNodeDialog.vue`, `ConnectSignalDialog.vue`, and `Icon.vue` ship unscoped `<style>` blocks, so classes such as `.text-btn` are global.
+Scene-tree rows, file rows, and component rows accept Enter and Space. Expand buttons are named Expand or Collapse. The popup menu uses `role="menu"` and moves with the arrow keys. Viewport tool buttons expose `aria-pressed`. Toolbar selects show an accent outline on focus. Inspector labels name the color and number inputs. `NodeDock.vue`, `CreateNodeDialog.vue`, `ConnectSignalDialog.vue`, and `Icon.vue` use scoped style blocks.
+
+## Open
 
 ### Narrow layout
 

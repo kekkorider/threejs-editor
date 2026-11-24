@@ -81,11 +81,9 @@ Still missing, and only when the editor can actually use them (`GODOT.md` **Not 
 
 Open items are in `ISSUES.md`.
 
-- Tree expand buttons are icon-only with no accessible name. Tree and file rows are click-only `div`s. The popup menu has no menu semantics. Toolbar toggles use a CSS class only. Toolbar selects hide the focus ring. Inspector labels are `div`s, so inputs are unnamed.
-- `NodeDock.vue`, `CreateNodeDialog.vue`, `ConnectSignalDialog.vue`, and `Icon.vue` use unscoped `<style>`, so names such as `.text-btn` are global.
 - Below 1100px the docks only shrink to 220px and 250px. The center column is `minmax(0, 1fr)` and can go to zero width.
 - Vite warns that `SceneTreeNode` has a non-element root, so a runtime directive on it does not apply. Pre-existing. Not part of the token change.
 
 ## Next task
 
-The keyboard and dialog work in `ISSUES.md` is the next editor task. Do not start skeleton, audio, or import until those issues are closed or explicitly deferred.
+The narrow layout work in `ISSUES.md` is the next editor task. Do not start skeleton, audio, or import until that issue is closed or explicitly deferred.

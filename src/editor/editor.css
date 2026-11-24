@@ -180,6 +180,10 @@
   color: var(--font);
 }
 .tree-row:hover, .file-row:hover { background: var(--row-hover); }
+.tree-row:focus-visible, .file-row:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
 .tree-row.selected, .file-row.selected {
   background: var(--select);
   box-shadow: inset 0 0 0 1px var(--select-line);
@@ -367,7 +371,10 @@
   background: transparent;
   border: 0;
   color: var(--font);
-  outline: none;
+}
+.tool-group select:focus-visible, .snap-step:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
 }
 .debug-legend {
   position: absolute;
