@@ -79,11 +79,10 @@ Still missing, and only when the editor can actually use them (`GODOT.md` **Not 
 
 ## Known issues
 
-Open items are in `ISSUES.md`.
+Open items are in `ISSUES.md`. That list has no open item.
 
-- Below 1100px the docks only shrink to 220px and 250px. The center column is `minmax(0, 1fr)` and can go to zero width.
 - Vite warns that `SceneTreeNode` has a non-element root, so a runtime directive on it does not apply. Pre-existing. Not part of the token change.
 
 ## Next task
 
-The narrow layout work in `ISSUES.md` is the next editor task. Do not start skeleton, audio, or import until that issue is closed or explicitly deferred.
+The narrow layout issue is closed. Do not start skeleton, audio, or import unless the task asks for that work.

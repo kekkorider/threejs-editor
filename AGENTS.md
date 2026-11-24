@@ -14,7 +14,7 @@ Act as a senior frontend developer.
 - Prefer reusable components when justified.
 - Keep components small and focused.
 - Avoid unnecessary abstractions.
-- Keep components server-side unless interactivity requires client-side code.
+- Keep components server-side unless interactivity requires client-side code. This editor is a client custom element. Every mounted view is interactive, so it stays on the client.
 
 ## Design
 

@@ -1,7 +1,8 @@
 <template>
   <div
+    ref="root"
     class="editor"
-    :class="{ distraction: store.distraction, 'bottom-collapsed': store.bottomCollapsed }"
+    :class="{ distraction: store.distraction, 'bottom-collapsed': store.bottomCollapsed, 'layout-narrow': narrow }"
     :data-screen="store.screen"
     :style="styleVars()"
   >
@@ -75,7 +76,7 @@
 </template>
 
 <script lang="ts" setup>
-import { onBeforeUnmount, onMounted, reactive } from 'vue'
+import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { readSettings, writePanelLayout } from '../projectFs'
 import AssetLibrary from '../components/AssetLibrary.vue'
 import BottomPanel from '../components/panels/BottomPanel.vue'
@@ -99,7 +100,21 @@ import { useEditorStore } from '../stores/editor'
 import '../editor.css'
 
 const store = useEditorStore()
+const root = ref<HTMLElement | null>(null)
 const metrics = reactive({ ...readSettings().layout })
+const MIN_VIEW_WIDTH = 360
+const narrow = ref(isNarrow(window.innerWidth))
+let layoutObserver: ResizeObserver | null = null
+
+function isNarrow(width: number): boolean {
+  return width < metrics.left + metrics.right + 10 + MIN_VIEW_WIDTH
+}
+
+function updateLayout(): void {
+  const width = root.value?.clientWidth ?? window.innerWidth
+  if (width < 1) return
+  narrow.value = isNarrow(width)
+}
 
 function styleVars(): Record<string, string> {
   return {
@@ -134,9 +149,11 @@ function onSplit(event: PointerEvent, axis: 'x' | 'y', apply: (delta: number) =>
   event.preventDefault()
   let last = axis === 'x' ? event.clientX : event.clientY
   const move = (ev: PointerEvent) => {
+    if (axis === 'x' && narrow.value) return
     const now = axis === 'x' ? ev.clientX : ev.clientY
     apply(now - last)
     last = now
+    updateLayout()
   }
   const up = () => {
     window.removeEventListener('pointermove', move)
@@ -160,9 +177,15 @@ function onPointer(event: PointerEvent): void {
 onMounted(() => {
   window.addEventListener('keydown', onKey)
   window.addEventListener('pointerdown', onPointer)
+  if (root.value) {
+    layoutObserver = new ResizeObserver(() => updateLayout())
+    layoutObserver.observe(root.value)
+  }
+  updateLayout()
 })
 
 onBeforeUnmount(() => {
+  layoutObserver?.disconnect()
   window.removeEventListener('keydown', onKey)
   window.removeEventListener('pointerdown', onPointer)
 })

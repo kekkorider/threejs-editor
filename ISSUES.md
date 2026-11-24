@@ -1,6 +1,6 @@
 # Issues
 
-Review of the editor against `AI_RULES.md`. Design tokens are resolved below. The other items are still open.
+Review of the editor against `AGENTS.md`. The items below are resolved.
 
 ## Resolved
 
@@ -24,10 +24,14 @@ Create New Node, Create Component, and Help use `role="dialog"`, `aria-modal="tr
 
 Scene-tree rows, file rows, and component rows accept Enter and Space. Expand buttons are named Expand or Collapse. The popup menu uses `role="menu"` and moves with the arrow keys. Viewport tool buttons expose `aria-pressed`. Toolbar selects show an accent outline on focus. Inspector labels name the color and number inputs. `NodeDock.vue`, `CreateNodeDialog.vue`, `ConnectSignalDialog.vue`, and `Icon.vue` use scoped style blocks.
 
-## Open
-
 ### Narrow layout
 
-Dock columns stay `--dock-left` and `--dock-right` (220px and 250px under 1100px). The center track is `minmax(0, 1fr)`, so a narrow window can leave the 3D view with no width. Add a breakpoint that stacks or hides the docks.
+The old rule under 1100px set the dock columns to 220px and 250px. `EditorPage` writes the saved widths inline, so that rule did not apply. The center track was `minmax(0, 1fr)`. A narrow window could give the 3D view no width.
 
-Every mounted view is interactive editor UI inside the Vite custom element, so there is no server-rendered component to split off.
+The editor now stacks the docks when the window is narrower than the two saved dock widths plus 360px. The 3D view stays at least 240px tall. The docks sit under it, and the page scrolls to them. Game mode and Distraction Free Mode still hide the docks. Screen names stay hidden under 1100px.
+
+Every mounted view is interactive editor UI inside the Vite custom element. There is no server-rendered view to separate. The views stay on the client.
+
+## Open
+
+None.
