@@ -1,10 +1,18 @@
 <template>
   <div class="modal-back" :class="{ 'is-passthrough': dragging }" @pointerdown="onBackdrop">
-    <div class="dialog" @keydown="onKey">
+    <div
+      ref="dialogEl"
+      class="dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="create-component-title"
+      tabindex="-1"
+      @keydown="onKey"
+    >
       <div class="dialog-title">
-        <span>Create Component</span>
+        <span id="create-component-title">Create Component</span>
         <span class="spacer" />
-        <button type="button" class="icon-btn" @click="store.componentOpen = false">
+        <button type="button" class="icon-btn" aria-label="Close" @click="store.componentOpen = false">
           <Icon name="close" />
         </button>
       </div>
@@ -79,13 +87,23 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { COMPONENT_DRAG_PREFIX, componentTemplate, identifierName, markScriptDrag } from '../../behaviors'
 import { useEditorStore } from '../../stores/editor'
 import CodeEditor from '../CodeEditor.vue'
 import Icon from '../icons/Icon.vue'
 
 const store = useEditorStore()
+const dialogEl = ref<HTMLElement | null>(null)
+const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+
+onMounted(() => {
+  void nextTick(() => dialogEl.value?.focus())
+})
+
+onBeforeUnmount(() => {
+  if (returnFocus?.isConnected) returnFocus.focus()
+})
 const selectedId = ref(store.componentFocusId || 'new')
 const sourceDirty = ref(false)
 const error = ref('')

@@ -16,11 +16,14 @@ Tokens now live in `src/editor/tokens.css` on `:root`. Layout sizes use `--dock-
 
 `index.html` mounts `<threejs-editor>`, which mounts `EditorPage`. `App.vue`, `router.ts`, `ScenePage.vue`, and the `vue-router` dependency are removed. `gsap` stays. `ROADMAP.md` reserves it for camera and UI motion, and `vite.lib.config.ts` still lists it as a library external.
 
+### Dialog names and focus
+
+Create New Node, Create Component, and Help use `role="dialog"`, `aria-modal="true"`, and a title id. Opening a dialog moves focus to it. Closing it returns focus to the control that opened it. Each close button has the name Close.
+
 ## Open
 
 ### Keyboard and dialog semantics
 
-- Create New Node, Create Component, and Help are modal backdrops with no `role="dialog"`, no accessible name, and no focus move. Their close buttons are icon-only and have no name.
 - Scene-tree rows, file rows, and component rows are click-only `div`s. Expand buttons are icon-only and have no name. The popup menu has no menu role or arrow-key behavior.
 - Viewport tool buttons expose their state only through a CSS class. Toolbar `<select>` elements use `outline: none` and `border: 0`, so keyboard focus is invisible.
 - Inspector labels are `div`s, so the color and number inputs are unnamed.

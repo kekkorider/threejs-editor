@@ -1,10 +1,17 @@
 <template>
   <div class="modal-back" @pointerdown="onBackdrop">
-    <div class="dialog help">
+    <div
+      ref="dialogEl"
+      class="dialog help"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="help-title"
+      tabindex="-1"
+    >
       <div class="dialog-title">
-        <span>{{ title }}</span>
+        <span id="help-title">{{ title }}</span>
         <span class="spacer" />
-        <button type="button" class="icon-btn" @click="store.closeHelp()">
+        <button type="button" class="icon-btn" aria-label="Close" @click="store.closeHelp()">
           <Icon name="close" />
         </button>
       </div>
@@ -14,12 +21,22 @@
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import Icon from '../icons/Icon.vue'
 import { useEditorStore } from '../../stores/editor'
 import { TSL_HELP } from '../../tsl'
 
 const store = useEditorStore()
+const dialogEl = ref<HTMLElement | null>(null)
+const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+
+onMounted(() => {
+  void nextTick(() => dialogEl.value?.focus())
+})
+
+onBeforeUnmount(() => {
+  if (returnFocus?.isConnected) returnFocus.focus()
+})
 
 const shortcuts = `Ctrl+Z        Undo
 Ctrl+Shift+Z  Redo

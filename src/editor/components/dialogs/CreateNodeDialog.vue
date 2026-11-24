@@ -1,10 +1,18 @@
 <template>
   <div class="modal-back" @pointerdown="onBackdrop">
-    <div class="dialog" @keydown="onKey">
+    <div
+      ref="dialogEl"
+      class="dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="create-node-title"
+      tabindex="-1"
+      @keydown="onKey"
+    >
       <div class="dialog-title">
-        <span>Create New Node</span>
+        <span id="create-node-title">Create New Node</span>
         <span class="spacer" />
-        <button type="button" class="icon-btn" @click="store.createOpen = false">
+        <button type="button" class="icon-btn" aria-label="Close" @click="store.createOpen = false">
           <Icon name="close" />
         </button>
       </div>
@@ -178,7 +186,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import CodeEditor from '../CodeEditor.vue'
 import Icon from '../icons/Icon.vue'
 import { defaultCameraSettings } from '../../camera'
@@ -189,6 +197,16 @@ import { useEditorStore } from '../../stores/editor'
 import { DEFAULT_FLAGS, TSL_PRESETS, presetById, type MaterialSide } from '../../tsl'
 
 const store = useEditorStore()
+const dialogEl = ref<HTMLElement | null>(null)
+const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+
+onMounted(() => {
+  void nextTick(() => dialogEl.value?.focus())
+})
+
+onBeforeUnmount(() => {
+  if (returnFocus?.isConnected) returnFocus.focus()
+})
 const initial = presetById(store.createPreset || 'lit')
 type PickId = NodeKind | 'Material' | 'Geometry'
 const draft = reactive({

@@ -81,7 +81,7 @@ Still missing, and only when the editor can actually use them (`GODOT.md` **Not 
 
 Open items are in `ISSUES.md`.
 
-- Dialogs Create New Node, Create Component, and Help have no dialog role, name, or focus move. Close buttons and tree expand buttons are icon-only with no accessible name. Tree and file rows are click-only `div`s. The popup menu has no menu semantics. Toolbar toggles use a CSS class only. Toolbar selects hide the focus ring. Inspector labels are `div`s, so inputs are unnamed.
+- Tree expand buttons are icon-only with no accessible name. Tree and file rows are click-only `div`s. The popup menu has no menu semantics. Toolbar toggles use a CSS class only. Toolbar selects hide the focus ring. Inspector labels are `div`s, so inputs are unnamed.
 - `NodeDock.vue`, `CreateNodeDialog.vue`, `ConnectSignalDialog.vue`, and `Icon.vue` use unscoped `<style>`, so names such as `.text-btn` are global.
 - Below 1100px the docks only shrink to 220px and 250px. The center column is `minmax(0, 1fr)` and can go to zero width.
 - Vite warns that `SceneTreeNode` has a non-element root, so a runtime directive on it does not apply. Pre-existing. Not part of the token change.
