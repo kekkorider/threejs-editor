@@ -1,4 +1,19 @@
-<script setup lang="ts">
+<template>
+  <button
+    type="button"
+    class="resource-btn"
+    :class="{ dragover: over, empty: !path }"
+    :title="path ?? '[empty]'"
+    @click="emit('click', $event)"
+    @dragover="onOver"
+    @dragleave="over = false"
+    @drop="onDrop"
+  >
+    <span class="label">{{ path ? fileNameOf(path) : '[empty]' }}</span>
+  </button>
+</template>
+
+<script lang="ts" setup>
 import { ref } from 'vue'
 import { RESOURCE_DRAG_TYPE, fileNameOf } from '../../projectFs'
 
@@ -26,18 +41,3 @@ function onDrop(event: DragEvent): void {
   emit('dropPath', path)
 }
 </script>
-
-<template>
-  <button
-    type="button"
-    class="resource-btn"
-    :class="{ dragover: over, empty: !path }"
-    :title="path ?? '[empty]'"
-    @click="emit('click', $event)"
-    @dragover="onOver"
-    @dragleave="over = false"
-    @drop="onDrop"
-  >
-    <span class="label">{{ path ? fileNameOf(path) : '[empty]' }}</span>
-  </button>
-</template>

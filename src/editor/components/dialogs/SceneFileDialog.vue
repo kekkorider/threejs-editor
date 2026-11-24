@@ -1,26 +1,3 @@
-<script setup lang="ts">
-import Icon from '../icons/Icon.vue'
-import { useEditorStore } from '../../stores/editor'
-
-const store = useEditorStore()
-
-function onBackdrop(event: PointerEvent): void {
-  if (event.target === event.currentTarget) store.cancelSceneDialog()
-}
-
-function onKey(event: KeyboardEvent): void {
-  if (event.key === 'Escape') {
-    event.stopPropagation()
-    store.cancelSceneDialog()
-    return
-  }
-  if (event.key === 'Enter' && store.sceneDialog === 'save-as') {
-    event.preventDefault()
-    store.confirmSaveAs()
-  }
-}
-</script>
-
 <template>
   <div v-if="store.sceneDialog" class="modal-back" @pointerdown="onBackdrop">
     <div v-if="store.sceneDialog === 'save-as'" class="dialog warning" role="dialog" aria-labelledby="save-as-title" @keydown="onKey">
@@ -81,3 +58,26 @@ function onKey(event: KeyboardEvent): void {
     </div>
   </div>
 </template>
+
+<script lang="ts" setup>
+import Icon from '../icons/Icon.vue'
+import { useEditorStore } from '../../stores/editor'
+
+const store = useEditorStore()
+
+function onBackdrop(event: PointerEvent): void {
+  if (event.target === event.currentTarget) store.cancelSceneDialog()
+}
+
+function onKey(event: KeyboardEvent): void {
+  if (event.key === 'Escape') {
+    event.stopPropagation()
+    store.cancelSceneDialog()
+    return
+  }
+  if (event.key === 'Enter' && store.sceneDialog === 'save-as') {
+    event.preventDefault()
+    store.confirmSaveAs()
+  }
+}
+</script>

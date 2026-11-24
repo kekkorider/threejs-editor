@@ -1,33 +1,3 @@
-<script setup lang="ts">
-import { computed } from 'vue'
-import { fileNameOf, isMeshFile, isScenePath } from '../projectFs'
-import { useEditorStore } from '../stores/editor'
-import CodeEditor from './CodeEditor.vue'
-import Icon from './icons/Icon.vue'
-
-const store = useEditorStore()
-const active = computed(() => store.openScripts.find((file) => file.id === store.activeScriptId) ?? null)
-const jsonOpen = computed(() => store.editorKind === 'json' && !!store.jsonPath)
-
-function label(path: string): string {
-  const name = fileNameOf(path)
-  if (name.endsWith('.json') && path !== 'res://settings.json') return name.slice(0, -'.json'.length)
-  return name
-}
-
-function iconName(path: string): string {
-  if (isMeshFile(path)) return 'meshfile'
-  if (isScenePath(path)) return 'scene'
-  return 'material'
-}
-
-function iconClass(path: string): string {
-  if (isMeshFile(path)) return 'mesh'
-  if (isScenePath(path)) return 'scene'
-  return 'mat'
-}
-</script>
-
 <template>
   <div class="script-screen">
     <aside class="script-files">
@@ -90,3 +60,33 @@ function iconClass(path: string): string {
     </div>
   </div>
 </template>
+
+<script lang="ts" setup>
+import { computed } from 'vue'
+import { fileNameOf, isMeshFile, isScenePath } from '../projectFs'
+import { useEditorStore } from '../stores/editor'
+import CodeEditor from './CodeEditor.vue'
+import Icon from './icons/Icon.vue'
+
+const store = useEditorStore()
+const active = computed(() => store.openScripts.find((file) => file.id === store.activeScriptId) ?? null)
+const jsonOpen = computed(() => store.editorKind === 'json' && !!store.jsonPath)
+
+function label(path: string): string {
+  const name = fileNameOf(path)
+  if (name.endsWith('.json') && path !== 'res://settings.json') return name.slice(0, -'.json'.length)
+  return name
+}
+
+function iconName(path: string): string {
+  if (isMeshFile(path)) return 'meshfile'
+  if (isScenePath(path)) return 'scene'
+  return 'material'
+}
+
+function iconClass(path: string): string {
+  if (isMeshFile(path)) return 'mesh'
+  if (isScenePath(path)) return 'scene'
+  return 'mat'
+}
+</script>

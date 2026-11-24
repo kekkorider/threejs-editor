@@ -1,16 +1,3 @@
-<script setup lang="ts">
-import { ref, watch } from 'vue'
-import { useEditorStore } from '../stores/editor'
-import Icon from './icons/Icon.vue'
-
-const store = useEditorStore()
-const frame = ref<HTMLIFrameElement | null>(null)
-
-watch(() => [store.shaderOpen, store.shaderMaterialId, store.shaderPlacement] as const, () => {
-  if (frame.value && store.shaderOpen && store.shaderPlacement === 'panel') store.attachShaderFrame(frame.value)
-}, { flush: 'post' })
-</script>
-
 <template>
   <div class="shader-pane">
     <div class="shader-bar">
@@ -40,3 +27,16 @@ watch(() => [store.shaderOpen, store.shaderMaterialId, store.shaderPlacement] as
     <div v-else class="empty-note">Open a material to edit its nodes.</div>
   </div>
 </template>
+
+<script lang="ts" setup>
+import { ref, watch } from 'vue'
+import { useEditorStore } from '../stores/editor'
+import Icon from './icons/Icon.vue'
+
+const store = useEditorStore()
+const frame = ref<HTMLIFrameElement | null>(null)
+
+watch(() => [store.shaderOpen, store.shaderMaterialId, store.shaderPlacement] as const, () => {
+  if (frame.value && store.shaderOpen && store.shaderPlacement === 'panel') store.attachShaderFrame(frame.value)
+}, { flush: 'post' })
+</script>

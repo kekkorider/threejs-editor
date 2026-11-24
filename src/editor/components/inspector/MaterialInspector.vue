@@ -1,25 +1,3 @@
-<script setup lang="ts">
-import type { MaterialSide } from '../../tsl'
-import { useEditorStore } from '../../stores/editor'
-import Icon from '../icons/Icon.vue'
-import PropRow from './PropRow.vue'
-import Section from './Section.vue'
-
-const store = useEditorStore()
-
-function onSide(event: Event): void {
-  const material = store.inspectedMaterial
-  if (!material) return
-  store.setMaterialFlags(material.id, { side: (event.target as HTMLSelectElement).value as MaterialSide })
-}
-
-function onName(event: Event): void {
-  const material = store.inspectedMaterial
-  if (!material) return
-  store.setMaterialName(material.id, (event.target as HTMLInputElement).value)
-}
-</script>
-
 <template>
   <template v-if="store.inspectedMaterial">
     <div class="node-head">
@@ -63,3 +41,25 @@ function onName(event: Event): void {
     </Section>
   </template>
 </template>
+
+<script lang="ts" setup>
+import type { MaterialSide } from '../../tsl'
+import { useEditorStore } from '../../stores/editor'
+import Icon from '../icons/Icon.vue'
+import PropRow from './PropRow.vue'
+import Section from './Section.vue'
+
+const store = useEditorStore()
+
+function onSide(event: Event): void {
+  const material = store.inspectedMaterial
+  if (!material) return
+  store.setMaterialFlags(material.id, { side: (event.target as HTMLSelectElement).value as MaterialSide })
+}
+
+function onName(event: Event): void {
+  const material = store.inspectedMaterial
+  if (!material) return
+  store.setMaterialName(material.id, (event.target as HTMLInputElement).value)
+}
+</script>

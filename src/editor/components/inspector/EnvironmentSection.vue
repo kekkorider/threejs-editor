@@ -1,35 +1,3 @@
-<script setup lang="ts">
-import { computed } from 'vue'
-import { formatNumber } from '../../lib/format'
-import type { AmbientSource, BackgroundMode, EnvironmentNumberField, FogMode } from '../../environment'
-import { useEditorStore } from '../../stores/editor'
-import type { ShadowTypeName } from '../../state'
-import PropRow from './PropRow.vue'
-import Section from './Section.vue'
-
-const store = useEditorStore()
-const node = computed(() => store.selected)
-const env = computed(() => node.value?.environment ?? null)
-const settings = computed(() => env.value?.settings ?? null)
-const query = computed(() => store.inspectorFilter.trim().toLowerCase())
-
-function show(labels: string[]): boolean {
-  if (!query.value) return true
-  return labels.some((label) => label.includes(query.value))
-}
-
-function onNumber(field: EnvironmentNumberField, event: Event): void {
-  const id = node.value?.id
-  if (!id) return
-  store.setEnvironmentNumber(id, field, Number((event.target as HTMLInputElement).value))
-}
-
-const showSkyContribution = computed(() => {
-  const source = settings.value?.ambientSource
-  return source === 'color' || source === 'background'
-})
-</script>
-
 <template>
   <template v-if="node && env && settings && node.kind === 'WorldEnvironment'">
     <p v-if="env.total > 1" class="env-note" :class="env.active ? 'active' : 'inactive'">
@@ -116,3 +84,35 @@ const showSkyContribution = computed(() => {
     </Section>
   </template>
 </template>
+
+<script lang="ts" setup>
+import { computed } from 'vue'
+import { formatNumber } from '../../lib/format'
+import type { AmbientSource, BackgroundMode, EnvironmentNumberField, FogMode } from '../../environment'
+import { useEditorStore } from '../../stores/editor'
+import type { ShadowTypeName } from '../../state'
+import PropRow from './PropRow.vue'
+import Section from './Section.vue'
+
+const store = useEditorStore()
+const node = computed(() => store.selected)
+const env = computed(() => node.value?.environment ?? null)
+const settings = computed(() => env.value?.settings ?? null)
+const query = computed(() => store.inspectorFilter.trim().toLowerCase())
+
+function show(labels: string[]): boolean {
+  if (!query.value) return true
+  return labels.some((label) => label.includes(query.value))
+}
+
+function onNumber(field: EnvironmentNumberField, event: Event): void {
+  const id = node.value?.id
+  if (!id) return
+  store.setEnvironmentNumber(id, field, Number((event.target as HTMLInputElement).value))
+}
+
+const showSkyContribution = computed(() => {
+  const source = settings.value?.ambientSource
+  return source === 'color' || source === 'background'
+})
+</script>

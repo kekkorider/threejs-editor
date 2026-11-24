@@ -1,4 +1,42 @@
-<script setup lang="ts">
+<template>
+  <Section v-if="component && visible" title="Component" section-key="component">
+    <PropRow label="Script">
+      <span class="label">{{ component.path }}</span>
+    </PropRow>
+    <PropRow label="Object">
+      <span class="label">{{ component.nodeName }}</span>
+    </PropRow>
+    <PropRow label="Enabled">
+      <label class="check">
+        <input
+          type="checkbox"
+          :checked="component.enabled"
+          @change="store.setComponentEnabled(component.id, ($event.target as HTMLInputElement).checked)"
+        />
+      </label>
+    </PropRow>
+    <PropRow v-for="param in parameters" :key="param.key" :label="param.key">
+      <label v-if="param.kind === 'boolean'" class="check">
+        <input type="checkbox" :checked="param.value === true" @change="onBoolean(param, $event)" />
+      </label>
+      <select v-else-if="axisChoices(param)" :value="param.value" @change="onString(param, $event)">
+        <option v-for="option in axisChoices(param)" :key="option" :value="option">{{ option }}</option>
+      </select>
+      <input
+        v-else-if="param.kind === 'number'"
+        type="number"
+        :step="Number.isInteger(param.value) ? 1 : 0.01"
+        :value="param.value"
+        @change="onNumber(param, $event)"
+      />
+      <input v-else type="text" :value="param.value" @change="onString(param, $event)" />
+    </PropRow>
+    <div v-if="parameters.length === 0" class="hint">This component has no parameters.</div>
+    <button type="button" class="btn" @click="store.removeComponent(component.id)">Delete</button>
+  </Section>
+</template>
+
+<script lang="ts" setup>
 import { computed } from 'vue'
 import type { ComponentParameter } from '../../behaviors'
 import { useEditorStore } from '../../stores/editor'
@@ -44,41 +82,3 @@ function onBoolean(param: ComponentParameter, event: Event): void {
   store.setComponentParameter(current.id, param.key, (event.target as HTMLInputElement).checked)
 }
 </script>
-
-<template>
-  <Section v-if="component && visible" title="Component" section-key="component">
-    <PropRow label="Script">
-      <span class="label">{{ component.path }}</span>
-    </PropRow>
-    <PropRow label="Object">
-      <span class="label">{{ component.nodeName }}</span>
-    </PropRow>
-    <PropRow label="Enabled">
-      <label class="check">
-        <input
-          type="checkbox"
-          :checked="component.enabled"
-          @change="store.setComponentEnabled(component.id, ($event.target as HTMLInputElement).checked)"
-        />
-      </label>
-    </PropRow>
-    <PropRow v-for="param in parameters" :key="param.key" :label="param.key">
-      <label v-if="param.kind === 'boolean'" class="check">
-        <input type="checkbox" :checked="param.value === true" @change="onBoolean(param, $event)" />
-      </label>
-      <select v-else-if="axisChoices(param)" :value="param.value" @change="onString(param, $event)">
-        <option v-for="option in axisChoices(param)" :key="option" :value="option">{{ option }}</option>
-      </select>
-      <input
-        v-else-if="param.kind === 'number'"
-        type="number"
-        :step="Number.isInteger(param.value) ? 1 : 0.01"
-        :value="param.value"
-        @change="onNumber(param, $event)"
-      />
-      <input v-else type="text" :value="param.value" @change="onString(param, $event)" />
-    </PropRow>
-    <div v-if="parameters.length === 0" class="hint">This component has no parameters.</div>
-    <button type="button" class="btn" @click="store.removeComponent(component.id)">Delete</button>
-  </Section>
-</template>

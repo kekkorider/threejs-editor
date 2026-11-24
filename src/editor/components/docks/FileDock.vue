@@ -1,27 +1,3 @@
-<script setup lang="ts">
-import { computed } from 'vue'
-import { PROJECT_DRAG_TYPE } from '../../projectFs'
-import FileTreeNode from '../FileTreeNode.vue'
-import Icon from '../icons/Icon.vue'
-import { useEditorStore } from '../../stores/editor'
-
-const store = useEditorStore()
-const query = computed(() => store.fileFilter.trim().toLowerCase())
-const empty = computed(() => store.projectTree.length === 0)
-
-function onRootDrop(event: DragEvent): void {
-  const from = event.dataTransfer?.getData(PROJECT_DRAG_TYPE) ?? ''
-  if (!from) return
-  event.preventDefault()
-  store.moveProjectEntry(from, 'res://')
-}
-
-function onRootOver(event: DragEvent): void {
-  if (!event.dataTransfer || ![...event.dataTransfer.types].includes(PROJECT_DRAG_TYPE)) return
-  event.preventDefault()
-}
-</script>
-
 <template>
   <section class="dock files-dock">
     <div class="dock-title">File system</div>
@@ -54,3 +30,27 @@ function onRootOver(event: DragEvent): void {
     </div>
   </section>
 </template>
+
+<script lang="ts" setup>
+import { computed } from 'vue'
+import { PROJECT_DRAG_TYPE } from '../../projectFs'
+import FileTreeNode from '../FileTreeNode.vue'
+import Icon from '../icons/Icon.vue'
+import { useEditorStore } from '../../stores/editor'
+
+const store = useEditorStore()
+const query = computed(() => store.fileFilter.trim().toLowerCase())
+const empty = computed(() => store.projectTree.length === 0)
+
+function onRootDrop(event: DragEvent): void {
+  const from = event.dataTransfer?.getData(PROJECT_DRAG_TYPE) ?? ''
+  if (!from) return
+  event.preventDefault()
+  store.moveProjectEntry(from, 'res://')
+}
+
+function onRootOver(event: DragEvent): void {
+  if (!event.dataTransfer || ![...event.dataTransfer.types].includes(PROJECT_DRAG_TYPE)) return
+  event.preventDefault()
+}
+</script>

@@ -1,21 +1,3 @@
-<script setup lang="ts">
-import { ref } from 'vue'
-import { starter } from '../../webgl'
-import { useMountedScene } from '../scene/useMountedScene'
-import { useEditorStore } from '../stores/editor'
-import ViewportToolbar from './ViewportToolbar.vue'
-
-const store = useEditorStore()
-const host = ref<HTMLDivElement | null>(null)
-
-useMountedScene(
-  host,
-  () => store.attach(starter),
-  (error) => store.failBoot(error),
-  () => store.hideChrome(),
-)
-</script>
-
 <template>
   <div class="viewport-wrap">
     <div ref="host" class="viewport" />
@@ -46,3 +28,21 @@ useMountedScene(
     <div v-if="store.bootError" class="boot-error">The 3D viewport failed to start. {{ store.bootError }}</div>
   </div>
 </template>
+
+<script lang="ts" setup>
+import { ref } from 'vue'
+import { starter } from '../../webgl'
+import { useMountedScene } from '../scene/useMountedScene'
+import { useEditorStore } from '../stores/editor'
+import ViewportToolbar from './ViewportToolbar.vue'
+
+const store = useEditorStore()
+const host = ref<HTMLDivElement | null>(null)
+
+useMountedScene(
+  host,
+  () => store.attach(starter),
+  (error) => store.failBoot(error),
+  () => store.hideChrome(),
+)
+</script>

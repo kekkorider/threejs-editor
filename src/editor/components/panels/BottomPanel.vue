@@ -1,14 +1,3 @@
-<script setup lang="ts">
-import HistoryPanel from './HistoryPanel.vue'
-import OutputPanel from './OutputPanel.vue'
-import PhysicsPanel from './PhysicsPanel.vue'
-import ShaderGraphWindow from '../ShaderGraphWindow.vue'
-import TslEditor from '../TslEditor.vue'
-import { useEditorStore } from '../../stores/editor'
-
-const store = useEditorStore()
-</script>
-
 <template>
   <section class="bottom">
     <div class="bottom-tabs">
@@ -27,3 +16,14 @@ const store = useEditorStore()
     </div>
   </section>
 </template>
+
+<script lang="ts" setup>
+import HistoryPanel from './HistoryPanel.vue'
+import OutputPanel from './OutputPanel.vue'
+import PhysicsPanel from './PhysicsPanel.vue'
+import ShaderGraphWindow from '../ShaderGraphWindow.vue'
+import TslEditor from '../TslEditor.vue'
+import { useEditorStore } from '../../stores/editor'
+
+const store = useEditorStore()
+</script>

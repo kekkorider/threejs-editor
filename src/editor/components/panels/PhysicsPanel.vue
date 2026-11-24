@@ -1,27 +1,3 @@
-<script setup lang="ts">
-import { useEditorStore } from '../../stores/editor'
-import type { PhysicsWorldSettings } from '../../physicsSettings'
-
-const store = useEditorStore()
-
-function writeNumber(
-  event: Event,
-  apply: (world: PhysicsWorldSettings, value: number) => void,
-): void {
-  const value = Number((event.target as HTMLInputElement).value)
-  if (!Number.isFinite(value)) return
-  store.editPhysicsWorld((world) => apply(world, value))
-}
-
-function writeFlag(
-  event: Event,
-  apply: (world: PhysicsWorldSettings, value: boolean) => void,
-): void {
-  const value = (event.target as HTMLInputElement).checked
-  store.editPhysicsWorld((world) => apply(world, value))
-}
-</script>
-
 <template>
   <div class="physics-panel">
     <section>
@@ -195,3 +171,27 @@ function writeFlag(
     </section>
   </div>
 </template>
+
+<script lang="ts" setup>
+import { useEditorStore } from '../../stores/editor'
+import type { PhysicsWorldSettings } from '../../physicsSettings'
+
+const store = useEditorStore()
+
+function writeNumber(
+  event: Event,
+  apply: (world: PhysicsWorldSettings, value: number) => void,
+): void {
+  const value = Number((event.target as HTMLInputElement).value)
+  if (!Number.isFinite(value)) return
+  store.editPhysicsWorld((world) => apply(world, value))
+}
+
+function writeFlag(
+  event: Event,
+  apply: (world: PhysicsWorldSettings, value: boolean) => void,
+): void {
+  const value = (event.target as HTMLInputElement).checked
+  store.editPhysicsWorld((world) => apply(world, value))
+}
+</script>

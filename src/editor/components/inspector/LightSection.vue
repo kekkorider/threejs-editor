@@ -1,4 +1,56 @@
-<script setup lang="ts">
+<template>
+  <Section v-if="node && light" title="Light" section-key="light">
+    <PropRow label="Color" :reset="() => resetField('color')">
+      <input type="color" :value="light.color" @input="store.setLightColor(node.id, ($event.target as HTMLInputElement).value)" />
+    </PropRow>
+    <PropRow label="Energy" :reset="() => resetField('intensity')">
+      <input type="number" min="0" max="50" step="0.1" :value="formatNumber(light.intensity)" @change="commit((value) => store.setLightIntensity(node!.id, value), $event)" />
+    </PropRow>
+    <PropRow v-if="light.ground !== null" label="Ground" :reset="() => resetField('ground')">
+      <input type="color" :value="light.ground" @input="store.setLightColor(node.id, ($event.target as HTMLInputElement).value, 'ground')" />
+    </PropRow>
+    <PropRow v-if="light.lookAt" label="Look at" :reset="resetEnabled">
+      <label class="check">
+        <input type="checkbox" :checked="light.lookAt.enabled" @change="store.setLookAtEnabled(node.id, ($event.target as HTMLInputElement).checked)" />
+      </label>
+    </PropRow>
+    <PropRow v-if="light.lookAt?.enabled" label="Target" :reset="resetTarget">
+      <div class="vec3">
+        <template v-for="axis in (['x', 'y', 'z'] as const)" :key="axis">
+          <span class="axis" :class="axis">{{ axis }}</span>
+          <input
+            type="number"
+            step="0.1"
+            data-look="1"
+            :data-axis="axis"
+            :value="target[axis]"
+            @change="writeTarget(axis, Number(($event.target as HTMLInputElement).value))"
+          />
+        </template>
+      </div>
+    </PropRow>
+    <div v-if="light.lookAt && !light.lookAt.enabled" class="hint">Look at is off. Rotate the node to aim it.</div>
+    <div v-else-if="light.lookAt?.enabled" class="hint">The light aims at the target point.</div>
+  </Section>
+  <Section v-if="node && light && light.range !== null && light.angle === null" title="Omni" section-key="omni">
+    <PropRow label="Range" :reset="() => resetField('range')">
+      <input type="number" min="0" max="200" step="0.1" :value="formatNumber(light.range)" @change="commit((value) => store.setLightRange(node!.id, value), $event)" />
+    </PropRow>
+  </Section>
+  <Section v-if="node && light && light.angle !== null" title="Spot" section-key="spot">
+    <PropRow label="Range" :reset="() => resetField('range')">
+      <input type="number" min="0" max="200" step="0.1" :value="formatNumber(light.range ?? 0)" @change="commit((value) => store.setLightRange(node!.id, value), $event)" />
+    </PropRow>
+    <PropRow label="Angle" :reset="() => resetField('angle')">
+      <input type="number" min="1" max="90" step="1" :value="formatNumber(light.angle)" @change="commit((value) => store.setSpotAngle(node!.id, value), $event)" />
+    </PropRow>
+    <PropRow label="Penumbra" :reset="() => resetField('penumbra')">
+      <input type="number" min="0" max="1" step="0.01" :value="formatNumber(light.penumbra ?? 0)" @change="commit((value) => store.setSpotPenumbra(node!.id, value), $event)" />
+    </PropRow>
+  </Section>
+</template>
+
+<script lang="ts" setup>
 import { computed, ref, watch } from 'vue'
 import { formatNumber } from '../../lib/format'
 import { useEditorStore } from '../../stores/editor'
@@ -53,55 +105,3 @@ function resetField(field: 'color' | 'ground' | 'intensity' | 'range' | 'angle' 
   if (id) store.resetLight(id, field)
 }
 </script>
-
-<template>
-  <Section v-if="node && light" title="Light" section-key="light">
-    <PropRow label="Color" :reset="() => resetField('color')">
-      <input type="color" :value="light.color" @input="store.setLightColor(node.id, ($event.target as HTMLInputElement).value)" />
-    </PropRow>
-    <PropRow label="Energy" :reset="() => resetField('intensity')">
-      <input type="number" min="0" max="50" step="0.1" :value="formatNumber(light.intensity)" @change="commit((value) => store.setLightIntensity(node!.id, value), $event)" />
-    </PropRow>
-    <PropRow v-if="light.ground !== null" label="Ground" :reset="() => resetField('ground')">
-      <input type="color" :value="light.ground" @input="store.setLightColor(node.id, ($event.target as HTMLInputElement).value, 'ground')" />
-    </PropRow>
-    <PropRow v-if="light.lookAt" label="Look at" :reset="resetEnabled">
-      <label class="check">
-        <input type="checkbox" :checked="light.lookAt.enabled" @change="store.setLookAtEnabled(node.id, ($event.target as HTMLInputElement).checked)" />
-      </label>
-    </PropRow>
-    <PropRow v-if="light.lookAt?.enabled" label="Target" :reset="resetTarget">
-      <div class="vec3">
-        <template v-for="axis in (['x', 'y', 'z'] as const)" :key="axis">
-          <span class="axis" :class="axis">{{ axis }}</span>
-          <input
-            type="number"
-            step="0.1"
-            data-look="1"
-            :data-axis="axis"
-            :value="target[axis]"
-            @change="writeTarget(axis, Number(($event.target as HTMLInputElement).value))"
-          />
-        </template>
-      </div>
-    </PropRow>
-    <div v-if="light.lookAt && !light.lookAt.enabled" class="hint">Look at is off. Rotate the node to aim it.</div>
-    <div v-else-if="light.lookAt?.enabled" class="hint">The light aims at the target point.</div>
-  </Section>
-  <Section v-if="node && light && light.range !== null && light.angle === null" title="Omni" section-key="omni">
-    <PropRow label="Range" :reset="() => resetField('range')">
-      <input type="number" min="0" max="200" step="0.1" :value="formatNumber(light.range)" @change="commit((value) => store.setLightRange(node!.id, value), $event)" />
-    </PropRow>
-  </Section>
-  <Section v-if="node && light && light.angle !== null" title="Spot" section-key="spot">
-    <PropRow label="Range" :reset="() => resetField('range')">
-      <input type="number" min="0" max="200" step="0.1" :value="formatNumber(light.range ?? 0)" @change="commit((value) => store.setLightRange(node!.id, value), $event)" />
-    </PropRow>
-    <PropRow label="Angle" :reset="() => resetField('angle')">
-      <input type="number" min="1" max="90" step="1" :value="formatNumber(light.angle)" @change="commit((value) => store.setSpotAngle(node!.id, value), $event)" />
-    </PropRow>
-    <PropRow label="Penumbra" :reset="() => resetField('penumbra')">
-      <input type="number" min="0" max="1" step="0.01" :value="formatNumber(light.penumbra ?? 0)" @change="commit((value) => store.setSpotPenumbra(node!.id, value), $event)" />
-    </PropRow>
-  </Section>
-</template>

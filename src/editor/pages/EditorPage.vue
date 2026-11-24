@@ -1,4 +1,80 @@
-<script setup lang="ts">
+<template>
+  <div
+    class="editor"
+    :class="{ distraction: store.distraction, 'bottom-collapsed': store.bottomCollapsed }"
+    :data-screen="store.screen"
+    :style="styleVars()"
+  >
+    <TopBar />
+    <div class="workspace">
+      <aside class="docks left">
+        <SceneDock />
+        <div
+          class="splitter h"
+          @pointerdown="onSplit($event, 'y', (delta) => { metrics.files = clamp(metrics.files - delta, 90, 420) })"
+        />
+        <FileDock />
+      </aside>
+      <div
+        class="splitter x"
+        @pointerdown="onSplit($event, 'x', (delta) => { metrics.left = clamp(metrics.left + delta, 180, 520) })"
+      />
+      <div class="center">
+        <div class="scene-tabs">
+          <button type="button" class="scene-tab active" :title="store.scenePath">
+            <Icon name="scene" /> {{ store.sceneLabel }}
+          </button>
+          <span class="spacer" />
+          <button type="button" class="icon-btn distraction" title="Distraction Free Mode" @click="store.distraction = !store.distraction">
+            <Icon name="expand" />
+          </button>
+        </div>
+        <div class="center-body">
+          <div class="stage">
+            <Viewport />
+            <div class="placeholder script-stage screen-script">
+              <ScriptScreen />
+            </div>
+            <AssetLibrary />
+          </div>
+          <div
+            class="splitter y"
+            @pointerdown="onSplit($event, 'y', (delta) => { store.bottomCollapsed = false; metrics.bottom = clamp(metrics.bottom - delta, 120, 520) })"
+          />
+          <BottomPanel />
+        </div>
+      </div>
+      <div
+        class="splitter x"
+        @pointerdown="onSplit($event, 'x', (delta) => { metrics.right = clamp(metrics.right - delta, 220, 560) })"
+      />
+      <aside class="docks right">
+        <InspectorDock />
+        <div
+          class="splitter h"
+          @pointerdown="onSplit($event, 'y', (delta) => { metrics.node = clamp(metrics.node - delta, 120, nodeMax()) })"
+        />
+        <NodeDock />
+      </aside>
+    </div>
+    <PopupMenu
+      v-if="store.popup"
+      :x="store.popup.x"
+      :y="store.popup.y"
+      :align-start="store.popup.alignStart"
+      :items="store.popup.items"
+    />
+    <SceneFileDialog />
+    <ConnectSignalDialog />
+    <CreateNodeDialog v-if="store.createOpen" :key="store.createNonce" />
+    <CreateComponentDialog v-if="store.componentOpen" :key="store.componentNonce" />
+    <ComponentWarning />
+    <PhysicsBodiesWarning />
+    <HelpDialog v-if="store.helpTopic" />
+  </div>
+</template>
+
+<script lang="ts" setup>
 import { onBeforeUnmount, onMounted, reactive } from 'vue'
 import { readSettings, writePanelLayout } from '../projectFs'
 import AssetLibrary from '../components/AssetLibrary.vue'
@@ -91,79 +167,3 @@ onBeforeUnmount(() => {
   window.removeEventListener('pointerdown', onPointer)
 })
 </script>
-
-<template>
-  <div
-    class="editor"
-    :class="{ distraction: store.distraction, 'bottom-collapsed': store.bottomCollapsed }"
-    :data-screen="store.screen"
-    :style="styleVars()"
-  >
-    <TopBar />
-    <div class="workspace">
-      <aside class="docks left">
-        <SceneDock />
-        <div
-          class="splitter h"
-          @pointerdown="onSplit($event, 'y', (delta) => { metrics.files = clamp(metrics.files - delta, 90, 420) })"
-        />
-        <FileDock />
-      </aside>
-      <div
-        class="splitter x"
-        @pointerdown="onSplit($event, 'x', (delta) => { metrics.left = clamp(metrics.left + delta, 180, 520) })"
-      />
-      <div class="center">
-        <div class="scene-tabs">
-          <button type="button" class="scene-tab active" :title="store.scenePath">
-            <Icon name="scene" /> {{ store.sceneLabel }}
-          </button>
-          <span class="spacer" />
-          <button type="button" class="icon-btn distraction" title="Distraction Free Mode" @click="store.distraction = !store.distraction">
-            <Icon name="expand" />
-          </button>
-        </div>
-        <div class="center-body">
-          <div class="stage">
-            <Viewport />
-            <div class="placeholder script-stage screen-script">
-              <ScriptScreen />
-            </div>
-            <AssetLibrary />
-          </div>
-          <div
-            class="splitter y"
-            @pointerdown="onSplit($event, 'y', (delta) => { store.bottomCollapsed = false; metrics.bottom = clamp(metrics.bottom - delta, 120, 520) })"
-          />
-          <BottomPanel />
-        </div>
-      </div>
-      <div
-        class="splitter x"
-        @pointerdown="onSplit($event, 'x', (delta) => { metrics.right = clamp(metrics.right - delta, 220, 560) })"
-      />
-      <aside class="docks right">
-        <InspectorDock />
-        <div
-          class="splitter h"
-          @pointerdown="onSplit($event, 'y', (delta) => { metrics.node = clamp(metrics.node - delta, 120, nodeMax()) })"
-        />
-        <NodeDock />
-      </aside>
-    </div>
-    <PopupMenu
-      v-if="store.popup"
-      :x="store.popup.x"
-      :y="store.popup.y"
-      :align-start="store.popup.alignStart"
-      :items="store.popup.items"
-    />
-    <SceneFileDialog />
-    <ConnectSignalDialog />
-    <CreateNodeDialog v-if="store.createOpen" :key="store.createNonce" />
-    <CreateComponentDialog v-if="store.componentOpen" :key="store.componentNonce" />
-    <ComponentWarning />
-    <PhysicsBodiesWarning />
-    <HelpDialog v-if="store.helpTopic" />
-  </div>
-</template>

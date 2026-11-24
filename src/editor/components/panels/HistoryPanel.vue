@@ -1,9 +1,3 @@
-<script setup lang="ts">
-import { useEditorStore } from '../../stores/editor'
-
-const store = useEditorStore()
-</script>
-
 <template>
   <div class="history">
     <div v-if="store.historyEntries.length === 0" class="empty-note">
@@ -33,3 +27,9 @@ const store = useEditorStore()
     </template>
   </div>
 </template>
+
+<script lang="ts" setup>
+import { useEditorStore } from '../../stores/editor'
+
+const store = useEditorStore()
+</script>

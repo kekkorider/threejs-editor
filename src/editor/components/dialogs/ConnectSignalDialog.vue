@@ -1,4 +1,46 @@
-<script setup lang="ts">
+<template>
+  <div v-if="draft" class="modal-back" @pointerdown="onBackdrop">
+    <div class="dialog connect-signal" role="dialog" aria-label="Connect signal">
+      <div class="dialog-title">
+        <span>Connect {{ draft.signal }}</span>
+        <span class="spacer" />
+        <button type="button" class="icon-btn" @click="close">
+          <Icon name="close" />
+        </button>
+      </div>
+      <div class="connect-body">
+        <label>
+          <span>Target node</span>
+          <select v-model="targetId">
+            <option v-for="target in targets" :key="target.id" :value="target.id">{{ target.label }}</option>
+          </select>
+        </label>
+        <label>
+          <span>Component</span>
+          <select v-model="componentId">
+            <option v-if="components.length === 0" value="">No component</option>
+            <option v-for="component in components" :key="component.id" :value="component.id">{{ component.name }}</option>
+          </select>
+        </label>
+        <label>
+          <span>Method</span>
+          <select v-model="method">
+            <option v-if="methods.length === 0" value="">No method</option>
+            <option v-for="name in methods" :key="name" :value="name">{{ name }}</option>
+          </select>
+        </label>
+        <p v-if="store.signalError" class="node-error">{{ store.signalError }}</p>
+      </div>
+      <div class="dialog-actions">
+        <span class="spacer" />
+        <button type="button" class="btn" @click="close">Cancel</button>
+        <button type="button" class="btn primary" :disabled="!method || !componentName" @click="connect">Connect</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script lang="ts" setup>
 import { computed, ref, watch } from 'vue'
 import Icon from '../icons/Icon.vue'
 import { useEditorStore } from '../../stores/editor'
@@ -58,49 +100,7 @@ function connect(): void {
 }
 </script>
 
-<template>
-  <div v-if="draft" class="modal-back" @pointerdown="onBackdrop">
-    <div class="dialog connect-signal" role="dialog" aria-label="Connect signal">
-      <div class="dialog-title">
-        <span>Connect {{ draft.signal }}</span>
-        <span class="spacer" />
-        <button type="button" class="icon-btn" @click="close">
-          <Icon name="close" />
-        </button>
-      </div>
-      <div class="connect-body">
-        <label>
-          <span>Target node</span>
-          <select v-model="targetId">
-            <option v-for="target in targets" :key="target.id" :value="target.id">{{ target.label }}</option>
-          </select>
-        </label>
-        <label>
-          <span>Component</span>
-          <select v-model="componentId">
-            <option v-if="components.length === 0" value="">No component</option>
-            <option v-for="component in components" :key="component.id" :value="component.id">{{ component.name }}</option>
-          </select>
-        </label>
-        <label>
-          <span>Method</span>
-          <select v-model="method">
-            <option v-if="methods.length === 0" value="">No method</option>
-            <option v-for="name in methods" :key="name" :value="name">{{ name }}</option>
-          </select>
-        </label>
-        <p v-if="store.signalError" class="node-error">{{ store.signalError }}</p>
-      </div>
-      <div class="dialog-actions">
-        <span class="spacer" />
-        <button type="button" class="btn" @click="close">Cancel</button>
-        <button type="button" class="btn primary" :disabled="!method || !componentName" @click="connect">Connect</button>
-      </div>
-    </div>
-  </div>
-</template>
-
-<style>
+<style scoped>
 .dialog.connect-signal {
   width: min(440px, calc(100vw - 48px));
   height: auto;

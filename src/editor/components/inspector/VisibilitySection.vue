@@ -1,18 +1,3 @@
-<script setup lang="ts">
-import { computed } from 'vue'
-import { useEditorStore } from '../../stores/editor'
-import PropRow from './PropRow.vue'
-import Section from './Section.vue'
-
-const store = useEditorStore()
-const node = computed(() => store.selected)
-const query = computed(() => store.inspectorFilter.trim().toLowerCase())
-const visible = computed(() => {
-  if (!query.value) return true
-  return ['visible', 'shadow', 'visibility'].some((label) => label.includes(query.value))
-})
-</script>
-
 <template>
   <Section v-if="node && visible && node.kind !== 'WorldEnvironment'" title="Visibility" section-key="visibility">
     <PropRow v-if="node.castShadow !== null" label="Cast Shadow" :reset="() => store.resetCastShadow(node.id)">
@@ -32,3 +17,18 @@ const visible = computed(() => {
     </PropRow>
   </Section>
 </template>
+
+<script lang="ts" setup>
+import { computed } from 'vue'
+import { useEditorStore } from '../../stores/editor'
+import PropRow from './PropRow.vue'
+import Section from './Section.vue'
+
+const store = useEditorStore()
+const node = computed(() => store.selected)
+const query = computed(() => store.inspectorFilter.trim().toLowerCase())
+const visible = computed(() => {
+  if (!query.value) return true
+  return ['visible', 'shadow', 'visibility'].some((label) => label.includes(query.value))
+})
+</script>

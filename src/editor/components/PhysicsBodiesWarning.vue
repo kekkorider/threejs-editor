@@ -1,14 +1,3 @@
-<script setup lang="ts">
-import { useEditorStore } from '../stores/editor'
-
-const store = useEditorStore()
-
-function onBackdrop(event: PointerEvent): void {
-  if (event.target !== event.currentTarget) return
-  if (store.physicsWarning?.mode === 'info') store.dismissPhysicsWarning()
-}
-</script>
-
 <template>
   <div v-if="store.physicsWarning" class="modal-back warning-back" @pointerdown="onBackdrop">
     <div class="dialog warning" role="alertdialog" aria-labelledby="physics-warning-title">
@@ -39,3 +28,14 @@ function onBackdrop(event: PointerEvent): void {
     </div>
   </div>
 </template>
+
+<script lang="ts" setup>
+import { useEditorStore } from '../stores/editor'
+
+const store = useEditorStore()
+
+function onBackdrop(event: PointerEvent): void {
+  if (event.target !== event.currentTarget) return
+  if (store.physicsWarning?.mode === 'info') store.dismissPhysicsWarning()
+}
+</script>

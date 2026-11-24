@@ -1,15 +1,3 @@
-<script setup lang="ts">
-import CodeEditor from './CodeEditor.vue'
-import { TSL_PRESETS } from '../tsl'
-import { useEditorStore } from '../stores/editor'
-
-const store = useEditorStore()
-
-function onPreset(event: Event): void {
-  store.applyBoundPreset((event.target as HTMLSelectElement).value)
-}
-</script>
-
 <template>
   <div class="tsl-pane">
     <div class="tsl-bar">
@@ -25,3 +13,15 @@ function onPreset(event: Event): void {
     <CodeEditor v-model="store.tslSource" :disabled="store.tslDisabled" @change="store.onTslChange" />
   </div>
 </template>
+
+<script lang="ts" setup>
+import CodeEditor from './CodeEditor.vue'
+import { TSL_PRESETS } from '../tsl'
+import { useEditorStore } from '../stores/editor'
+
+const store = useEditorStore()
+
+function onPreset(event: Event): void {
+  store.applyBoundPreset((event.target as HTMLSelectElement).value)
+}
+</script>

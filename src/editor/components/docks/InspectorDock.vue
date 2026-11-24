@@ -1,30 +1,3 @@
-<script setup lang="ts">
-import { computed } from 'vue'
-import { kindClass, kindIcon } from '../../lib/format'
-import { useEditorStore } from '../../stores/editor'
-import BodySection from '../inspector/BodySection.vue'
-import CameraSection from '../inspector/CameraSection.vue'
-import ComponentSection from '../inspector/ComponentSection.vue'
-import GeometrySection from '../inspector/GeometrySection.vue'
-import GridSection from '../inspector/GridSection.vue'
-import LightSection from '../inspector/LightSection.vue'
-import MaterialInspector from '../inspector/MaterialInspector.vue'
-import MaterialSection from '../inspector/MaterialSection.vue'
-import EnvironmentSection from '../inspector/EnvironmentSection.vue'
-import TransformSection from '../inspector/TransformSection.vue'
-import VisibilitySection from '../inspector/VisibilitySection.vue'
-import Icon from '../icons/Icon.vue'
-
-const store = useEditorStore()
-const node = computed(() => store.selected)
-
-function onName(event: Event): void {
-  const current = node.value
-  if (!current) return
-  store.rename(current.id, (event.target as HTMLInputElement).value)
-}
-</script>
-
 <template>
   <section class="dock inspector-dock">
     <div class="dock-title">Inspector</div>
@@ -72,3 +45,30 @@ function onName(event: Event): void {
     </div>
   </section>
 </template>
+
+<script lang="ts" setup>
+import { computed } from 'vue'
+import { kindClass, kindIcon } from '../../lib/format'
+import { useEditorStore } from '../../stores/editor'
+import BodySection from '../inspector/BodySection.vue'
+import CameraSection from '../inspector/CameraSection.vue'
+import ComponentSection from '../inspector/ComponentSection.vue'
+import GeometrySection from '../inspector/GeometrySection.vue'
+import GridSection from '../inspector/GridSection.vue'
+import LightSection from '../inspector/LightSection.vue'
+import MaterialInspector from '../inspector/MaterialInspector.vue'
+import MaterialSection from '../inspector/MaterialSection.vue'
+import EnvironmentSection from '../inspector/EnvironmentSection.vue'
+import TransformSection from '../inspector/TransformSection.vue'
+import VisibilitySection from '../inspector/VisibilitySection.vue'
+import Icon from '../icons/Icon.vue'
+
+const store = useEditorStore()
+const node = computed(() => store.selected)
+
+function onName(event: Event): void {
+  const current = node.value
+  if (!current) return
+  store.rename(current.id, (event.target as HTMLInputElement).value)
+}
+</script>

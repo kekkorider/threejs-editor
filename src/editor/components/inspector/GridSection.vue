@@ -1,25 +1,3 @@
-<script setup lang="ts">
-import { computed } from 'vue'
-import { formatNumber } from '../../lib/format'
-import { useEditorStore } from '../../stores/editor'
-import PropRow from './PropRow.vue'
-import Section from './Section.vue'
-
-const store = useEditorStore()
-const node = computed(() => store.selected)
-const grid = computed(() => store.gridSettings)
-const query = computed(() => store.inspectorFilter.trim().toLowerCase())
-const visible = computed(() => {
-  if (!node.value?.isRoot) return false
-  if (!query.value) return true
-  return ['grid', 'size', 'divisions', 'color', 'cell', 'center', 'position'].some((label) => label.includes(query.value))
-})
-
-function writePosition(axis: 'x' | 'y' | 'z', event: Event): void {
-  store.setGridPosition(axis, Number((event.target as HTMLInputElement).value))
-}
-</script>
-
 <template>
   <Section v-if="visible" title="Grid" section-key="grid">
     <PropRow label="Visible" :reset="() => store.resetGrid('visible')">
@@ -49,3 +27,25 @@ function writePosition(axis: 'x' | 'y' | 'z', event: Event): void {
     </PropRow>
   </Section>
 </template>
+
+<script lang="ts" setup>
+import { computed } from 'vue'
+import { formatNumber } from '../../lib/format'
+import { useEditorStore } from '../../stores/editor'
+import PropRow from './PropRow.vue'
+import Section from './Section.vue'
+
+const store = useEditorStore()
+const node = computed(() => store.selected)
+const grid = computed(() => store.gridSettings)
+const query = computed(() => store.inspectorFilter.trim().toLowerCase())
+const visible = computed(() => {
+  if (!node.value?.isRoot) return false
+  if (!query.value) return true
+  return ['grid', 'size', 'divisions', 'color', 'cell', 'center', 'position'].some((label) => label.includes(query.value))
+})
+
+function writePosition(axis: 'x' | 'y' | 'z', event: Event): void {
+  store.setGridPosition(axis, Number((event.target as HTMLInputElement).value))
+}
+</script>

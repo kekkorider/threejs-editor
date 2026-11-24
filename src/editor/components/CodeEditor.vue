@@ -1,4 +1,26 @@
-<script setup lang="ts">
+<template>
+  <div class="code-editor" :class="{ 'is-disabled': disabled }">
+    <div ref="gutter" class="code-gutter" aria-hidden="true">{{ lineNumbers }}</div>
+    <div class="code-stage">
+      <pre ref="highlight" class="code-highlight" v-html="html" />
+      <textarea
+        ref="textarea"
+        spellcheck="false"
+        autocomplete="off"
+        autocapitalize="off"
+        wrap="off"
+        :aria-label="language === 'json' ? 'JSON source' : language === 'typescript' ? 'TypeScript source' : 'TSL material source'"
+        :value="model"
+        :disabled="disabled"
+        @input="onInput"
+        @scroll="onScroll"
+        @keydown="onKeydown"
+      />
+    </div>
+  </div>
+</template>
+
+<script lang="ts" setup>
 import { computed, nextTick, ref } from 'vue'
 import { highlightJson, highlightTypeScript } from '../highlight'
 import { highlightTSL } from '../tsl'
@@ -67,25 +89,3 @@ function onKeydown(event: KeyboardEvent): void {
   replaceSelection(insert, start + insert.length)
 }
 </script>
-
-<template>
-  <div class="code-editor" :class="{ 'is-disabled': disabled }">
-    <div ref="gutter" class="code-gutter" aria-hidden="true">{{ lineNumbers }}</div>
-    <div class="code-stage">
-      <pre ref="highlight" class="code-highlight" v-html="html" />
-      <textarea
-        ref="textarea"
-        spellcheck="false"
-        autocomplete="off"
-        autocapitalize="off"
-        wrap="off"
-        :aria-label="language === 'json' ? 'JSON source' : language === 'typescript' ? 'TypeScript source' : 'TSL material source'"
-        :value="model"
-        :disabled="disabled"
-        @input="onInput"
-        @scroll="onScroll"
-        @keydown="onKeydown"
-      />
-    </div>
-  </div>
-</template>

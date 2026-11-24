@@ -1,13 +1,3 @@
-<script setup lang="ts">
-import { useEditorStore } from '../stores/editor'
-
-const store = useEditorStore()
-
-function onBackdrop(event: PointerEvent): void {
-  if (event.target === event.currentTarget) store.cancelDeleteComponent()
-}
-</script>
-
 <template>
   <div v-if="store.componentWarning" class="modal-back warning-back" @pointerdown="onBackdrop">
     <div class="dialog warning" role="alertdialog" aria-labelledby="component-warning-title">
@@ -28,3 +18,13 @@ function onBackdrop(event: PointerEvent): void {
     </div>
   </div>
 </template>
+
+<script lang="ts" setup>
+import { useEditorStore } from '../stores/editor'
+
+const store = useEditorStore()
+
+function onBackdrop(event: PointerEvent): void {
+  if (event.target === event.currentTarget) store.cancelDeleteComponent()
+}
+</script>

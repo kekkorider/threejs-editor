@@ -1,69 +1,3 @@
-<script setup lang="ts">
-import { computed, ref } from 'vue'
-import type { GroupScope } from '../../groups'
-import { useEditorStore } from '../../stores/editor'
-
-const store = useEditorStore()
-const groupFilter = ref('')
-const signalFilter = ref('')
-const groupName = ref('')
-const groupScope = ref<GroupScope>('local')
-const groupDescription = ref('')
-const signalName = ref('')
-const signalArgs = ref('')
-
-const groups = computed(() => {
-  const query = groupFilter.value.trim().toLowerCase()
-  return store.groupDefinitions.filter((group) => {
-    if (!query) return true
-    return group.name.toLowerCase().includes(query) || group.description.toLowerCase().includes(query)
-  })
-})
-
-const signals = computed(() => {
-  const query = signalFilter.value.trim().toLowerCase()
-  return store.signalRows.filter((signal) => !query || signal.name.toLowerCase().includes(query))
-})
-
-const checks = computed(() => {
-  const id = store.selectedId
-  if (!id) return []
-  const lines: string[] = []
-  for (const group of store.groupDefinitions) {
-    lines.push(`${group.name} isInGroup ${store.isNodeInGroup(id, group.name)}`)
-    lines.push(`${group.name} isInLocalGroup ${store.isNodeInGroup(id, group.name, 'local')}`)
-    lines.push(`${group.name} isInGlobalGroup ${store.isNodeInGroup(id, group.name, 'global')}`)
-  }
-  return lines
-})
-
-function linksFor(signal: string) {
-  return store.signalLinks.filter((link) => link.signal === signal)
-}
-
-function addGroup(): void {
-  store.addGroup(groupName.value, groupScope.value, groupDescription.value)
-  if (!store.groupError) {
-    groupName.value = ''
-    groupDescription.value = ''
-  }
-}
-
-function addSignal(): void {
-  if (!store.selectedId) return
-  store.addSignal(store.selectedId, signalName.value, signalArgs.value)
-  if (!store.signalError) {
-    signalName.value = ''
-    signalArgs.value = ''
-  }
-}
-
-function onScope(name: string, event: Event): void {
-  const scope = (event.target as HTMLSelectElement).value
-  if (scope === 'local' || scope === 'global') store.setGroupScope(name, scope)
-}
-</script>
-
 <template>
   <section class="dock node-dock">
     <div class="dock-title">Node</div>
@@ -137,7 +71,73 @@ function onScope(name: string, event: Event): void {
   </section>
 </template>
 
-<style>
+<script lang="ts" setup>
+import { computed, ref } from 'vue'
+import type { GroupScope } from '../../groups'
+import { useEditorStore } from '../../stores/editor'
+
+const store = useEditorStore()
+const groupFilter = ref('')
+const signalFilter = ref('')
+const groupName = ref('')
+const groupScope = ref<GroupScope>('local')
+const groupDescription = ref('')
+const signalName = ref('')
+const signalArgs = ref('')
+
+const groups = computed(() => {
+  const query = groupFilter.value.trim().toLowerCase()
+  return store.groupDefinitions.filter((group) => {
+    if (!query) return true
+    return group.name.toLowerCase().includes(query) || group.description.toLowerCase().includes(query)
+  })
+})
+
+const signals = computed(() => {
+  const query = signalFilter.value.trim().toLowerCase()
+  return store.signalRows.filter((signal) => !query || signal.name.toLowerCase().includes(query))
+})
+
+const checks = computed(() => {
+  const id = store.selectedId
+  if (!id) return []
+  const lines: string[] = []
+  for (const group of store.groupDefinitions) {
+    lines.push(`${group.name} isInGroup ${store.isNodeInGroup(id, group.name)}`)
+    lines.push(`${group.name} isInLocalGroup ${store.isNodeInGroup(id, group.name, 'local')}`)
+    lines.push(`${group.name} isInGlobalGroup ${store.isNodeInGroup(id, group.name, 'global')}`)
+  }
+  return lines
+})
+
+function linksFor(signal: string) {
+  return store.signalLinks.filter((link) => link.signal === signal)
+}
+
+function addGroup(): void {
+  store.addGroup(groupName.value, groupScope.value, groupDescription.value)
+  if (!store.groupError) {
+    groupName.value = ''
+    groupDescription.value = ''
+  }
+}
+
+function addSignal(): void {
+  if (!store.selectedId) return
+  store.addSignal(store.selectedId, signalName.value, signalArgs.value)
+  if (!store.signalError) {
+    signalName.value = ''
+    signalArgs.value = ''
+  }
+}
+
+function onScope(name: string, event: Event): void {
+  const scope = (event.target as HTMLSelectElement).value
+  if (scope === 'local' || scope === 'global') store.setGroupScope(name, scope)
+}
+</script>
+
+<style scoped>
 .node-tabs {
   display: flex;
   gap: 2px;

@@ -1,4 +1,28 @@
-<script setup lang="ts">
+<template>
+  <div ref="root" class="menu-pop" :style="{ left: `${left}px`, top: `${top}px` }">
+    <template v-for="(item, index) in items" :key="index">
+      <div v-if="item.separator" class="menu-sep" />
+      <button
+        v-else
+        type="button"
+        class="menu-item"
+        :class="{ disabled: item.disabled }"
+        :title="item.title"
+        @click="choose(item, $event)"
+      >
+        <span class="menu-label">
+          <span v-if="item.icon" class="kind-icon" :class="item.iconClass">
+            <Icon :name="item.icon" />
+          </span>
+          <span>{{ item.label }}</span>
+        </span>
+        <span v-if="item.shortcut" class="shortcut">{{ item.shortcut }}</span>
+      </button>
+    </template>
+  </div>
+</template>
+
+<script lang="ts" setup>
 import { nextTick, onMounted, ref } from 'vue'
 import { useEditorStore, type MenuItem } from '../stores/editor'
 import Icon from './icons/Icon.vue'
@@ -40,27 +64,3 @@ function choose(item: MenuItem, event: MouseEvent): void {
   item.action()
 }
 </script>
-
-<template>
-  <div ref="root" class="menu-pop" :style="{ left: `${left}px`, top: `${top}px` }">
-    <template v-for="(item, index) in items" :key="index">
-      <div v-if="item.separator" class="menu-sep" />
-      <button
-        v-else
-        type="button"
-        class="menu-item"
-        :class="{ disabled: item.disabled }"
-        :title="item.title"
-        @click="choose(item, $event)"
-      >
-        <span class="menu-label">
-          <span v-if="item.icon" class="kind-icon" :class="item.iconClass">
-            <Icon :name="item.icon" />
-          </span>
-          <span>{{ item.label }}</span>
-        </span>
-        <span v-if="item.shortcut" class="shortcut">{{ item.shortcut }}</span>
-      </button>
-    </template>
-  </div>
-</template>

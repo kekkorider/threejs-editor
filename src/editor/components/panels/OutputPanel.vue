@@ -1,17 +1,3 @@
-<script setup lang="ts">
-import { nextTick, ref, watch } from 'vue'
-import { useEditorStore } from '../../stores/editor'
-
-const store = useEditorStore()
-const output = ref<HTMLDivElement | null>(null)
-
-watch(() => store.logs.length, async () => {
-  await nextTick()
-  const el = output.value
-  if (el) el.scrollTop = el.scrollHeight
-})
-</script>
-
 <template>
   <div ref="output" class="output">
     <div v-if="store.logs.length === 0" class="log-line">
@@ -24,3 +10,17 @@ watch(() => store.logs.length, async () => {
     </div>
   </div>
 </template>
+
+<script lang="ts" setup>
+import { nextTick, ref, watch } from 'vue'
+import { useEditorStore } from '../../stores/editor'
+
+const store = useEditorStore()
+const output = ref<HTMLDivElement | null>(null)
+
+watch(() => store.logs.length, async () => {
+  await nextTick()
+  const el = output.value
+  if (el) el.scrollTop = el.scrollHeight
+})
+</script>

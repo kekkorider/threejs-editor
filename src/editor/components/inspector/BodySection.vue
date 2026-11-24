@@ -1,64 +1,3 @@
-<script setup lang="ts">
-import { computed } from 'vue'
-import { formatNumber } from '../../lib/format'
-import type { BodyDof, BodyMotion, BodySettings, BodyShapeKind, CombineModeName, MotionQualityName } from '../../physicsBody'
-import { useEditorStore } from '../../stores/editor'
-import PropRow from './PropRow.vue'
-import Section from './Section.vue'
-
-const store = useEditorStore()
-const node = computed(() => store.selected)
-const body = computed(() => node.value?.body ?? null)
-const query = computed(() => store.inspectorFilter.trim().toLowerCase())
-
-const labels = [
-  'Motion Type', 'Object Layer', 'Shape', 'Mesh', 'Width', 'Height', 'Depth', 'Radius',
-  'Mass', 'Friction', 'Restitution', 'Friction Combine', 'Restitution Combine',
-  'Linear Damping', 'Angular Damping', 'Gravity Factor', 'Sensor', 'Allow Sleeping',
-  'Max Linear Velocity', 'Max Angular Velocity', 'Motion Quality',
-  'Translate X', 'Translate Y', 'Translate Z', 'Rotate X', 'Rotate Y', 'Rotate Z',
-  'Kinematic vs Non Dynamic', 'Internal Edge Removal', 'Manifold Reduction',
-]
-
-const visible = computed(() => {
-  if (!body.value) return false
-  if (!query.value) return true
-  if ('body'.includes(query.value) || 'shape'.includes(query.value) || 'physics'.includes(query.value)) return true
-  return labels.some((label) => label.toLowerCase().includes(query.value))
-})
-
-function rowOn(label: string): boolean {
-  if (!query.value) return true
-  if ('body'.includes(query.value) || 'physics'.includes(query.value)) return true
-  return label.toLowerCase().includes(query.value)
-}
-
-function id(): string | null {
-  return node.value?.id ?? null
-}
-
-function edit(label: string, mutate: (settings: BodySettings) => void): void {
-  const current = id()
-  if (!current) return
-  store.editBody(current, label, mutate)
-}
-
-function onNumber(label: string, key: 'width' | 'height' | 'depth' | 'radius' | 'mass' | 'friction' | 'restitution' | 'linearDamping' | 'angularDamping' | 'gravityFactor' | 'maxLinearVelocity' | 'maxAngularVelocity', event: Event): void {
-  const value = Number((event.target as HTMLInputElement).value)
-  if (!Number.isFinite(value)) return
-  edit(label, (settings) => {
-    settings[key] = value
-  })
-}
-
-function onDof(axis: keyof BodyDof, event: Event): void {
-  const value = (event.target as HTMLInputElement).checked
-  edit(axis, (settings) => {
-    settings.dof[axis] = value
-  })
-}
-</script>
-
 <template>
   <Section v-if="node && body && visible" title="Body" section-key="body" tone="sub body">
     <PropRow v-if="rowOn('Motion Type')" label="Motion Type" :reset="() => store.resetBody(node.id, 'motion')">
@@ -202,3 +141,64 @@ function onDof(axis: keyof BodyDof, event: Event): void {
     </PropRow>
   </Section>
 </template>
+
+<script lang="ts" setup>
+import { computed } from 'vue'
+import { formatNumber } from '../../lib/format'
+import type { BodyDof, BodyMotion, BodySettings, BodyShapeKind, CombineModeName, MotionQualityName } from '../../physicsBody'
+import { useEditorStore } from '../../stores/editor'
+import PropRow from './PropRow.vue'
+import Section from './Section.vue'
+
+const store = useEditorStore()
+const node = computed(() => store.selected)
+const body = computed(() => node.value?.body ?? null)
+const query = computed(() => store.inspectorFilter.trim().toLowerCase())
+
+const labels = [
+  'Motion Type', 'Object Layer', 'Shape', 'Mesh', 'Width', 'Height', 'Depth', 'Radius',
+  'Mass', 'Friction', 'Restitution', 'Friction Combine', 'Restitution Combine',
+  'Linear Damping', 'Angular Damping', 'Gravity Factor', 'Sensor', 'Allow Sleeping',
+  'Max Linear Velocity', 'Max Angular Velocity', 'Motion Quality',
+  'Translate X', 'Translate Y', 'Translate Z', 'Rotate X', 'Rotate Y', 'Rotate Z',
+  'Kinematic vs Non Dynamic', 'Internal Edge Removal', 'Manifold Reduction',
+]
+
+const visible = computed(() => {
+  if (!body.value) return false
+  if (!query.value) return true
+  if ('body'.includes(query.value) || 'shape'.includes(query.value) || 'physics'.includes(query.value)) return true
+  return labels.some((label) => label.toLowerCase().includes(query.value))
+})
+
+function rowOn(label: string): boolean {
+  if (!query.value) return true
+  if ('body'.includes(query.value) || 'physics'.includes(query.value)) return true
+  return label.toLowerCase().includes(query.value)
+}
+
+function id(): string | null {
+  return node.value?.id ?? null
+}
+
+function edit(label: string, mutate: (settings: BodySettings) => void): void {
+  const current = id()
+  if (!current) return
+  store.editBody(current, label, mutate)
+}
+
+function onNumber(label: string, key: 'width' | 'height' | 'depth' | 'radius' | 'mass' | 'friction' | 'restitution' | 'linearDamping' | 'angularDamping' | 'gravityFactor' | 'maxLinearVelocity' | 'maxAngularVelocity', event: Event): void {
+  const value = Number((event.target as HTMLInputElement).value)
+  if (!Number.isFinite(value)) return
+  edit(label, (settings) => {
+    settings[key] = value
+  })
+}
+
+function onDof(axis: keyof BodyDof, event: Event): void {
+  const value = (event.target as HTMLInputElement).checked
+  edit(axis, (settings) => {
+    settings.dof[axis] = value
+  })
+}
+</script>

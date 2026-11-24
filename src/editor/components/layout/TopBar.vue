@@ -1,21 +1,3 @@
-<script setup lang="ts">
-import Icon from '../icons/Icon.vue'
-import { useEditorStore, type ScreenName } from '../../stores/editor'
-
-const store = useEditorStore()
-
-const screens: { id: ScreenName, icon: string, label: string }[] = [
-  { id: '3d', icon: 'screen-3d', label: '3D' },
-  { id: 'script', icon: 'script', label: 'Script' },
-  { id: 'game', icon: 'game', label: 'Game' },
-  { id: 'asset', icon: 'asset', label: 'AssetLib' },
-]
-
-function openMenu(name: string, event: MouseEvent): void {
-  store.openMenu(name, event.currentTarget as HTMLElement)
-}
-</script>
-
 <template>
   <header class="topbar">
     <nav class="menus">
@@ -56,3 +38,21 @@ function openMenu(name: string, event: MouseEvent): void {
     </div>
   </header>
 </template>
+
+<script lang="ts" setup>
+import Icon from '../icons/Icon.vue'
+import { useEditorStore, type ScreenName } from '../../stores/editor'
+
+const store = useEditorStore()
+
+const screens: { id: ScreenName, icon: string, label: string }[] = [
+  { id: '3d', icon: 'screen-3d', label: '3D' },
+  { id: 'script', icon: 'script', label: 'Script' },
+  { id: 'game', icon: 'game', label: 'Game' },
+  { id: 'asset', icon: 'asset', label: 'AssetLib' },
+]
+
+function openMenu(name: string, event: MouseEvent): void {
+  store.openMenu(name, event.currentTarget as HTMLElement)
+}
+</script>

@@ -1,14 +1,62 @@
-<script lang="ts">
-export default { name: 'FileTreeNode' }
-</script>
+<template>
+  <div v-if="visible">
+    <div
+      class="file-row"
+      :class="{ selected: store.fileSelection.includes(entry.path), 'drop-target': over }"
+      :style="{ paddingLeft: `${8 + depth * 14}px` }"
+      :title="entry.path"
+      draggable="true"
+      @click.stop="onClick($event)"
+      @dblclick.stop="onDoubleClick"
+      @contextmenu.prevent.stop="store.openProjectMenu(entry.path, $event.clientX, $event.clientY)"
+      @dragstart.stop="onDrag"
+      @dragover="onFolderOver"
+      @dragleave="over = false"
+      @drop="onFolderDrop"
+    >
+      <button
+        v-if="entry.kind === 'dir'"
+        type="button"
+        class="twist"
+        :class="{ closed: !open }"
+        @click.stop="store.toggleProjectFolder(entry.path)"
+      >
+        <Icon name="chevron-down" />
+      </button>
+      <span v-else class="twist spacer"></span>
+      <span class="kind-icon" :class="iconClass(entry)"><Icon :name="iconName(entry)" /></span>
+      <input
+        v-if="store.renamingFile === entry.path"
+        class="rename-input"
+        :value="displayName(entry)"
+        autofocus
+        @click.stop
+        @keydown.enter.prevent="commitRename"
+        @blur="commitRename"
+      />
+      <span v-else class="label">{{ displayName(entry) }}{{ entry.path === store.scenePath && store.sceneDirty ? ' (*)' : '' }}</span>
+    </div>
+    <template v-if="entry.kind === 'dir' && open">
+      <FileTreeNode
+        v-for="child in entry.children"
+        :key="child.path"
+        :entry="child"
+        :depth="depth + 1"
+        :query="query"
+      />
+    </template>
+  </div>
+</template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import { computed, ref } from 'vue'
 import { COMPONENT_DRAG_PREFIX, markScriptDrag } from '../behaviors'
 import { writeSceneDrag } from '../sceneFile'
 import { isMaterialFile, isMeshFile, isScenePath, PROJECT_DRAG_TYPE, RESOURCE_DRAG_TYPE, type FsEntry } from '../projectFs'
 import Icon from './icons/Icon.vue'
 import { useEditorStore } from '../stores/editor'
+
+defineOptions({ name: 'FileTreeNode' })
 
 const props = defineProps<{ entry: FsEntry, depth: number, query: string }>()
 const store = useEditorStore()
@@ -99,53 +147,3 @@ function commitRename(event: Event): void {
   store.commitFileRename((event.target as HTMLInputElement).value)
 }
 </script>
-
-<template>
-  <div v-if="visible">
-    <div
-      class="file-row"
-      :class="{ selected: store.fileSelection.includes(entry.path), 'drop-target': over }"
-      :style="{ paddingLeft: `${8 + depth * 14}px` }"
-      :title="entry.path"
-      draggable="true"
-      @click.stop="onClick($event)"
-      @dblclick.stop="onDoubleClick"
-      @contextmenu.prevent.stop="store.openProjectMenu(entry.path, $event.clientX, $event.clientY)"
-      @dragstart.stop="onDrag"
-      @dragover="onFolderOver"
-      @dragleave="over = false"
-      @drop="onFolderDrop"
-    >
-      <button
-        v-if="entry.kind === 'dir'"
-        type="button"
-        class="twist"
-        :class="{ closed: !open }"
-        @click.stop="store.toggleProjectFolder(entry.path)"
-      >
-        <Icon name="chevron-down" />
-      </button>
-      <span v-else class="twist spacer"></span>
-      <span class="kind-icon" :class="iconClass(entry)"><Icon :name="iconName(entry)" /></span>
-      <input
-        v-if="store.renamingFile === entry.path"
-        class="rename-input"
-        :value="displayName(entry)"
-        autofocus
-        @click.stop
-        @keydown.enter.prevent="commitRename"
-        @blur="commitRename"
-      />
-      <span v-else class="label">{{ displayName(entry) }}{{ entry.path === store.scenePath && store.sceneDirty ? ' (*)' : '' }}</span>
-    </div>
-    <template v-if="entry.kind === 'dir' && open">
-      <FileTreeNode
-        v-for="child in entry.children"
-        :key="child.path"
-        :entry="child"
-        :depth="depth + 1"
-        :query="query"
-      />
-    </template>
-  </div>
-</template>

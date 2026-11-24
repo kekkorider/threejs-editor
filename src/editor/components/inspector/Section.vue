@@ -1,11 +1,3 @@
-<script setup lang="ts">
-import Icon from '../icons/Icon.vue'
-import { useEditorStore } from '../../stores/editor'
-
-defineProps<{ title: string, sectionKey: string, tone?: string }>()
-const store = useEditorStore()
-</script>
-
 <template>
   <div class="section" :class="[{ collapsed: store.collapsed.has(sectionKey) }, tone]">
     <button type="button" class="section-h" @click="store.toggleSection(sectionKey)">
@@ -17,3 +9,11 @@ const store = useEditorStore()
     </div>
   </div>
 </template>
+
+<script lang="ts" setup>
+import Icon from '../icons/Icon.vue'
+import { useEditorStore } from '../../stores/editor'
+
+defineProps<{ title: string, sectionKey: string, tone?: string }>()
+const store = useEditorStore()
+</script>

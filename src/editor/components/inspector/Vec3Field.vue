@@ -1,4 +1,21 @@
-<script setup lang="ts">
+<template>
+  <PropRow :label="label" :reset="reset">
+    <div class="vec3">
+      <template v-for="key in (['x', 'y', 'z'] as const)" :key="key">
+        <span class="axis" :class="key" @pointerdown="onScrub(key, $event)">{{ key }}</span>
+        <input
+          :ref="(element) => setInput(key, element as Element | null)"
+          type="number"
+          step="0.01"
+          :value="values[key]"
+          @change="write(key, Number(($event.target as HTMLInputElement).value))"
+        />
+      </template>
+    </div>
+  </PropRow>
+</template>
+
+<script lang="ts" setup>
 import { ref, watch } from 'vue'
 import { formatNumber } from '../../lib/format'
 import { bindScrub } from '../../lib/scrub'
@@ -58,20 +75,3 @@ function reset(): void {
   store.resetTransform(id, props.axis)
 }
 </script>
-
-<template>
-  <PropRow :label="label" :reset="reset">
-    <div class="vec3">
-      <template v-for="key in (['x', 'y', 'z'] as const)" :key="key">
-        <span class="axis" :class="key" @pointerdown="onScrub(key, $event)">{{ key }}</span>
-        <input
-          :ref="(element) => setInput(key, element as Element | null)"
-          type="number"
-          step="0.01"
-          :value="values[key]"
-          @change="write(key, Number(($event.target as HTMLInputElement).value))"
-        />
-      </template>
-    </div>
-  </PropRow>
-</template>

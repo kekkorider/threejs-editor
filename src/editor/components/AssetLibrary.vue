@@ -1,10 +1,3 @@
-<script setup lang="ts">
-import { TSL_PRESETS } from '../tsl'
-import { useEditorStore } from '../stores/editor'
-
-const store = useEditorStore()
-</script>
-
 <template>
   <div class="placeholder screen-asset asset-grid">
     <article v-for="preset in TSL_PRESETS" :key="preset.id" class="asset-card">
@@ -17,3 +10,10 @@ const store = useEditorStore()
     </article>
   </div>
 </template>
+
+<script lang="ts" setup>
+import { TSL_PRESETS } from '../tsl'
+import { useEditorStore } from '../stores/editor'
+
+const store = useEditorStore()
+</script>

@@ -1,12 +1,9 @@
-<script setup lang="ts">
-</script>
-
 <template>
   <router-view />
 </template>
 
-<style>
-#app > * {
+<style scoped>
+:global(#app > *) {
   height: 100%;
 }
 </style>

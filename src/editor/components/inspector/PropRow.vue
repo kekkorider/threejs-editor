@@ -1,4 +1,11 @@
-<script setup lang="ts">
+<template>
+  <div class="prop" @contextmenu="onContext">
+    <div class="prop-label" :class="{ scrub }" :title="reset ? 'Right-click to reset' : undefined" @pointerdown="onPointer">{{ label }}</div>
+    <slot />
+  </div>
+</template>
+
+<script lang="ts" setup>
 import { bindScrub } from '../../lib/scrub'
 import { useEditorStore } from '../../stores/editor'
 
@@ -17,10 +24,3 @@ function onContext(event: MouseEvent): void {
   store.openPropertyMenu(event.clientX, event.clientY, props.reset)
 }
 </script>
-
-<template>
-  <div class="prop" @contextmenu="onContext">
-    <div class="prop-label" :class="{ scrub }" :title="reset ? 'Right-click to reset' : undefined" @pointerdown="onPointer">{{ label }}</div>
-    <slot />
-  </div>
-</template>

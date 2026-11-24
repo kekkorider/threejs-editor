@@ -1,4 +1,88 @@
-<script setup lang="ts">
+<template>
+  <template v-if="node && visible">
+    <div
+      class="tree-row"
+      :class="{ selected: rowSelected, current: rowCurrent, 'drop-target': drop }"
+      :style="{ paddingLeft: `${6 + depth * 14}px` }"
+      :draggable="!node.isRoot"
+      :title="node.instancePath ? `Instance of ${node.instancePath}` : undefined"
+      @click="onSelect"
+      @dblclick.stop="store.beginRename(node.id)"
+      @contextmenu.prevent="store.openContextMenu(node.id, $event.clientX, $event.clientY)"
+      @dragstart="onDragStart"
+      @dragenter.stop.prevent="allowDrop"
+      @dragover.stop.prevent="allowDrop"
+      @dragleave="clearDrop"
+      @drop.stop.prevent="acceptDrop"
+    >
+      <button
+        type="button"
+        class="twist"
+        :class="{ empty: !nested, collapsed: !store.expanded.has(node.id) }"
+        @click.stop="store.toggleExpanded(node.id)"
+      >
+        <Icon name="chevron-down" />
+      </button>
+      <span class="kind-icon" :class="node.instancePath ? 'scene' : kindClass(node.kind)">
+        <Icon :name="node.instancePath ? 'scene' : kindIcon(node.kind)" />
+      </span>
+      <input
+        v-if="renaming"
+        ref="renameInput"
+        class="rename-input"
+        :value="node.name"
+        @click.stop
+        @keydown.enter="($event.target as HTMLInputElement).blur()"
+        @keydown.escape="onEscape"
+        @blur="onBlur"
+      />
+      <span v-else class="label">{{ node.name }}</span>
+      <button
+        v-if="node.componentIds.length > 0 && !renaming"
+        type="button"
+        class="icon-btn script-btn"
+        :title="scriptTitle"
+        @click.stop="onScriptClick"
+        @dblclick.stop
+      >
+        <Icon name="script" />
+      </button>
+    </div>
+    <template v-if="open">
+      <div
+        v-for="componentId in node.componentIds"
+        v-show="componentVisible(componentId)"
+        :key="componentId"
+        class="tree-row"
+        :class="{ selected: store.selectedComponentId === componentId }"
+        :style="{ paddingLeft: `${6 + (depth + 1) * 14}px` }"
+        draggable="true"
+        @click.stop="store.selectComponent(componentId)"
+        @dblclick.stop="store.editComponent(componentId)"
+        @contextmenu.prevent.stop="store.openComponentMenu(componentId, $event.clientX, $event.clientY)"
+        @dragstart="onInstanceDrag($event, componentId)"
+        @dragenter.stop.prevent="allowDrop"
+        @dragover.stop.prevent="allowDrop"
+        @dragleave="clearDrop"
+        @drop.stop.prevent="acceptDrop"
+      >
+        <button type="button" class="twist empty"><Icon name="chevron-down" /></button>
+        <span class="kind-icon component"><Icon name="component" /></span>
+        <span class="label">{{ store.componentById.get(componentId)?.name }}</span>
+      </div>
+      <SceneTreeNode
+        v-for="(childId, index) in node.childIds"
+        v-show="!query || childHits[index] || store.nodeById.get(childId)?.name.toLowerCase().includes(query)"
+        :key="childId"
+        :id="childId"
+        :depth="depth + 1"
+        :query="query"
+      />
+    </template>
+  </template>
+</template>
+
+<script lang="ts" setup>
 import { computed, nextTick, ref, watch } from 'vue'
 import { COMPONENT_DRAG_PREFIX, INSTANCE_DRAG_PREFIX, markScriptDrag } from '../behaviors'
 import { isSceneDrag, sceneDragPath } from '../sceneFile'
@@ -116,87 +200,3 @@ function componentVisible(componentId: string): boolean {
   return store.componentById.get(componentId)?.name.toLowerCase().includes(props.query) ?? false
 }
 </script>
-
-<template>
-  <template v-if="node && visible">
-    <div
-      class="tree-row"
-      :class="{ selected: rowSelected, current: rowCurrent, 'drop-target': drop }"
-      :style="{ paddingLeft: `${6 + depth * 14}px` }"
-      :draggable="!node.isRoot"
-      :title="node.instancePath ? `Instance of ${node.instancePath}` : undefined"
-      @click="onSelect"
-      @dblclick.stop="store.beginRename(node.id)"
-      @contextmenu.prevent="store.openContextMenu(node.id, $event.clientX, $event.clientY)"
-      @dragstart="onDragStart"
-      @dragenter.stop.prevent="allowDrop"
-      @dragover.stop.prevent="allowDrop"
-      @dragleave="clearDrop"
-      @drop.stop.prevent="acceptDrop"
-    >
-      <button
-        type="button"
-        class="twist"
-        :class="{ empty: !nested, collapsed: !store.expanded.has(node.id) }"
-        @click.stop="store.toggleExpanded(node.id)"
-      >
-        <Icon name="chevron-down" />
-      </button>
-      <span class="kind-icon" :class="node.instancePath ? 'scene' : kindClass(node.kind)">
-        <Icon :name="node.instancePath ? 'scene' : kindIcon(node.kind)" />
-      </span>
-      <input
-        v-if="renaming"
-        ref="renameInput"
-        class="rename-input"
-        :value="node.name"
-        @click.stop
-        @keydown.enter="($event.target as HTMLInputElement).blur()"
-        @keydown.escape="onEscape"
-        @blur="onBlur"
-      />
-      <span v-else class="label">{{ node.name }}</span>
-      <button
-        v-if="node.componentIds.length > 0 && !renaming"
-        type="button"
-        class="icon-btn script-btn"
-        :title="scriptTitle"
-        @click.stop="onScriptClick"
-        @dblclick.stop
-      >
-        <Icon name="script" />
-      </button>
-    </div>
-    <template v-if="open">
-      <div
-        v-for="componentId in node.componentIds"
-        v-show="componentVisible(componentId)"
-        :key="componentId"
-        class="tree-row"
-        :class="{ selected: store.selectedComponentId === componentId }"
-        :style="{ paddingLeft: `${6 + (depth + 1) * 14}px` }"
-        draggable="true"
-        @click.stop="store.selectComponent(componentId)"
-        @dblclick.stop="store.editComponent(componentId)"
-        @contextmenu.prevent.stop="store.openComponentMenu(componentId, $event.clientX, $event.clientY)"
-        @dragstart="onInstanceDrag($event, componentId)"
-        @dragenter.stop.prevent="allowDrop"
-        @dragover.stop.prevent="allowDrop"
-        @dragleave="clearDrop"
-        @drop.stop.prevent="acceptDrop"
-      >
-        <button type="button" class="twist empty"><Icon name="chevron-down" /></button>
-        <span class="kind-icon component"><Icon name="component" /></span>
-        <span class="label">{{ store.componentById.get(componentId)?.name }}</span>
-      </div>
-      <SceneTreeNode
-        v-for="(childId, index) in node.childIds"
-        v-show="!query || childHits[index] || store.nodeById.get(childId)?.name.toLowerCase().includes(query)"
-        :key="childId"
-        :id="childId"
-        :depth="depth + 1"
-        :query="query"
-      />
-    </template>
-  </template>
-</template>

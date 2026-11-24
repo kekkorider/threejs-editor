@@ -1,145 +1,3 @@
-<script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
-import CodeEditor from '../CodeEditor.vue'
-import Icon from '../icons/Icon.vue'
-import { defaultCameraSettings } from '../../camera'
-import { GEOMETRY_CATALOG, defaultParams, geometryEntry, type GeometryType, type ParamSpec } from '../../geometry'
-import { kindClass, kindIcon } from '../../lib/format'
-import { NODE_TYPES, type NodeKind } from '../../state'
-import { useEditorStore } from '../../stores/editor'
-import { DEFAULT_FLAGS, TSL_PRESETS, presetById, type MaterialSide } from '../../tsl'
-
-const store = useEditorStore()
-const initial = presetById(store.createPreset || 'lit')
-type PickId = NodeKind | 'Material' | 'Geometry'
-const draft = reactive({
-  pick: (store.createResource === 'material' ? 'Material' : store.createResource === 'geometry' ? 'Geometry' : store.createKind) as PickId,
-  query: '',
-  name: '',
-  geometryType: 'box' as GeometryType,
-  params: defaultParams('box'),
-  presetId: initial.id,
-  source: initial.source,
-  side: DEFAULT_FLAGS.side as MaterialSide,
-  transparent: DEFAULT_FLAGS.transparent,
-  wireframe: DEFAULT_FLAGS.wireframe,
-  color: '#fff4e4',
-  ground: '#3c342c',
-  intensity: 2.4,
-  range: 12,
-  angle: 35,
-  penumbra: 0.4,
-  projection: defaultCameraSettings().projection,
-  fov: defaultCameraSettings().fov,
-  near: defaultCameraSettings().near,
-  far: defaultCameraSettings().far,
-  zoom: defaultCameraSettings().zoom,
-  left: defaultCameraSettings().left,
-  right: defaultCameraSettings().right,
-  top: defaultCameraSettings().top,
-  bottom: defaultCameraSettings().bottom,
-})
-const error = ref('')
-const groups = ['Node', 'Mesh', 'Camera', 'Light', 'Physics', 'Resource']
-const resources = [
-  {
-    id: 'Material' as const,
-    label: 'Material',
-    group: 'Resource',
-    description: 'A TSL material file. Set the name, the preset, the source, and the surface flags. The file is not added to the scene.',
-    inherits: 'Material',
-  },
-  {
-    id: 'Geometry' as const,
-    label: 'Geometry',
-    group: 'Resource',
-    description: 'A mesh primitive file. Set the name, the type, and every size. The file is not added to the scene.',
-    inherits: 'Geometry',
-  },
-]
-
-const entry = computed(() => {
-  const resource = resources.find((item) => item.id === draft.pick)
-  if (resource) return resource
-  return NODE_TYPES.find((item) => item.kind === draft.pick) ?? NODE_TYPES[0]!
-})
-const specs = computed(() => geometryEntry(draft.geometryType).params)
-const isResource = computed(() => draft.pick === 'Material' || draft.pick === 'Geometry')
-
-function entriesFor(group: string): Array<{ id: PickId, label: string }> {
-  const query = draft.query.trim().toLowerCase()
-  const nodes = NODE_TYPES.filter((item) => item.group === group).map((item) => ({ id: item.kind as PickId, label: item.label }))
-  const extra = resources.filter((item) => item.group === group).map((item) => ({ id: item.id as PickId, label: item.label }))
-  return [...nodes, ...extra].filter((item) => !query || item.label.toLowerCase().includes(query))
-}
-
-function choose(id: PickId): void {
-  draft.pick = id
-}
-
-function onGeometry(event: Event): void {
-  draft.geometryType = (event.target as HTMLSelectElement).value as GeometryType
-  draft.params = defaultParams(draft.geometryType)
-}
-
-function onPreset(event: Event): void {
-  const next = presetById((event.target as HTMLSelectElement).value)
-  draft.presetId = next.id
-  draft.source = next.source
-}
-
-function setParam(spec: ParamSpec, event: Event): void {
-  draft.params[spec.key] = Number((event.target as HTMLInputElement).value)
-}
-
-function submit(): void {
-  const resource = draft.pick === 'Material' ? 'material' : draft.pick === 'Geometry' ? 'geometry' : 'node'
-  const message = store.createFromDraft({
-    kind: resource === 'node' ? draft.pick as NodeKind : 'Node3D',
-    resource,
-    name: draft.name,
-    side: draft.side,
-    transparent: draft.transparent,
-    wireframe: draft.wireframe,
-    assignNodeId: store.createAssignNodeId,
-    geometryType: draft.geometryType,
-    params: { ...draft.params },
-    source: draft.source,
-    color: draft.color,
-    ground: draft.ground,
-    intensity: draft.intensity,
-    range: draft.range,
-    angle: draft.angle,
-    penumbra: draft.penumbra,
-    projection: draft.projection,
-    fov: draft.fov,
-    near: draft.near,
-    far: draft.far,
-    zoom: draft.zoom,
-    left: draft.left,
-    right: draft.right,
-    top: draft.top,
-    bottom: draft.bottom,
-  })
-  error.value = message ?? ''
-}
-
-function onKey(event: KeyboardEvent): void {
-  if (event.key === 'Escape') {
-    store.createOpen = false
-    return
-  }
-  if (event.key === 'Enter' && (event.target as HTMLElement).tagName !== 'TEXTAREA') {
-    event.preventDefault()
-    submit()
-  }
-}
-
-function onBackdrop(event: PointerEvent): void {
-  if (event.target === event.currentTarget) store.createOpen = false
-}
-</script>
-
 <template>
   <div class="modal-back" @pointerdown="onBackdrop">
     <div class="dialog" @keydown="onKey">
@@ -319,7 +177,149 @@ function onBackdrop(event: PointerEvent): void {
   </div>
 </template>
 
-<style>
+<script lang="ts" setup>
+import { computed, reactive, ref } from 'vue'
+import CodeEditor from '../CodeEditor.vue'
+import Icon from '../icons/Icon.vue'
+import { defaultCameraSettings } from '../../camera'
+import { GEOMETRY_CATALOG, defaultParams, geometryEntry, type GeometryType, type ParamSpec } from '../../geometry'
+import { kindClass, kindIcon } from '../../lib/format'
+import { NODE_TYPES, type NodeKind } from '../../state'
+import { useEditorStore } from '../../stores/editor'
+import { DEFAULT_FLAGS, TSL_PRESETS, presetById, type MaterialSide } from '../../tsl'
+
+const store = useEditorStore()
+const initial = presetById(store.createPreset || 'lit')
+type PickId = NodeKind | 'Material' | 'Geometry'
+const draft = reactive({
+  pick: (store.createResource === 'material' ? 'Material' : store.createResource === 'geometry' ? 'Geometry' : store.createKind) as PickId,
+  query: '',
+  name: '',
+  geometryType: 'box' as GeometryType,
+  params: defaultParams('box'),
+  presetId: initial.id,
+  source: initial.source,
+  side: DEFAULT_FLAGS.side as MaterialSide,
+  transparent: DEFAULT_FLAGS.transparent,
+  wireframe: DEFAULT_FLAGS.wireframe,
+  color: '#fff4e4',
+  ground: '#3c342c',
+  intensity: 2.4,
+  range: 12,
+  angle: 35,
+  penumbra: 0.4,
+  projection: defaultCameraSettings().projection,
+  fov: defaultCameraSettings().fov,
+  near: defaultCameraSettings().near,
+  far: defaultCameraSettings().far,
+  zoom: defaultCameraSettings().zoom,
+  left: defaultCameraSettings().left,
+  right: defaultCameraSettings().right,
+  top: defaultCameraSettings().top,
+  bottom: defaultCameraSettings().bottom,
+})
+const error = ref('')
+const groups = ['Node', 'Mesh', 'Camera', 'Light', 'Physics', 'Resource']
+const resources = [
+  {
+    id: 'Material' as const,
+    label: 'Material',
+    group: 'Resource',
+    description: 'A TSL material file. Set the name, the preset, the source, and the surface flags. The file is not added to the scene.',
+    inherits: 'Material',
+  },
+  {
+    id: 'Geometry' as const,
+    label: 'Geometry',
+    group: 'Resource',
+    description: 'A mesh primitive file. Set the name, the type, and every size. The file is not added to the scene.',
+    inherits: 'Geometry',
+  },
+]
+
+const entry = computed(() => {
+  const resource = resources.find((item) => item.id === draft.pick)
+  if (resource) return resource
+  return NODE_TYPES.find((item) => item.kind === draft.pick) ?? NODE_TYPES[0]!
+})
+const specs = computed(() => geometryEntry(draft.geometryType).params)
+const isResource = computed(() => draft.pick === 'Material' || draft.pick === 'Geometry')
+
+function entriesFor(group: string): Array<{ id: PickId, label: string }> {
+  const query = draft.query.trim().toLowerCase()
+  const nodes = NODE_TYPES.filter((item) => item.group === group).map((item) => ({ id: item.kind as PickId, label: item.label }))
+  const extra = resources.filter((item) => item.group === group).map((item) => ({ id: item.id as PickId, label: item.label }))
+  return [...nodes, ...extra].filter((item) => !query || item.label.toLowerCase().includes(query))
+}
+
+function choose(id: PickId): void {
+  draft.pick = id
+}
+
+function onGeometry(event: Event): void {
+  draft.geometryType = (event.target as HTMLSelectElement).value as GeometryType
+  draft.params = defaultParams(draft.geometryType)
+}
+
+function onPreset(event: Event): void {
+  const next = presetById((event.target as HTMLSelectElement).value)
+  draft.presetId = next.id
+  draft.source = next.source
+}
+
+function setParam(spec: ParamSpec, event: Event): void {
+  draft.params[spec.key] = Number((event.target as HTMLInputElement).value)
+}
+
+function submit(): void {
+  const resource = draft.pick === 'Material' ? 'material' : draft.pick === 'Geometry' ? 'geometry' : 'node'
+  const message = store.createFromDraft({
+    kind: resource === 'node' ? draft.pick as NodeKind : 'Node3D',
+    resource,
+    name: draft.name,
+    side: draft.side,
+    transparent: draft.transparent,
+    wireframe: draft.wireframe,
+    assignNodeId: store.createAssignNodeId,
+    geometryType: draft.geometryType,
+    params: { ...draft.params },
+    source: draft.source,
+    color: draft.color,
+    ground: draft.ground,
+    intensity: draft.intensity,
+    range: draft.range,
+    angle: draft.angle,
+    penumbra: draft.penumbra,
+    projection: draft.projection,
+    fov: draft.fov,
+    near: draft.near,
+    far: draft.far,
+    zoom: draft.zoom,
+    left: draft.left,
+    right: draft.right,
+    top: draft.top,
+    bottom: draft.bottom,
+  })
+  error.value = message ?? ''
+}
+
+function onKey(event: KeyboardEvent): void {
+  if (event.key === 'Escape') {
+    store.createOpen = false
+    return
+  }
+  if (event.key === 'Enter' && (event.target as HTMLElement).tagName !== 'TEXTAREA') {
+    event.preventDefault()
+    submit()
+  }
+}
+
+function onBackdrop(event: PointerEvent): void {
+  if (event.target === event.currentTarget) store.createOpen = false
+}
+</script>
+
+<style scoped>
 .dialog-actions .name-label {
   flex: none;
   color: var(--font-dim);

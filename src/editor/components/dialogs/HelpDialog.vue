@@ -1,4 +1,19 @@
-<script setup lang="ts">
+<template>
+  <div class="modal-back" @pointerdown="onBackdrop">
+    <div class="dialog help">
+      <div class="dialog-title">
+        <span>{{ title }}</span>
+        <span class="spacer" />
+        <button type="button" class="icon-btn" @click="store.closeHelp()">
+          <Icon name="close" />
+        </button>
+      </div>
+      <pre class="help-body">{{ body }}</pre>
+    </div>
+  </div>
+</template>
+
+<script lang="ts" setup>
 import { computed } from 'vue'
 import Icon from '../icons/Icon.vue'
 import { useEditorStore } from '../../stores/editor'
@@ -53,18 +68,3 @@ function onBackdrop(event: PointerEvent): void {
   if (event.target === event.currentTarget) store.closeHelp()
 }
 </script>
-
-<template>
-  <div class="modal-back" @pointerdown="onBackdrop">
-    <div class="dialog help">
-      <div class="dialog-title">
-        <span>{{ title }}</span>
-        <span class="spacer" />
-        <button type="button" class="icon-btn" @click="store.closeHelp()">
-          <Icon name="close" />
-        </button>
-      </div>
-      <pre class="help-body">{{ body }}</pre>
-    </div>
-  </div>
-</template>

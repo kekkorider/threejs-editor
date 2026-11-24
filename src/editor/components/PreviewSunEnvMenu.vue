@@ -1,37 +1,3 @@
-<script setup lang="ts">
-import { formatNumber } from '../lib/format'
-import type { AmbientSource, BackgroundMode, EnvironmentNumberField } from '../environment'
-import type { ShadowTypeName } from '../state'
-import { useEditorStore } from '../stores/editor'
-import PropRow from './inspector/PropRow.vue'
-
-const store = useEditorStore()
-
-function onSunEnergy(event: Event): void {
-  store.setPreviewSunEnergy(Number((event.target as HTMLInputElement).value))
-}
-
-function onAltitude(event: Event): void {
-  store.setPreviewSunAltitude(Number((event.target as HTMLInputElement).value))
-}
-
-function onAzimuth(event: Event): void {
-  store.setPreviewSunAzimuth(Number((event.target as HTMLInputElement).value))
-}
-
-function onEnvNumber(field: EnvironmentNumberField, event: Event): void {
-  store.setPreviewEnvNumber(field, Number((event.target as HTMLInputElement).value))
-}
-
-function addSun(event: MouseEvent): void {
-  store.addPreviewSunToScene(event.shiftKey)
-}
-
-function addEnv(event: MouseEvent): void {
-  store.addPreviewEnvironmentToScene(event.shiftKey)
-}
-</script>
-
 <template>
   <div class="preview-menu" role="dialog" aria-label="Sun and Environment settings" @click.stop>
     <section class="preview-section">
@@ -127,3 +93,37 @@ function addEnv(event: MouseEvent): void {
     </div>
   </div>
 </template>
+
+<script lang="ts" setup>
+import { formatNumber } from '../lib/format'
+import type { AmbientSource, BackgroundMode, EnvironmentNumberField } from '../environment'
+import type { ShadowTypeName } from '../state'
+import { useEditorStore } from '../stores/editor'
+import PropRow from './inspector/PropRow.vue'
+
+const store = useEditorStore()
+
+function onSunEnergy(event: Event): void {
+  store.setPreviewSunEnergy(Number((event.target as HTMLInputElement).value))
+}
+
+function onAltitude(event: Event): void {
+  store.setPreviewSunAltitude(Number((event.target as HTMLInputElement).value))
+}
+
+function onAzimuth(event: Event): void {
+  store.setPreviewSunAzimuth(Number((event.target as HTMLInputElement).value))
+}
+
+function onEnvNumber(field: EnvironmentNumberField, event: Event): void {
+  store.setPreviewEnvNumber(field, Number((event.target as HTMLInputElement).value))
+}
+
+function addSun(event: MouseEvent): void {
+  store.addPreviewSunToScene(event.shiftKey)
+}
+
+function addEnv(event: MouseEvent): void {
+  store.addPreviewEnvironmentToScene(event.shiftKey)
+}
+</script>

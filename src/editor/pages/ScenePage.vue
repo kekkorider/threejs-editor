@@ -1,8 +1,17 @@
-<script setup lang="ts">
+<template>
+  <div class="scene-page">
+    <div ref="host" class="scene-host" />
+    <RouterLink class="scene-editor-link" to="/editor">Editor</RouterLink>
+    <p v-if="error" class="scene-boot-error">The 3D viewport failed to start. {{ error }}</p>
+  </div>
+</template>
+
+<script lang="ts" setup>
 import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useMountedScene } from '../scene/useMountedScene'
 import { useEditorStore } from '../stores/editor'
+import '../tokens.css'
 
 const store = useEditorStore()
 const host = ref<HTMLDivElement | null>(null)
@@ -19,17 +28,7 @@ useMountedScene(
 )
 </script>
 
-<template>
-  <div class="scene-page">
-    <div ref="host" class="scene-host" />
-    <RouterLink class="scene-editor-link" to="/editor">Editor</RouterLink>
-    <p v-if="error" class="scene-boot-error">The 3D viewport failed to start. {{ error }}</p>
-  </div>
-</template>
-
-<style>
-@import '../tokens.css';
-
+<style scoped>
 .scene-page {
   position: relative;
   height: 100%;
@@ -41,7 +40,7 @@ useMountedScene(
   inset: 0;
 }
 
-.scene-host canvas {
+.scene-host :deep(canvas) {
   display: block;
   width: 100%;
   height: 100%;
