@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { isSceneDrag, sceneDragPath } from '../sceneFile'
-import Icon from './Icon.vue'
-import SceneTreeNode from './SceneTreeNode.vue'
-import { useEditorStore } from '../stores/editor'
+import { isSceneDrag, sceneDragPath } from '../../sceneFile'
+import Icon from '../icons/Icon.vue'
+import SceneTreeNode from '../SceneTreeNode.vue'
+import { useEditorStore } from '../../stores/editor'
 
 const store = useEditorStore()
 const query = computed(() => store.sceneFilter.trim().toLowerCase())

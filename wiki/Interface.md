@@ -1,7 +1,7 @@
 # Interface
 
 The editor shell is `src/editor/pages/EditorPage.vue`.
-The menu bar is `src/editor/components/TopBar.vue`.
+The menu bar is `src/editor/components/layout/TopBar.vue`.
 Dock sizes are CSS variables on the shell.
 Drag a splitter to change a dock size.
 Drag the File system splitter up to make that dock taller.

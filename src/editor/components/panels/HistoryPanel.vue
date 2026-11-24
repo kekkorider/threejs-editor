@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useEditorStore } from '../stores/editor'
+import { useEditorStore } from '../../stores/editor'
 
 const store = useEditorStore()
 </script>

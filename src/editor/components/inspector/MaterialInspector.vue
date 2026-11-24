@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { MaterialSide } from '../../tsl'
 import { useEditorStore } from '../../stores/editor'
-import Icon from '../Icon.vue'
+import Icon from '../icons/Icon.vue'
 import PropRow from './PropRow.vue'
 import Section from './Section.vue'
 

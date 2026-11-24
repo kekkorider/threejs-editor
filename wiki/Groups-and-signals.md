@@ -1,6 +1,6 @@
 # Groups and signals
 
-The Node dock is `src/editor/components/NodeDock.vue`.
+The Node dock is `src/editor/components/docks/NodeDock.vue`.
 It sits under the Inspector.
 The Groups tab edits membership.
 The Signals tab connects methods.

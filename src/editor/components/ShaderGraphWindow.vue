@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useEditorStore } from '../stores/editor'
-import Icon from './Icon.vue'
+import Icon from './icons/Icon.vue'
 
 const store = useEditorStore()
 const frame = ref<HTMLIFrameElement | null>(null)

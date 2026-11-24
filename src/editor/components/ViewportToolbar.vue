@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted } from 'vue'
 import { useEditorStore, type ToolMode } from '../stores/editor'
-import Icon from './Icon.vue'
+import Icon from './icons/Icon.vue'
 import PreviewSunEnvMenu from './PreviewSunEnvMenu.vue'
 
 const store = useEditorStore()

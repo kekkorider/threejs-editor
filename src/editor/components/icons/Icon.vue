@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { icon } from '../icons'
+import { icon } from './icons'
 
 const props = defineProps<{ name: string }>()
 const markup = computed(() => icon(props.name))

@@ -1,6 +1,6 @@
 # Inspector
 
-The Inspector is `src/editor/components/InspectorDock.vue`.
+The Inspector is `src/editor/components/docks/InspectorDock.vue`.
 Select a node to edit it.
 The empty text is `Select a node to edit its properties.`
 

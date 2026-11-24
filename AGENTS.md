@@ -37,3 +37,4 @@ Act as a senior frontend developer.
 
 - Report only relevant changes, issues and assumptions.
 - Keep explanations concise.
+- Report in STE100 format.

@@ -2,9 +2,9 @@
 import HistoryPanel from './HistoryPanel.vue'
 import OutputPanel from './OutputPanel.vue'
 import PhysicsPanel from './PhysicsPanel.vue'
-import ShaderGraphWindow from './ShaderGraphWindow.vue'
-import TslEditor from './TslEditor.vue'
-import { useEditorStore } from '../stores/editor'
+import ShaderGraphWindow from '../ShaderGraphWindow.vue'
+import TslEditor from '../TslEditor.vue'
+import { useEditorStore } from '../../stores/editor'
 
 const store = useEditorStore()
 </script>

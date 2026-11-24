@@ -75,7 +75,7 @@ import {
   type CameraResetField,
   type CameraSettings,
 } from './camera'
-import { attachCameraIcon, disposeCameraIcon } from './cameraIcons'
+import { attachCameraIcon, disposeCameraIcon } from './components/icons/cameraIcons'
 import {
   applyEnvironmentSettings,
   closestEnvironment,
@@ -95,8 +95,8 @@ import {
   type EnvironmentView,
   type FogMode,
 } from './environment'
-import { attachEnvironmentIcon, disposeEnvironmentIcon } from './environmentIcons'
-import { attachLightArrow, attachLightIcon, attachSpotCone, disposeLightArrow, disposeLightIcon, disposeSpotCone, updateSpotCone, type LightIconKind } from './lightIcons'
+import { attachEnvironmentIcon, disposeEnvironmentIcon } from './components/icons/environmentIcons'
+import { attachLightArrow, attachLightIcon, attachSpotCone, disposeLightArrow, disposeLightIcon, disposeSpotCone, updateSpotCone, type LightIconKind } from './components/icons/lightIcons'
 import {
   applyPreviewSunToLight,
   bareEnvironmentSettings,

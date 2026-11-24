@@ -7,7 +7,7 @@ import { computed, ref } from 'vue'
 import { COMPONENT_DRAG_PREFIX, markScriptDrag } from '../behaviors'
 import { writeSceneDrag } from '../sceneFile'
 import { isMaterialFile, isMeshFile, isScenePath, PROJECT_DRAG_TYPE, RESOURCE_DRAG_TYPE, type FsEntry } from '../projectFs'
-import Icon from './Icon.vue'
+import Icon from './icons/Icon.vue'
 import { useEditorStore } from '../stores/editor'
 
 const props = defineProps<{ entry: FsEntry, depth: number, query: string }>()

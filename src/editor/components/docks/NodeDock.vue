@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { GroupScope } from '../groups'
-import { useEditorStore } from '../stores/editor'
+import type { GroupScope } from '../../groups'
+import { useEditorStore } from '../../stores/editor'
 
 const store = useEditorStore()
 const groupFilter = ref('')

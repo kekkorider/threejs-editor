@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import Icon from './Icon.vue'
-import { useEditorStore } from '../stores/editor'
-import { TSL_HELP } from '../tsl'
+import Icon from '../icons/Icon.vue'
+import { useEditorStore } from '../../stores/editor'
+import { TSL_HELP } from '../../tsl'
 
 const store = useEditorStore()
 

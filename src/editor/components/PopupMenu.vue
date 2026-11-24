@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref } from 'vue'
 import { useEditorStore, type MenuItem } from '../stores/editor'
-import Icon from './Icon.vue'
+import Icon from './icons/Icon.vue'
 
 const props = defineProps<{
   x: number

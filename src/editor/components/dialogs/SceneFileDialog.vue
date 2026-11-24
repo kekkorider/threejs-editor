@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import Icon from './Icon.vue'
-import { useEditorStore } from '../stores/editor'
+import Icon from '../icons/Icon.vue'
+import { useEditorStore } from '../../stores/editor'
 
 const store = useEditorStore()
 

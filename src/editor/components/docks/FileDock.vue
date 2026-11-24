@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { PROJECT_DRAG_TYPE } from '../projectFs'
-import FileTreeNode from './FileTreeNode.vue'
-import Icon from './Icon.vue'
-import { useEditorStore } from '../stores/editor'
+import { PROJECT_DRAG_TYPE } from '../../projectFs'
+import FileTreeNode from '../FileTreeNode.vue'
+import Icon from '../icons/Icon.vue'
+import { useEditorStore } from '../../stores/editor'
 
 const store = useEditorStore()
 const query = computed(() => store.fileFilter.trim().toLowerCase())

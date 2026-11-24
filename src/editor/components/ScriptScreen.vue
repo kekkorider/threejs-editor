@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { fileNameOf, isMeshFile, isScenePath } from '../projectFs'
 import { useEditorStore } from '../stores/editor'
 import CodeEditor from './CodeEditor.vue'
-import Icon from './Icon.vue'
+import Icon from './icons/Icon.vue'
 
 const store = useEditorStore()
 const active = computed(() => store.openScripts.find((file) => file.id === store.activeScriptId) ?? null)

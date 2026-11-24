@@ -3,7 +3,7 @@
 A light is a node.
 The kinds are DirectionalLight, OmniLight, SpotLight, and HemisphereLight.
 The Inspector section is `LightSection.vue`.
-The badges and the cone are in `src/editor/lightIcons.ts`.
+The badges and the cone are in `src/editor/components/icons/lightIcons.ts`.
 
 ## Common fields
 
@@ -63,7 +63,7 @@ The gizmo draws three parts.
 The direction arrow stays in the cone.
 A Range of 0 has no end.
 The cone then uses length 10.
-`UNLIMITED_SPOT_RANGE` in `lightIcons.ts` is `10`.
+`UNLIMITED_SPOT_RANGE` in `src/editor/components/icons/lightIcons.ts` is `10`.
 
 The cone material uses `depthTest = false`.
 The ring stays visible through the scene.

@@ -1,6 +1,6 @@
 # Scene tree
 
-The Scene dock is `src/editor/components/SceneDock.vue`.
+The Scene dock is `src/editor/components/docks/SceneDock.vue`.
 Each row is `src/editor/components/SceneTreeNode.vue`.
 The tree shows `EditorNode` records from `EditorState`.
 

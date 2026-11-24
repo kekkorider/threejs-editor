@@ -107,7 +107,7 @@ flowchart LR
 | `src/editor/environment.ts` | WorldEnvironment settings. |
 | `src/editor/geometry.ts` | Geometry catalog. |
 | `src/editor/tsl.ts` | TSL presets and compile. |
-| `src/editor/lightIcons.ts` | Light badges, arrow, and spot cone. |
+| `src/editor/components/icons/lightIcons.ts` | Light badges, arrow, and spot cone. |
 | `src/editor/editor.css` | Shared layout CSS. |
 | `src/webgl/index.ts` | `ThreeStart` boot and debug shading. |
 

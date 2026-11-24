@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
-import CodeEditor from './CodeEditor.vue'
-import Icon from './Icon.vue'
-import { defaultCameraSettings } from '../camera'
-import { GEOMETRY_CATALOG, defaultParams, geometryEntry, type GeometryType, type ParamSpec } from '../geometry'
-import { kindClass, kindIcon } from '../lib/format'
-import { NODE_TYPES, type NodeKind } from '../state'
-import { useEditorStore } from '../stores/editor'
-import { DEFAULT_FLAGS, TSL_PRESETS, presetById, type MaterialSide } from '../tsl'
+import CodeEditor from '../CodeEditor.vue'
+import Icon from '../icons/Icon.vue'
+import { defaultCameraSettings } from '../../camera'
+import { GEOMETRY_CATALOG, defaultParams, geometryEntry, type GeometryType, type ParamSpec } from '../../geometry'
+import { kindClass, kindIcon } from '../../lib/format'
+import { NODE_TYPES, type NodeKind } from '../../state'
+import { useEditorStore } from '../../stores/editor'
+import { DEFAULT_FLAGS, TSL_PRESETS, presetById, type MaterialSide } from '../../tsl'
 
 const store = useEditorStore()
 const initial = presetById(store.createPreset || 'lit')

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import Icon from './Icon.vue'
-import { useEditorStore } from '../stores/editor'
+import Icon from '../icons/Icon.vue'
+import { useEditorStore } from '../../stores/editor'
 
 const store = useEditorStore()
 const targetId = ref('')

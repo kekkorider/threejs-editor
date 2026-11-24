@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { useEditorStore } from '../stores/editor'
-import type { PhysicsWorldSettings } from '../physicsSettings'
+import { useEditorStore } from '../../stores/editor'
+import type { PhysicsWorldSettings } from '../../physicsSettings'
 
 const store = useEditorStore()
 

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
-import { COMPONENT_DRAG_PREFIX, componentTemplate, identifierName, markScriptDrag } from '../behaviors'
-import { useEditorStore } from '../stores/editor'
-import CodeEditor from './CodeEditor.vue'
-import Icon from './Icon.vue'
+import { COMPONENT_DRAG_PREFIX, componentTemplate, identifierName, markScriptDrag } from '../../behaviors'
+import { useEditorStore } from '../../stores/editor'
+import CodeEditor from '../CodeEditor.vue'
+import Icon from '../icons/Icon.vue'
 
 const store = useEditorStore()
 const selectedId = ref(store.componentFocusId || 'new')

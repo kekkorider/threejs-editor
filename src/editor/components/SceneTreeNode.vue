@@ -4,7 +4,7 @@ import { COMPONENT_DRAG_PREFIX, INSTANCE_DRAG_PREFIX, markScriptDrag } from '../
 import { isSceneDrag, sceneDragPath } from '../sceneFile'
 import { kindClass, kindIcon } from '../lib/format'
 import { useEditorStore } from '../stores/editor'
-import Icon from './Icon.vue'
+import Icon from './icons/Icon.vue'
 
 const props = defineProps<{ id: string, depth: number, query: string }>()
 const store = useEditorStore()

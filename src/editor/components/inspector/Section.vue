@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Icon from '../Icon.vue'
+import Icon from '../icons/Icon.vue'
 import { useEditorStore } from '../../stores/editor'
 
 defineProps<{ title: string, sectionKey: string, tone?: string }>()

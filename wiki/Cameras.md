@@ -80,7 +80,7 @@ Focus clears preview and returns to the editor camera.
 
 ## Badge
 
-`cameraIcons.ts` draws the Camera badge.
+`src/editor/components/icons/cameraIcons.ts` draws the Camera badge.
 Click the badge to select the node.
 The badge hides during Play.
 
