@@ -31,6 +31,7 @@ Act as a senior frontend developer.
 - Avoid printing full source files in chat unless requested.
 - Avoid unnecessary dependencies.
 - Make reasonable decisions without asking unnecessary questions.
+- Use current design tokens for colors, sizes, and fonts. Do not create new tokens unless necessary.
 
 ## Communication
 
