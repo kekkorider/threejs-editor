@@ -33,13 +33,14 @@ The menu names are Scene, Project, Debug, Editor, and Help.
 | Menu | Commands |
 | --- | --- |
 | Scene | Undo, redo, save, instance, load, create, duplicate, rename, delete, focus. |
-| Project | Project Settings. The editor disables the item. |
+| Project | Physics panel. Project Settings dialog. |
 | Debug | Pause or resume the simulation. Toggle the Three.js profiler. |
 | Editor | Open History. Toggle the bottom panel. Toggle distraction-free mode. |
 | Help | Open the TSL reference. Open the shortcut list. |
 
-Project Settings has `disabled: true`.
-The command does nothing.
+Project Settings opens a dialog for preview sun/environment and global groups.
+Read [[Project settings]].
+Physics world options stay under Project → Physics.
 
 ## Left docks
 

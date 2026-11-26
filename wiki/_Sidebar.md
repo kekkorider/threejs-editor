@@ -6,6 +6,7 @@
 **Editing**
 
 [[Interface]]
+[[Project settings]]
 [[Scene tree]]
 [[Viewport]]
 [[Inspector]]

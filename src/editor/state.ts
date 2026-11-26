@@ -15,7 +15,15 @@ import {
   withClassName,
   type ComponentParameter,
 } from './behaviors'
-import { GroupCatalog, copyGroupNames, membershipMatches, normalizeGroupName, type GroupScope } from './groups'
+import {
+  GroupCatalog,
+  copyGroupNames,
+  membershipMatches,
+  normalizeDescription,
+  normalizeGroupName,
+  type GroupRecord,
+  type GroupScope,
+} from './groups'
 import { bindSceneRuntime, type SceneElement } from './sceneApi'
 import {
   SignalBus,
@@ -105,6 +113,7 @@ import {
   defaultPreviewSunSettings,
   readPreviewSunEnvState,
   writePreviewSunEnvState,
+  type PreviewSunEnvState,
   type PreviewSunSettings,
 } from './previewSunEnv'
 import {
@@ -922,6 +931,36 @@ export class EditorState {
   setPaused(paused: boolean): void {
     this.paused = paused
     this.starter?.ctx.setTimescale(paused ? 0 : 1)
+  }
+
+  /** Write preview sun/env to settings.json and refresh the viewport fill lights. */
+  applyPreviewSunEnvState(state: PreviewSunEnvState): void {
+    writePreviewSunEnvState(state)
+    this.loadPreviewSunEnv()
+    this.syncEnvironment()
+  }
+
+  /** Replace project global groups from Project Settings and drop membership for removed names. */
+  applyGlobalGroups(records: readonly GroupRecord[]): void {
+    const next: GroupRecord[] = []
+    const keep = new Set<string>()
+    for (const record of records) {
+      const name = normalizeGroupName(record.name)
+      if (!name || keep.has(name)) continue
+      keep.add(name)
+      next.push({ name, description: normalizeDescription(record.description) })
+    }
+    const previous = this.groupCatalog.globalRecords()
+    this.groupCatalog.replaceGlobal(next)
+    for (const old of previous) {
+      if (keep.has(old.name)) continue
+      for (const node of this.nodes.values()) {
+        if (!node.groups.includes(old.name)) continue
+        node.groups = node.groups.filter((group) => group !== old.name)
+      }
+    }
+    this.log('Updated global groups from Project Settings')
+    this.touchScene()
   }
 
   toggleProfiler(): void {

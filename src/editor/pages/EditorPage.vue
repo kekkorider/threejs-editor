@@ -72,6 +72,7 @@
     <ComponentWarning />
     <PhysicsBodiesWarning />
     <HelpDialog v-if="store.helpTopic" />
+    <ProjectSettingsDialog v-if="store.projectSettingsOpen" />
   </div>
 </template>
 
@@ -86,6 +87,7 @@ import CreateComponentDialog from '../components/dialogs/CreateComponentDialog.v
 import CreateNodeDialog from '../components/dialogs/CreateNodeDialog.vue'
 import FileDock from '../components/docks/FileDock.vue'
 import HelpDialog from '../components/dialogs/HelpDialog.vue'
+import ProjectSettingsDialog from '../components/dialogs/ProjectSettingsDialog.vue'
 import Icon from '../components/icons/Icon.vue'
 import ConnectSignalDialog from '../components/dialogs/ConnectSignalDialog.vue'
 import InspectorDock from '../components/docks/InspectorDock.vue'

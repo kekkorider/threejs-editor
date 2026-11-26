@@ -63,8 +63,6 @@ Scene load does not emit `ready` or `tree_entered`.
 
 ## UI that is present but idle
 
-Project Settings is in the Project menu.
-The editor disables that item until roadmap **P2**.
 Camera preview is not saved.
 Script drafts are not saved across a full project reset beyond the component file on disk after Apply.
 The AssetLib screen only shows TSL presets until roadmap **P29**.

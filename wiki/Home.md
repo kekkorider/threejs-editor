@@ -103,5 +103,6 @@ flowchart TD
 | Undo an edit | [[History]] |
 | Read the code path | [[Architecture]] |
 | Read the save schema | [[Scene file format]] |
+| Edit project settings | [[Project settings]] |
 | See missing features | [[Limits]] |
 | See the build plan | [[Roadmap]] |

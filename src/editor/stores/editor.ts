@@ -14,9 +14,9 @@ import {
 import { GEOMETRY_CATALOG, triangleCount, type GeometryType } from '../geometry'
 import type { NodeKind, ToolMode } from '../state'
 import type { AmbientSource, BackgroundMode, EnvironmentFlagField, EnvironmentNumberField, EnvironmentSettings, EnvironmentView, FogMode } from '../environment'
-import type { PreviewSunSettings } from '../previewSunEnv'
+import type { PreviewSunEnvState, PreviewSunSettings } from '../previewSunEnv'
+import type { GroupRecord, GroupScope } from '../groups'
 import { EditorState, NODE_LABEL, NODE_TYPES, type EditorNode, type GridSettings, type LogLine, type ShadowTypeName } from '../state'
-import type { GroupScope } from '../groups'
 import { kindClass, kindIcon } from '../lib/format'
 import { COMPONENT_DRAG_PREFIX, INSTANCE_DRAG_PREFIX, type ComponentParameter } from '../behaviors'
 import { EditorHistory, sameScene, type FileSnap, type HistoryRow, type SelectionBookmark } from '../history'
@@ -324,6 +324,7 @@ export const useEditorStore = defineStore('editor', () => {
   const dockStatusKey = ref(0)
   const dockError = ref(false)
   const helpTopic = ref<'' | 'tsl' | 'shortcuts'>('')
+  const projectSettingsOpen = ref(false)
   const popup = ref<PopupState | null>(null)
   const openMenuName = ref('')
   const transformTick = ref(0)
@@ -2311,6 +2312,7 @@ export const useEditorStore = defineStore('editor', () => {
     if (!ready.value) return
     closePopups()
     helpTopic.value = ''
+    projectSettingsOpen.value = false
     createKind.value = kind
     createResource.value = 'node'
     createAssignNodeId.value = null
@@ -2324,6 +2326,7 @@ export const useEditorStore = defineStore('editor', () => {
     if (!ready.value) return
     closePopups()
     helpTopic.value = ''
+    projectSettingsOpen.value = false
     createResource.value = resource
     createAssignNodeId.value = assignNodeId
     createPreset.value = ''
@@ -2970,11 +2973,37 @@ export const useEditorStore = defineStore('editor', () => {
     closePopups()
     createOpen.value = false
     componentOpen.value = false
+    projectSettingsOpen.value = false
     helpTopic.value = topic
   }
 
   function closeHelp(): void {
     helpTopic.value = ''
+  }
+
+  function openProjectSettings(): void {
+    closePopups()
+    createOpen.value = false
+    componentOpen.value = false
+    helpTopic.value = ''
+    projectSettingsOpen.value = true
+  }
+
+  function closeProjectSettings(): void {
+    projectSettingsOpen.value = false
+  }
+
+  function applyProjectSettings(draft: { preview: PreviewSunEnvState, globalGroups: GroupRecord[] }): void {
+    engine.applyPreviewSunEnvState(draft.preview)
+    engine.applyGlobalGroups(draft.globalGroups)
+    touch()
+    projectSettingsOpen.value = false
+  }
+
+  function openPhysicsFromProjectSettings(): void {
+    bottomCollapsed.value = false
+    bottomTab.value = 'physics'
+    projectSettingsOpen.value = false
   }
 
   function selectMaterialFile(id: string): void {
@@ -3074,7 +3103,7 @@ export const useEditorStore = defineStore('editor', () => {
     if (name === 'Project') {
       return [
         { label: 'Physics', action: () => { bottomCollapsed.value = false; bottomTab.value = 'physics' } },
-        { label: 'Project Settings', disabled: true, action: () => {} },
+        { label: 'Project Settings', action: () => openProjectSettings() },
       ]
     }
     if (name === 'Debug') {
@@ -3532,12 +3561,16 @@ export const useEditorStore = defineStore('editor', () => {
         helpTopic.value = ''
         return
       }
+      if (projectSettingsOpen.value) {
+        projectSettingsOpen.value = false
+        return
+      }
       if (popup.value) {
         closePopups()
         return
       }
     }
-    if (typing || createOpen.value || componentOpen.value || helpTopic.value || sceneDialog.value) return
+    if (typing || createOpen.value || componentOpen.value || helpTopic.value || projectSettingsOpen.value || sceneDialog.value) return
     const key = event.key.toLowerCase()
     if ((event.ctrlKey || event.metaKey) && event.shiftKey && key === 'z') {
       event.preventDefault()
@@ -4012,6 +4045,7 @@ export const useEditorStore = defineStore('editor', () => {
     dockDirty,
     dockScriptRows,
     helpTopic,
+    projectSettingsOpen,
     popup,
     openMenuName,
     transformTick,
@@ -4222,6 +4256,10 @@ export const useEditorStore = defineStore('editor', () => {
     dropOnScriptDock,
     openHelp,
     closeHelp,
+    openProjectSettings,
+    closeProjectSettings,
+    applyProjectSettings,
+    openPhysicsFromProjectSettings,
     selectMaterialFile,
     selectGeometryFile,
     applyAssetPreset,
