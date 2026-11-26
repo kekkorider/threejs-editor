@@ -18,7 +18,7 @@ These resource tools are not finished yet.
 
 These viewport and inspector tools are not finished yet.
 
-- Animation keys on a property (roadmap **P9**, needs **P8**).
+- Animation keys on non-transform properties, and keys on nodes other than the AnimationPlayer host (transform host keys shipped with **P9**).
 
 These gameplay systems are not in the runtime yet.
 

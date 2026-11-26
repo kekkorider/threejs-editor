@@ -107,7 +107,8 @@ When a feature lands, move it from **Not yet** into **Already in place**. Do not
 - Built-in `AnimationPlayer` component on an imported glTF root (or ancestor with `importPath`). Inspector picks clip, playing, loop, time, and showBones (`SkeletonHelper`).
 - Stop restores the pose captured when Play started.
 - Sample skinned model: `res://assets/fox.glb` when `/fox.glb` is available.
-- There is no Create Node Skeleton3D / bone tree yet.
+- Transform keying on the host node: right-click Position / Rotation / Scale → Insert Key at the player's `time`; scrub `time` to lerp. Tracks save in the scene with the component.
+- There is no Create Node Skeleton3D / bone tree yet. No AnimationLibrary resource files or multi-node path tracks yet.
 
 ### Components
 
@@ -156,7 +157,7 @@ Build these in the order in [ROADMAP.md](ROADMAP.md). A half-wired Godot feature
 
 ### Inspector
 
-- Keying a property for animation, once an animation player exists (`ROADMAP` P9).
+- Keying non-transform properties for animation (transform keys shipped with `ROADMAP` P9).
 
 ## Conventions
 

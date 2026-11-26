@@ -1,5 +1,5 @@
 <template>
-  <PropRow :label="label" :reset="reset">
+  <PropRow :label="label" :reset="reset" :insert-key="canKey ? insertKey : undefined">
     <div class="vec3">
       <template v-for="key in (['x', 'y', 'z'] as const)" :key="key">
         <span class="axis" :class="key" @pointerdown="onScrub(key, $event)">{{ key }}</span>
@@ -16,7 +16,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { formatNumber } from '../../lib/format'
 import { bindScrub } from '../../lib/scrub'
 import { useEditorStore } from '../../stores/editor'
@@ -31,6 +31,12 @@ const props = defineProps<{
 const store = useEditorStore()
 const values = ref({ x: '0', y: '0', z: '0' })
 const inputs: Record<'x' | 'y' | 'z', HTMLInputElement | null> = { x: null, y: null, z: null }
+
+const canKey = computed(() => {
+  void store.revision
+  const id = store.selectedId
+  return Boolean(id && store.hasAnimationPlayer(id))
+})
 
 function pull(): void {
   const id = store.selectedId
@@ -73,5 +79,11 @@ function reset(): void {
   const id = store.selectedId
   if (!id) return
   store.resetTransform(id, props.axis)
+}
+
+function insertKey(): void {
+  const id = store.selectedId
+  if (!id) return
+  store.insertTransformKey(id, props.axis)
 }
 </script>

@@ -155,7 +155,7 @@ export function compileComponent(source: string): CompiledComponent {
   }
 }
 
-const SKIPPED_FIELDS = new Set(['object', 'ctx', 'modules', 'enabled', 'isObject3DBehaviour'])
+const SKIPPED_FIELDS = new Set(['object', 'ctx', 'modules', 'enabled', 'isObject3DBehaviour', 'tracks'])
 
 const SKIP_METHODS = new Set([
   'constructor',

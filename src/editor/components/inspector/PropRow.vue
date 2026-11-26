@@ -5,7 +5,7 @@
       class="prop-label"
       :class="{ scrub }"
       :for="singleId"
-      :title="reset ? 'Right-click to reset' : undefined"
+      :title="reset || insertKey ? 'Right-click for property actions' : undefined"
       @pointerdown="onPointer"
     >{{ label }}</label>
     <slot />
@@ -17,7 +17,12 @@ import { onMounted, onUpdated, ref, useId } from 'vue'
 import { bindScrub } from '../../lib/scrub'
 import { useEditorStore } from '../../stores/editor'
 
-const props = defineProps<{ label: string, scrub?: boolean, reset?: () => void }>()
+const props = defineProps<{
+  label: string
+  scrub?: boolean
+  reset?: () => void
+  insertKey?: () => void
+}>()
 const emit = defineEmits<{ scrub: [delta: number] }>()
 const store = useEditorStore()
 const row = ref<HTMLElement | null>(null)
@@ -57,8 +62,11 @@ function onPointer(event: PointerEvent): void {
 }
 
 function onContext(event: MouseEvent): void {
-  if (!props.reset) return
+  if (!props.reset && !props.insertKey) return
   event.preventDefault()
-  store.openPropertyMenu(event.clientX, event.clientY, props.reset)
+  store.openPropertyMenu(event.clientX, event.clientY, {
+    reset: props.reset,
+    insertKey: props.insertKey,
+  })
 }
 </script>

@@ -17,9 +17,23 @@ That model is skinned and has several clips.
 
 Clips come from the glTF that `importPath` points at (this node or an ancestor).
 
+## Animation panel
+
+The bottom dock has an **Animation** tab.
+Select a node that has `AnimationPlayer`, or select the AnimationPlayer component (that opens the tab).
+Use the scrub slider (or the time field) to seek. Playing / Loop / Clip controls sit on the same bar.
+
+## Transform keys
+
+With an `AnimationPlayer` on the selected node, right-click **Position**, **Rotation**, or **Scale** in the Transform section and choose **Insert Key**.
+The key is stored on that player at the current `time` (host node only).
+Scrub the Animation panel (or change `time`) to lerp between keys.
+Rotation keys use degrees, same as the inspector fields.
+Tracks save with the scene as JSON on the component parameters.
+
 ## Play mode
 
-While Play runs, the mixer keeps updating.
+While Play runs, the mixer keeps updating and host tracks still sample at `time`.
 Stop restores the pose captured when Play started (rest / last editor pose).
 
 ## Parameters
@@ -29,18 +43,19 @@ Stop restores the pose captured when Play started (rest / last editor pose).
 | `clip` | Clip name from the glTF. Dropdown when clips are loaded. |
 | `playing` | Whether the action is playing. |
 | `loop` | Repeat the clip. |
-| `time` | Seek time in seconds. |
+| `time` | Seek time in seconds (also scrubs host transform keys). |
 | `showBones` | Draw a `SkeletonHelper` on the first skinned mesh. |
 
 ## Limits
 
-- No Create Node Skeleton / Bone hierarchy yet (roadmap later / Godot Skeleton3D tree).
-- No inspector property keys yet (roadmap **P9**).
-- No blend trees.
+- No Create Node Skeleton / Bone hierarchy yet.
+- Keys apply only to the node that owns the AnimationPlayer (no path tracks yet).
+- No AnimationLibrary resource files or blend trees.
 
 ## See also
 
 [[Components]]
+[[Inspector]]
 [[Import]]
 [[Nodes]]
 [[Play mode]]

@@ -49,8 +49,9 @@ const query = computed(() => store.inspectorFilter.trim().toLowerCase())
 const parameters = computed(() => {
   const current = component.value
   if (!current) return []
-  if (!query.value) return current.parameters
-  return current.parameters.filter((param) => param.key.toLowerCase().includes(query.value))
+  const rows = current.parameters.filter((param) => param.key !== 'tracks')
+  if (!query.value) return rows
+  return rows.filter((param) => param.key.toLowerCase().includes(query.value))
 })
 const visible = computed(() => {
   if (!component.value) return false

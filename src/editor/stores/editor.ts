@@ -295,7 +295,7 @@ export const useEditorStore = defineStore('editor', () => {
   const inspectorFilter = ref('')
   const expanded = ref(new Set<string>())
   const collapsed = ref(new Set<string>())
-  const bottomTab = ref<'tsl' | 'shader' | 'output' | 'history' | 'physics'>('tsl')
+  const bottomTab = ref<'tsl' | 'shader' | 'output' | 'history' | 'physics' | 'animation'>('tsl')
   const physics = ref<PhysicsState>(readPhysicsState())
   const physicsWarning = ref<PhysicsWarning | null>(null)
   const nodeTab = ref<'signals' | 'groups'>('signals')
@@ -1071,6 +1071,10 @@ export const useEditorStore = defineStore('editor', () => {
     if (resource) {
       metaName.value = resource.name
       metaTris.value = 0
+    }
+    if (resource?.name === 'AnimationPlayer') {
+      bottomCollapsed.value = false
+      bottomTab.value = 'animation'
     }
   }
 
@@ -2460,6 +2464,74 @@ export const useEditorStore = defineStore('editor', () => {
     return engine.clipNamesOf(instanceId)
   }
 
+  function hasAnimationPlayer(nodeId: string): boolean {
+    void revision.value
+    return Boolean(engine.animationPlayerOf(nodeId))
+  }
+
+  const animationPanelView = computed(() => {
+    void revision.value
+    void transformTick.value
+    const nodeId = selectedId.value
+    if (!nodeId) return null
+    const instance = engine.animationPlayerInstanceOf(nodeId)
+    const player = engine.animationPlayerOf(nodeId)
+    const node = engine.nodes.get(nodeId)
+    if (!instance || !player || !node) return null
+    const clipNames = player.clipNames()
+    const duration = player.durationHint()
+    const keyCount = player.tracks.reduce((sum, track) => sum + track.keys.length, 0)
+    return {
+      nodeId,
+      instanceId: instance.id,
+      nodeName: node.name,
+      time: player.time,
+      playing: player.playing,
+      loop: player.loop,
+      clip: player.clip,
+      clipNames,
+      duration,
+      trackSummary: keyCount > 0 ? `${keyCount} key${keyCount === 1 ? '' : 's'} on host` : 'No transform keys yet',
+    }
+  })
+
+  function setAnimationTime(nodeId: string, time: number, pause = false): void {
+    record('Scrub animation', () => {
+      engine.setAnimationTime(nodeId, time, pause)
+    }, { merge: true })
+  }
+
+  function setAnimationPlaying(nodeId: string, playing: boolean): void {
+    const instance = engine.animationPlayerInstanceOf(nodeId)
+    if (!instance) return
+    record('Animation playing', () => {
+      engine.setComponentParameter(instance.id, 'playing', playing)
+    })
+  }
+
+  function setAnimationLoop(nodeId: string, loop: boolean): void {
+    const instance = engine.animationPlayerInstanceOf(nodeId)
+    if (!instance) return
+    record('Animation loop', () => {
+      engine.setComponentParameter(instance.id, 'loop', loop)
+    })
+  }
+
+  function setAnimationClip(nodeId: string, clip: string): void {
+    const instance = engine.animationPlayerInstanceOf(nodeId)
+    if (!instance) return
+    record('Animation clip', () => {
+      engine.setComponentParameter(instance.id, 'clip', clip)
+    })
+  }
+
+  function insertTransformKey(nodeId: string, part: 'pos' | 'rot' | 'scl'): void {
+    const label = part === 'pos' ? 'position' : part === 'rot' ? 'rotation' : 'scale'
+    record(`Key ${label}`, () => {
+      engine.insertTransformKey(nodeId, part)
+    })
+  }
+
   function setComponentParameter(instanceId: string, key: string, value: number | string | boolean): void {
     const name = engine.componentInstances.get(instanceId)?.name ?? 'Component'
     record(`${name} ${key}`, () => {
@@ -3113,8 +3185,17 @@ export const useEditorStore = defineStore('editor', () => {
     popup.value = { x: rect.left, y: rect.bottom, items, alignStart }
   }
 
-  function openPropertyMenu(x: number, y: number, reset: () => void): void {
-    showPopup(new DOMRect(x, y, 0, 0), [{ label: 'Reset', action: reset }], false)
+  function openPropertyMenu(
+    x: number,
+    y: number,
+    actions: { reset?: () => void, insertKey?: () => void } | (() => void),
+  ): void {
+    const items: MenuItem[] = []
+    const options = typeof actions === 'function' ? { reset: actions } : actions
+    if (options.insertKey) items.push({ label: 'Insert Key', action: options.insertKey })
+    if (options.reset) items.push({ label: 'Reset', action: options.reset })
+    if (items.length === 0) return
+    showPopup(new DOMRect(x, y, 0, 0), items, false)
   }
 
   function openMenu(name: string, anchor: HTMLElement): void {
@@ -4287,6 +4368,13 @@ export const useEditorStore = defineStore('editor', () => {
     setComponentEnabled,
     setComponentParameter,
     componentClipNames,
+    hasAnimationPlayer,
+    animationPanelView,
+    setAnimationTime,
+    setAnimationPlaying,
+    setAnimationLoop,
+    setAnimationClip,
+    insertTransformKey,
     addComponentToSelection,
     requestDeleteComponent,
     cancelDeleteComponent,

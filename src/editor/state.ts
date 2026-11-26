@@ -174,7 +174,11 @@ import {
 import type { PhysicsWorldSettings } from './physicsSettings'
 import { Body } from '../webgl/behaviors/physics/Body'
 import { SceneBody } from '../webgl/behaviors/physics/SceneBody'
-import { AnimationPlayer } from '../webgl/behaviors/AnimationPlayer'
+import {
+  AnimationPlayer,
+  readAnimationTracks,
+  writeAnimationTracks,
+} from '../webgl/behaviors/AnimationPlayer'
 
 export type NodeKind =
   | 'Node3D'
@@ -1647,7 +1651,7 @@ export class EditorState {
     const resource = instance ? this.components.get(instance.resourceId) : undefined
     if (!instance || !node || !resource || instance.nodeId === node.id) return
     const previous = this.nodes.get(instance.nodeId)
-    const fields = parameterFields(instance.behaviour)
+    const fields = this.componentParameterFields(instance.behaviour)
     const enabled = instance.behaviour.enabled
     destroy(instance.behaviour)
     if (previous) previous.componentIds = previous.componentIds.filter((id) => id !== instance.id)
@@ -1709,6 +1713,9 @@ export class EditorState {
     const instance = this.componentInstances.get(instanceId)
     if (!instance) return
     applyParameters(instance.behaviour, { [key]: value })
+    if (instance.behaviour instanceof AnimationPlayer && (key === 'time' || key === 'playing')) {
+      instance.behaviour.sampleTracks(instance.behaviour.time)
+    }
     this.touchScene()
   }
 
@@ -3309,10 +3316,31 @@ export class EditorState {
       records.push({
         name: resource.name,
         enabled: instance.behaviour.enabled,
-        parameters: parameterFields(instance.behaviour),
+        parameters: this.componentParameterFields(instance.behaviour),
       })
     }
     return records
+  }
+
+  private componentParameterFields(behaviour: Object3DBehaviour): Record<string, number | string | boolean> {
+    const fields = parameterFields(behaviour)
+    if (behaviour instanceof AnimationPlayer) {
+      fields.tracks = writeAnimationTracks(behaviour.tracks)
+    }
+    return fields
+  }
+
+  private applyComponentFields(
+    behaviour: Object3DBehaviour,
+    fields?: Record<string, number | string | boolean>,
+  ): void {
+    if (!fields) return
+    const { tracks, ...rest } = fields
+    applyParameters(behaviour, rest)
+    if (behaviour instanceof AnimationPlayer && typeof tracks === 'string') {
+      behaviour.tracks = readAnimationTracks(tracks)
+      behaviour.sampleTracks(behaviour.time)
+    }
   }
 
   private componentByName(name: string): ComponentResource | undefined {
@@ -4183,7 +4211,7 @@ export class EditorState {
       if (instance.resourceId !== resource.id) continue
       const node = this.nodes.get(instance.nodeId)
       if (!node) continue
-      const fields = parameterFields(instance.behaviour)
+      const fields = this.componentParameterFields(instance.behaviour)
       const enabled = instance.behaviour.enabled
       destroy(instance.behaviour)
       instance.behaviour = this.spawnBehaviour(node, resource, fields)
@@ -4205,10 +4233,13 @@ export class EditorState {
     fields?: Record<string, number | string | boolean>,
   ): Object3DBehaviour {
     const seeded = fields && Object.keys(fields).length > 0 && resource.ctor.length > 0
+    const ctorFields = fields
+      ? Object.fromEntries(Object.entries(fields).filter(([key]) => key !== 'tracks'))
+      : undefined
     const behaviour = seeded
-      ? addComponent(node.object, resource.ctor, fields)
+      ? addComponent(node.object, resource.ctor, ctorFields)
       : addComponent(node.object, resource.ctor)
-    if (fields) applyParameters(behaviour, fields)
+    this.applyComponentFields(behaviour, fields)
     return behaviour
   }
 
@@ -4609,7 +4640,7 @@ export class EditorState {
       const instance = this.componentInstances.get(instanceId)
       const resource = instance ? this.components.get(instance.resourceId) : undefined
       if (!instance || !resource) continue
-      const fields = parameterFields(instance.behaviour)
+      const fields = this.componentParameterFields(instance.behaviour)
       const enabled = instance.behaviour.enabled
       destroy(instance.behaviour)
       instance.behaviour = this.spawnBehaviour(node, resource, fields)
@@ -5160,6 +5191,56 @@ export class EditorState {
     const behaviour = instance?.behaviour as { clipNames?: () => string[] } | undefined
     if (!behaviour || typeof behaviour.clipNames !== 'function') return []
     return behaviour.clipNames()
+  }
+
+  /** First AnimationPlayer on the node, if any. */
+  animationPlayerOf(nodeId: string): AnimationPlayer | null {
+    return this.animationPlayerInstanceOf(nodeId)?.behaviour as AnimationPlayer | null
+  }
+
+  /** First AnimationPlayer component instance on the node, if any. */
+  animationPlayerInstanceOf(nodeId: string): ComponentInstance | null {
+    const node = this.nodes.get(nodeId)
+    if (!node) return null
+    for (const instanceId of node.componentIds) {
+      const instance = this.componentInstances.get(instanceId)
+      if (instance?.behaviour instanceof AnimationPlayer) return instance
+    }
+    return null
+  }
+
+  /** Scrub AnimationPlayer time on the host node. Optionally pause playback while scrubbing. */
+  setAnimationTime(nodeId: string, time: number, pause = false): boolean {
+    const instance = this.animationPlayerInstanceOf(nodeId)
+    if (!instance || !(instance.behaviour instanceof AnimationPlayer)) return false
+    const player = instance.behaviour
+    if (pause) player.playing = false
+    player.time = Math.max(0, time)
+    player.sampleTracks(player.time)
+    this.touchScene()
+    return true
+  }
+
+  /** Insert a host transform key at the player's current time. */
+  insertTransformKey(nodeId: string, part: 'pos' | 'rot' | 'scl'): boolean {
+    const player = this.animationPlayerOf(nodeId)
+    const node = this.nodes.get(nodeId)
+    if (!player || !node) return false
+    const property = part === 'pos' ? 'position' : part === 'rot' ? 'rotation' : 'scale'
+    const live = node.object
+    const value: [number, number, number] = part === 'rot'
+      ? [
+        THREE.MathUtils.radToDeg(live.rotation.x),
+        THREE.MathUtils.radToDeg(live.rotation.y),
+        THREE.MathUtils.radToDeg(live.rotation.z),
+      ]
+      : part === 'pos'
+        ? [live.position.x, live.position.y, live.position.z]
+        : [live.scale.x, live.scale.y, live.scale.z]
+    player.insertKey(property, player.time, value)
+    this.log(`Keyed ${property} at t=${player.time.toFixed(3)} on ${node.name}`)
+    this.touchScene()
+    return true
   }
 
   private attachSceneBodies(): void {

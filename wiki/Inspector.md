@@ -40,12 +40,17 @@ A section hides when the node kind does not use it.
 New mesh values are position `[0, 0, 0]`, rotation `[0, 0, 0]`, and scale `[1, 1, 1]`.
 Rotation in the fields is degrees.
 
-## Reset
+## Reset and Insert Key
 
 Right-click a value and choose Reset.
 Reset restores the value from node creation.
 `PropRow.vue` draws that control.
 The defaults live on `EditorNode.defaults`.
+
+When the selected node has an `AnimationPlayer` component, Transform rows also offer **Insert Key**.
+That stores the current Position, Rotation, or Scale at the player's `time`.
+Scrub time in the bottom **Animation** panel (or the component `time` field) to move between keys.
+See [[Animation]].
 
 ## Numbers
 

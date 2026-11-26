@@ -457,22 +457,32 @@
 .bottom-body[data-tab="output"] .shader-pane,
 .bottom-body[data-tab="output"] .history,
 .bottom-body[data-tab="output"] .physics-panel,
+.bottom-body[data-tab="output"] .animation-panel,
 .bottom-body[data-tab="tsl"] .shader-pane,
 .bottom-body[data-tab="tsl"] .output,
 .bottom-body[data-tab="tsl"] .history,
 .bottom-body[data-tab="tsl"] .physics-panel,
+.bottom-body[data-tab="tsl"] .animation-panel,
 .bottom-body[data-tab="shader"] .tsl-pane,
 .bottom-body[data-tab="shader"] .output,
 .bottom-body[data-tab="shader"] .history,
 .bottom-body[data-tab="shader"] .physics-panel,
+.bottom-body[data-tab="shader"] .animation-panel,
 .bottom-body[data-tab="history"] .tsl-pane,
 .bottom-body[data-tab="history"] .shader-pane,
 .bottom-body[data-tab="history"] .output,
 .bottom-body[data-tab="history"] .physics-panel,
+.bottom-body[data-tab="history"] .animation-panel,
 .bottom-body[data-tab="physics"] .tsl-pane,
 .bottom-body[data-tab="physics"] .shader-pane,
 .bottom-body[data-tab="physics"] .output,
-.bottom-body[data-tab="physics"] .history { display: none; }
+.bottom-body[data-tab="physics"] .history,
+.bottom-body[data-tab="physics"] .animation-panel,
+.bottom-body[data-tab="animation"] .tsl-pane,
+.bottom-body[data-tab="animation"] .shader-pane,
+.bottom-body[data-tab="animation"] .output,
+.bottom-body[data-tab="animation"] .history,
+.bottom-body[data-tab="animation"] .physics-panel { display: none; }
 .shader-pane {
   display: flex;
   flex: 1;
@@ -500,6 +510,7 @@
   min-height: 0;
 }
 .bottom-body[data-tab="physics"] .physics-panel { display: flex; }
+.bottom-body[data-tab="animation"] .animation-panel { display: flex; }
 .physics-panel h3 {
   margin: 0 0 6px;
   font-size: 12px;

@@ -48,7 +48,7 @@ Register every new runtime module on `ThreeStartRegister` in [src/types.d.ts](sr
 | Input                        | Action maps, gamepad, remapping                         | Actions + gamepad + pointer lock; no remap UI        | Done (P5)   |
 | Cameras (gameplay)           | Follow, free look, cinemachine-style                    | Follow + orbit debug; no free look stack             | Done (P6)   |
 | Character movement           | CharacterController / CharacterBody3D                   | Runtime kcc behaviour; no Create Node yet            | Done (P7)   |
-| Animation                    | Skeleton, clips, blend trees, keys                      | AnimationPlayer + bones helper; keys still P9        | Done (P8), P9 |
+| Animation                    | Skeleton, clips, blend trees, keys                      | Host transform keys on AnimationPlayer               | Done (P8–P9) |
 | Audio                        | Buses, 2D/3D players                                    | Missing                                              | P10         |
 | Simulation / ECS             | DOTS / MassEntity / custom                              | Behaviours only                                      | P11         |
 | Navigation                   | NavMesh, Recast                                         | Missing                                              | P12         |
@@ -109,7 +109,7 @@ Do not add these while implementing a phase.
 - [x] **P6** — Follow camera
 - [x] **P7** — Character controller (`crashcat` `kcc`)
 - [x] **P8** — Skeleton and AnimationPlayer nodes
-- [ ] **P9** — Animation keys in the inspector
+- [x] **P9** — Animation keys in the inspector
 - [ ] **P10** — Audio module and audio nodes
 - [ ] **P11** — Koota simulation module
 - [ ] **P12** — Recast navigation
