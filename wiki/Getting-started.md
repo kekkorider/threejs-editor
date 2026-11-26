@@ -12,11 +12,19 @@ The package manager is pnpm.
 
 1. Clone the repository.
 2. Run `pnpm install` in the repository root.
-3. Run `pnpm dev`.
-4. Open `http://localhost:5173`.
+3. Run `pnpm assets:optimize` once if `public/suzanne.meshopt.glb` is missing (source `public/suzanne.glb` → Meshopt output).
+4. Run `pnpm dev`.
+5. Open `http://localhost:5173`.
 
 `pnpm build` makes a production build.
 `pnpm preview` serves that build.
+
+## Asset loader
+
+`AssetLoaderModule` in `src/webgl/modules/AssetLoader.ts` loads glTF (Draco and Meshopt), textures, HDR, EXR, and KTX2.
+Load progress emits on `modules.assetLoader.events` as `progress` with `{ url, loaded, total }`.
+Unload helpers dispose cached models and textures: `unloadModel`, `unloadTexture`, `unloadHDR`, `unloadEXR`, `unloadKTX`.
+KTX2 still uses `/basis/`. Draco still uses `/draco/`.
 
 ## Open the editor
 

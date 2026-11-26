@@ -12,7 +12,9 @@ import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
 import { EXRLoader } from 'three/addons/loaders/EXRLoader.js'
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js'
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { ContextModule } from "three-start"
+import { EventEmitter } from 'eventemitter3'
 import {
   extensionOf,
   importKindOf,
@@ -22,7 +24,11 @@ import {
 } from '../../editor/assetImport'
 import { resUrl } from '../../editor/projectFs'
 
+export type AssetProgressPayload = { url: string, loaded: number, total: number }
+
 export class AssetLoaderModule extends ContextModule {
+  readonly events = new EventEmitter<{ progress: [AssetProgressPayload] }>()
+
   private loadingManager!: LoadingManager
   private gltfLoader!: GLTFLoader
   private textureLoader!: TextureLoader
@@ -48,9 +54,8 @@ export class AssetLoaderModule extends ContextModule {
     this.loadingManager = new LoadingManager()
 
     this.loadingManager.onProgress = (url: string, loaded: number, total: number) => {
-      // In case the progress count is not correct, see this:
-      // https://discourse.threejs.org/t/gltf-file-loaded-twice-when-loading-is-initiated-in-loadingmanager-inside-onprogress-callback/27799/2
-      console.log(`Loaded ${loaded} resources out of ${total} -> ${url}`)
+      // Progress counts can double-fire for some glTF paths; listeners should tolerate that.
+      this.events.emit('progress', { url, loaded, total })
     }
   }
 
@@ -63,6 +68,7 @@ export class AssetLoaderModule extends ContextModule {
     const dracoLoader = new DRACOLoader()
     dracoLoader.setDecoderPath('/draco/')
     this.gltfLoader.setDRACOLoader(dracoLoader)
+    this.gltfLoader.setMeshoptDecoder(MeshoptDecoder)
   }
 
   createHdrLoader(): void {
@@ -260,26 +266,51 @@ export class AssetLoaderModule extends ContextModule {
     })
   }
 
+  unloadModel(nameOrPath: string): void {
+    const key = this.cacheKey(nameOrPath)
+    const model = this.models.get(key) ?? this.models.get(nameOrPath)
+    if (!model) return
+    model.scene.traverse((object) => {
+      const mesh = object as { geometry?: { dispose: () => void }, material?: { dispose: () => void } | { dispose: () => void }[] }
+      mesh.geometry?.dispose()
+      if (Array.isArray(mesh.material)) mesh.material.forEach((material) => material.dispose())
+      else mesh.material?.dispose()
+    })
+    this.models.delete(key)
+    this.models.delete(nameOrPath)
+  }
+
+  unloadTexture(nameOrPath: string): void {
+    this.disposeTextureEntry(this.textures, nameOrPath)
+  }
+
+  unloadHDR(nameOrPath: string): void {
+    this.disposeTextureEntry(this.hdrs, nameOrPath)
+  }
+
+  unloadEXR(nameOrPath: string): void {
+    this.disposeTextureEntry(this.exrs, nameOrPath)
+  }
+
+  unloadKTX(nameOrPath: string): void {
+    this.disposeTextureEntry(this.ktx, nameOrPath)
+  }
+
   unloadRes(path: string): void {
-    const key = this.cacheKey(path)
-    const model = this.models.get(key)
-    if (model) {
-      model.scene.traverse((object) => {
-        const mesh = object as { geometry?: { dispose: () => void }, material?: { dispose: () => void } | { dispose: () => void }[] }
-        mesh.geometry?.dispose()
-        if (Array.isArray(mesh.material)) mesh.material.forEach((material) => material.dispose())
-        else mesh.material?.dispose()
-      })
-      this.models.delete(key)
-    }
-    const texture = this.textures.get(key) ?? this.hdrs.get(key) ?? this.exrs.get(key) ?? this.ktx.get(key)
-    if (texture) {
-      texture.dispose()
-      this.textures.delete(key)
-      this.hdrs.delete(key)
-      this.exrs.delete(key)
-      this.ktx.delete(key)
-    }
+    this.unloadModel(path)
+    this.unloadTexture(path)
+    this.unloadHDR(path)
+    this.unloadEXR(path)
+    this.unloadKTX(path)
+  }
+
+  private disposeTextureEntry(map: Map<string, Texture>, nameOrPath: string): void {
+    const key = this.cacheKey(nameOrPath)
+    const texture = map.get(key) ?? map.get(nameOrPath)
+    if (!texture) return
+    texture.dispose()
+    map.delete(key)
+    map.delete(nameOrPath)
   }
 
   /** Drop the cached asset and load it again with current import settings. */

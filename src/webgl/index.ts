@@ -94,6 +94,10 @@ renderer.shadowMap.type = THREE.PCFShadowMap
 
 modules.assetLoader.createKTX2Loader()
 
+// Meshopt sample: produced by `pnpm assets:optimize` from public/suzanne.glb.
+await modules.assetLoader.loadModels('/suzanne.meshopt.glb')
+modules.assetLoader.getModel('suzanne')
+
 //
 // One cube. The Lit preset is the MeshStandardNodeMaterial default.
 //

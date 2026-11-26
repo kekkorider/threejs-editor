@@ -44,7 +44,7 @@ Register every new runtime module on `ThreeStartRegister` in [src/types.d.ts](sr
 | Scene tree / resources       | Prefabs, packs, import                                  | Scenes, meshes, materials, `res://`                  | Done (F0)   |
 | Inspector / undo / play      | Property edit, history, play                            | Present; Stop restores timescale after Pause         | Done (P1)   |
 | Project settings             | Project Settings window                                 | Dialog for preview + global groups; Physics panel separate | Done (P2) |
-| Asset import                 | Import dock, compression, Meshopt                       | Import sidecars + inspector; Meshopt still P4        | Done (P3), P4 |
+| Asset import                 | Import dock, compression, Meshopt                       | Import sidecars + Meshopt optimize/load              | Done (P3, P4) |
 | Input                        | Action maps, gamepad, remapping                         | Raw keys only                                        | P5          |
 | Cameras (gameplay)           | Follow, free look, cinemachine-style                    | Orbit + editor cameras                               | P6          |
 | Character movement           | CharacterController / CharacterBody3D                   | Rigid bodies only                                    | P7          |
@@ -101,7 +101,7 @@ Do not add these while implementing a phase.
 - [x] **P1** — Play pause/stop timescale and Limits wiki accuracy
 - [x] **P2** — Project Settings panel
 - [x] **P3** — Asset import settings (models, textures, audio stubs)
-- [ ] **P4** — Asset loader progress, unload, Meshopt pipeline
+- [x] **P4** — Asset loader progress, unload, Meshopt pipeline
 
 ### Gameplay runtime base
 

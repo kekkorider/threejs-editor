@@ -21,6 +21,7 @@ A generation ticket ignores a late release from an old mount.
 The name in that module is `starter`.
 `bootScene(container)` boots once, then moves the canvas.
 `releaseScene(container)` unmounts only when that container still owns the canvas.
+Boot also warms the Meshopt sample at `/suzanne.meshopt.glb` through `AssetLoaderModule` (see [[Getting started]]).
 
 The first `EditorState.attach` does this work.
 
