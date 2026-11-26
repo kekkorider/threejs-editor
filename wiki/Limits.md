@@ -8,7 +8,7 @@ The Godot-facing contributor list is also in [GODOT.md](../GODOT.md) under **Not
 
 These nodes are not in the create list yet.
 
-- A skeleton, a bone, and an animation player (roadmap **P8**, keys in **P9**).
+- A Skeleton / Bone Create Node tree (roadmap later; **P8** ships AnimationPlayer + bone visibility only).
 - An audio listener and audio players (roadmap **P10**).
 - A 3D label, unless a later scene needs one.
 

@@ -142,11 +142,10 @@ export function seedStarter(): void {
   }
   if (!isSceneFile(file)) throw new Error('Starter scene is invalid.')
   writeSceneFile(file)
-  seedImportAssets()
 }
 
-/** Demo glTF, PNG, and WAV under res://assets with import sidecars. */
-export function seedImportAssets(): void {
+/** Demo glTF, PNG, WAV, and skinned Fox under res://assets with import sidecars. */
+export async function seedImportAssets(): Promise<void> {
   mkdirPath('res://assets')
 
   const gltfPath = 'res://assets/demo.gltf'
@@ -170,6 +169,27 @@ export function seedImportAssets(): void {
     writeBinaryBase64(wavPath, demoWavBase64())
     writeImportSettings(wavPath, defaultImportSettings('audio'))
   }
+
+  await seedFoxModel()
+}
+
+/** Khronos / Three.js Fox (skinned, multiple clips). Served from `/fox.glb`. */
+async function seedFoxModel(): Promise<void> {
+  const foxPath = 'res://assets/fox.glb'
+  if (!hasFile(foxPath)) {
+    try {
+      const response = await fetch('/fox.glb')
+      if (!response.ok) return
+      const buffer = await response.arrayBuffer()
+      const bytes = new Uint8Array(buffer)
+      let binary = ''
+      for (const value of bytes) binary += String.fromCharCode(value)
+      writeBinaryBase64(foxPath, btoa(binary))
+    } catch {
+      return
+    }
+  }
+  writeImportSettings(foxPath, defaultImportSettings('model'))
 }
 
 function demoGltf(): object {

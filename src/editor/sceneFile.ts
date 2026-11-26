@@ -85,6 +85,8 @@ export interface SceneNodeRecord {
   signals?: SignalDefinition[]
   /** Present on Body nodes. Older scene files omit it. */
   body?: BodySettings | null
+  /** Placed import (`res://…`). Mesh/texture children reload from this path. Older scene files omit it. */
+  importPath?: string | null
 }
 
 export const SCENE_DRAG_PREFIX = 'scene:'
@@ -352,6 +354,7 @@ function isNodeRecord(value: unknown): value is SceneNodeRecord {
     && (record.groups === undefined || (Array.isArray(record.groups) && record.groups.every((name) => typeof name === 'string')))
     && (record.signals === undefined || (Array.isArray(record.signals) && record.signals.every(isSignalDefinition)))
     && (record.body == null || isBodySettings(record.body))
+    && (record.importPath == null || (typeof record.importPath === 'string' && record.importPath.startsWith('res://')))
 }
 
 function isComponentRecord(value: unknown): value is SceneComponentRecord {

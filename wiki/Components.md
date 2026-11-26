@@ -3,7 +3,7 @@
 A component is a three-start behavior.
 The class extends `Object3DBehaviour`.
 The code is `src/editor/behaviors.ts`.
-Built-in components are `Spin` (`src/webgl/behaviors/Spin.ts`) and `CharacterController` (`src/webgl/behaviors/physics/CharacterController.ts`).
+Built-in components are `Spin`, `CharacterController`, and `AnimationPlayer`.
 They appear under `res://components/` next to custom scripts.
 
 ## Create
@@ -122,7 +122,7 @@ The source lives in the `components` map in memory.
 Reload the page and custom sources are gone.
 The scene still names the component.
 Load logs a warning when that name is missing.
-Built-in `Spin` and `CharacterController` stay available.
+Built-in `Spin`, `CharacterController`, and `AnimationPlayer` stay available.
 An unknown behavior that was already on an object can get a placeholder source.
 
 Create, edit, and delete of the component file are not history steps.

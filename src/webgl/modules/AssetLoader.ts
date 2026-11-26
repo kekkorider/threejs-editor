@@ -369,7 +369,7 @@ export class AssetLoaderModule extends ContextModule {
    * @param name The name of the model to get
    */
   getModel(name: string): GLTF | undefined {
-    return this.models.get(name)
+    return this.models.get(this.cacheKey(name)) ?? this.models.get(name)
   }
 
   /**

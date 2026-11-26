@@ -542,7 +542,7 @@ async function boot(): Promise<void> {
   const legacy = seed.takeLegacy()
   if (!hasSceneFile() && legacy.scenes) seed.migrateScenes(legacy.scenes, legacy.openPath)
   if (!hasSceneFile()) seed.seedStarter()
-  else seed.seedImportAssets()
+  await seed.seedImportAssets()
   const next = files.has(SETTINGS_PATH) ? parseSettings(files.get(SETTINGS_PATH) ?? '') : defaultProjectSettings()
   if (legacy.physics) next.physics = physicsFromUnknown(legacy.physics)
   if (legacy.preview) next.previewSunEnv = previewFromUnknown(legacy.preview)

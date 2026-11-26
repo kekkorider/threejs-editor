@@ -33,6 +33,7 @@
 [[Script editor]]
 [[Groups and signals]]
 [[Input]]
+[[Animation]]
 [[Play mode]]
 [[History]]
 

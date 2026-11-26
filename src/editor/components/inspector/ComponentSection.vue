@@ -19,8 +19,8 @@
       <label v-if="param.kind === 'boolean'" class="check">
         <input type="checkbox" :checked="param.value === true" @change="onBoolean(param, $event)" />
       </label>
-      <select v-else-if="axisChoices(param)" :value="param.value" @change="onString(param, $event)">
-        <option v-for="option in axisChoices(param)" :key="option" :value="option">{{ option }}</option>
+      <select v-else-if="stringChoices(param)" :value="param.value" @change="onString(param, $event)">
+        <option v-for="option in stringChoices(param)" :key="option" :value="option">{{ option }}</option>
       </select>
       <input
         v-else-if="param.kind === 'number'"
@@ -58,8 +58,12 @@ const visible = computed(() => {
   return parameters.value.length > 0 || ['component', 'enabled', 'script', 'parameter', component.value.name.toLowerCase()].some((label) => label.includes(query.value))
 })
 
-function axisChoices(param: ComponentParameter): string[] | null {
+function stringChoices(param: ComponentParameter): string[] | null {
   if (param.kind !== 'string') return null
+  if (param.key === 'clip' && component.value) {
+    const names = store.componentClipNames(component.value.id)
+    if (names.length > 0) return names
+  }
   if (param.value === 'x' || param.value === 'y' || param.value === 'z') return ['x', 'y', 'z']
   return null
 }

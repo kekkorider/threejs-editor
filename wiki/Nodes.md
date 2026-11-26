@@ -102,6 +102,12 @@ The copy gets a name that is not already in use.
 Signal `renamed` fires with the new name.
 Read [[Groups and signals]].
 
+## Animation
+
+Clip playback is not a Create Node kind.
+Attach the built-in `AnimationPlayer` component to an imported model root.
+See [[Animation]].
+
 ## What is not a node
 
 The grid is not a node.
@@ -114,5 +120,7 @@ The scene file does not store them as nodes.
 ## See also
 
 [[Scene tree]]
+[[Animation]]
+[[Components]]
 [[Scene file format]]
 [[Limits]]

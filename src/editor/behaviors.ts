@@ -5,6 +5,8 @@ import { Spin } from '../webgl/behaviors/Spin'
 import spinSource from '../webgl/behaviors/Spin.ts?raw'
 import { CharacterController } from '../webgl/behaviors/physics/CharacterController'
 import characterControllerSource from '../webgl/behaviors/physics/CharacterController.ts?raw'
+import { AnimationPlayer } from '../webgl/behaviors/AnimationPlayer'
+import animationPlayerSource from '../webgl/behaviors/AnimationPlayer.ts?raw'
 import {
   SCRIPT_API,
   connectSignal,
@@ -62,6 +64,7 @@ export interface BuiltinComponent {
 export const BUILTIN_COMPONENTS: BuiltinComponent[] = [
   { name: 'Spin', source: spinSource, ctor: Spin },
   { name: 'CharacterController', source: characterControllerSource, ctor: CharacterController },
+  { name: 'AnimationPlayer', source: animationPlayerSource, ctor: AnimationPlayer },
 ]
 
 export function builtinByName(name: string): BuiltinComponent | undefined {

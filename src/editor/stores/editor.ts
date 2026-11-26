@@ -2455,6 +2455,11 @@ export const useEditorStore = defineStore('editor', () => {
     }, { merge: false })
   }
 
+  function componentClipNames(instanceId: string): string[] {
+    void revision.value
+    return engine.clipNamesOf(instanceId)
+  }
+
   function setComponentParameter(instanceId: string, key: string, value: number | string | boolean): void {
     const name = engine.componentInstances.get(instanceId)?.name ?? 'Component'
     record(`${name} ${key}`, () => {
@@ -4281,6 +4286,7 @@ export const useEditorStore = defineStore('editor', () => {
     removeComponent,
     setComponentEnabled,
     setComponentParameter,
+    componentClipNames,
     addComponentToSelection,
     requestDeleteComponent,
     cancelDeleteComponent,

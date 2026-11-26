@@ -102,6 +102,13 @@ When a feature lands, move it from **Not yet** into **Already in place**. Do not
 - The inspector sets motion type (Static, Kinematic, Dynamic), the collision shape (Box, Sphere, Triangle Mesh, Convex Hull), and the rigid-body fields crashcat stores on a body. Static uses the Not Moving layer. The others use Moving. Triangle mesh and convex hull read a child mesh. The shape is drawn in the editor and hides while playing.
 - Play steps the world. Stop removes the simulated bodies, puts each body back to the transform it had in the editor, and leaves the nodes. Pause still sets the timescale to 0.
 
+### Animation
+
+- Built-in `AnimationPlayer` component on an imported glTF root (or ancestor with `importPath`). Inspector picks clip, playing, loop, time, and showBones (`SkeletonHelper`).
+- Stop restores the pose captured when Play started.
+- Sample skinned model: `res://assets/fox.glb` when `/fox.glb` is available.
+- There is no Create Node Skeleton3D / bone tree yet.
+
 ### Components
 
 - Components are three-start behaviors (`Object3DBehaviour`) stored as TypeScript files under `res://components`.
@@ -139,7 +146,7 @@ Build these in the order in [ROADMAP.md](ROADMAP.md). A half-wired Godot feature
 
 ### Nodes still missing
 
-- Skeleton, bone, and animation player (`ROADMAP` P8).
+- Skeleton3D / bone Create Node tree (`ROADMAP` P8 shipped AnimationPlayer + bone visibility only).
 - Audio listener and players (`ROADMAP` P10).
 - Labels and other 3D UI, only if a scene needs them.
 

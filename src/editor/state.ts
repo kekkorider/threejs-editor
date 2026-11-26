@@ -75,6 +75,7 @@ import {
   readImportSettings,
 } from './assetImport'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import {
   applyCameraSettings,
   copyCameraSettings,
@@ -173,6 +174,7 @@ import {
 import type { PhysicsWorldSettings } from './physicsSettings'
 import { Body } from '../webgl/behaviors/physics/Body'
 import { SceneBody } from '../webgl/behaviors/physics/SceneBody'
+import { AnimationPlayer } from '../webgl/behaviors/AnimationPlayer'
 
 export type NodeKind =
   | 'Node3D'
@@ -922,6 +924,8 @@ export class EditorState {
 
   setPlaying(playing: boolean): void {
     const starting = playing && !this.playing
+    const stopping = !playing && this.playing
+    if (starting) this.captureAnimationPoses()
     this.playing = playing
     this.syncViewCamera()
     this.updateCameras()
@@ -934,6 +938,7 @@ export class EditorState {
     this.updateSelectionBox()
     if (!playing) this.setPaused(false)
     else if (this.paused) this.setPaused(false)
+    if (stopping) this.restoreAnimationPoses()
     if (starting) this.emitReady()
   }
 
@@ -987,7 +992,7 @@ export class EditorState {
       root.name = this.uniqueName(label)
       root.userData.importPath = path
       root.scale.setScalar(settings?.kind === 'model' ? settings.scale : 1)
-      const clone = gltf.scene.clone(true)
+      const clone = cloneSkinned(gltf.scene)
       clone.scale.setScalar(1)
       root.add(clone)
       parent.object.add(root)
@@ -1045,7 +1050,7 @@ export class EditorState {
             }
           })
         }
-        const clone = gltf.scene.clone(true)
+        const clone = cloneSkinned(gltf.scene)
         clone.scale.setScalar(1)
         node.object.scale.setScalar(scale)
         node.object.add(clone)
@@ -2898,6 +2903,7 @@ export class EditorState {
       if (node.instanceOwnerId) return
       const id = parentFileId === null ? 'root' : `n${nodes.length}`
       runtimeToFile.set(node.id, id)
+      const importPath = typeof node.object.userData.importPath === 'string' ? node.object.userData.importPath : null
       nodes.push({
         id,
         name: node.name,
@@ -2923,6 +2929,7 @@ export class EditorState {
         groups: [...node.groups],
         signals: cloneSignals(node.signals),
         body: node.kind === 'Body' ? readBody(node.object) : null,
+        importPath,
       })
       if (node.instancePath) return
       for (const childId of node.childIds) {
@@ -3034,8 +3041,48 @@ export class EditorState {
       this.syncViewCamera()
       this.select(this.rootId)
       this.sceneDirty = false
+      void this.hydrateImportMeshes()
     } finally {
       this.restoring = false
+    }
+  }
+
+  /** Reload mesh/texture children for nodes tagged with `userData.importPath`. */
+  private async hydrateImportMeshes(): Promise<void> {
+    const loader = this.starter?.ctx.modules.assetLoader
+    if (!loader) return
+    for (const node of this.nodes.values()) {
+      const path = node.object.userData.importPath
+      if (typeof path !== 'string' || !path) continue
+      if (node.object.children.length > 0) continue
+      const kind = importKindOf(path)
+      if (kind === 'model') {
+        try {
+          const gltf = await loader.loadModels(path)
+          const settings = readImportSettings(path)
+          const clone = cloneSkinned(gltf.scene)
+          clone.scale.setScalar(1)
+          node.object.scale.setScalar(settings?.kind === 'model' ? settings.scale : 1)
+          node.object.add(clone)
+          for (const instanceId of node.componentIds) {
+            const instance = this.componentInstances.get(instanceId)
+            const behaviour = instance?.behaviour as { remountMixer?: () => void } | undefined
+            behaviour?.remountMixer?.()
+          }
+        } catch {
+          this.log(`Could not restore import ${path}`, 'warn')
+        }
+        continue
+      }
+      if (kind === 'texture') {
+        const texture = await this.loadImportedTexture(path)
+        if (!texture) continue
+        const geometry = new THREE.PlaneGeometry(1, 1)
+        const material = new THREE.MeshBasicNodeMaterial({ map: texture })
+        const mesh = new THREE.Mesh(geometry, material)
+        mesh.name = 'Preview'
+        node.object.add(mesh)
+      }
     }
   }
 
@@ -3116,6 +3163,9 @@ export class EditorState {
     const scale = record.scale.map((value) => (value === 0 ? 0.001 : value)) as [number, number, number]
     object.scale.set(scale[0], scale[1], scale[2])
     object.visible = record.visible
+    if (typeof record.importPath === 'string' && record.importPath.length > 0) {
+      object.userData.importPath = record.importPath
+    }
 
     if (object instanceof THREE.Light) {
       const look = record.light?.lookAt
@@ -5091,6 +5141,25 @@ export class EditorState {
     if (this.playing && physics) this.attachSceneBodies()
     else this.detachSceneBodies()
     this.updateBodyShapes()
+  }
+
+  private captureAnimationPoses(): void {
+    for (const instance of this.componentInstances.values()) {
+      if (instance.behaviour instanceof AnimationPlayer) instance.behaviour.captureEditorPose()
+    }
+  }
+
+  private restoreAnimationPoses(): void {
+    for (const instance of this.componentInstances.values()) {
+      if (instance.behaviour instanceof AnimationPlayer) instance.behaviour.restoreEditorPose()
+    }
+  }
+
+  clipNamesOf(instanceId: string): string[] {
+    const instance = this.componentInstances.get(instanceId)
+    const behaviour = instance?.behaviour as { clipNames?: () => string[] } | undefined
+    if (!behaviour || typeof behaviour.clipNames !== 'function') return []
+    return behaviour.clipNames()
   }
 
   private attachSceneBodies(): void {
