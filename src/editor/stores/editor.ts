@@ -1718,6 +1718,12 @@ export const useEditorStore = defineStore('editor', () => {
     }, { merge: false })
   }
 
+  function setCameraFollowTarget(id: string, targetId: string | null): void {
+    record(`Follow Target ${nodeLabel(id)}`, () => {
+      engine.setCameraFollowTarget(id, targetId)
+    }, { merge: false })
+  }
+
   function resetCamera(id: string, field: CameraResetField): void {
     record(`Reset ${cameraFieldLabel(field)} ${nodeLabel(id)}`, () => {
       engine.resetCamera(id, field)
@@ -4196,6 +4202,7 @@ export const useEditorStore = defineStore('editor', () => {
     setCameraProjection,
     setCameraNumber,
     setCameraFlag,
+    setCameraFollowTarget,
     resetCamera,
     setCameraPreview,
     readLookAt,

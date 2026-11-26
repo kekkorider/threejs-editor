@@ -18,7 +18,7 @@ description: >-
 4. Create and switch to a new git branch before any edits. Do not implement a brand-new phase on `main`. Use `roadmap/<phase-id>-<short-slug>` (example: `roadmap/p4-meshopt`). This matches [AGENTS.md](../../../AGENTS.md).
 5. If an earlier phase's files are missing and this phase calls them, stop and name the blocking phase. Do not implement the missing phase in the same session.
 
-F0 (editor spine) is done. The next session starts at the first unchecked phase (P6 unless the user names another).
+F0 (editor spine) is done. The next session starts at the first unchecked phase (P7 unless the user names another).
 
 ## During the session
 

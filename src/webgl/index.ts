@@ -20,6 +20,7 @@ import { AssetLoaderModule } from './modules/AssetLoader'
 import { OrbitControlsModule } from './modules/OrbitControls'
 import { InspectorModule } from './modules/Inspector'
 import { InputModule } from './modules/Input'
+import { FollowCameraModule } from './modules/FollowCamera'
 import { physicsEnabled, readPhysicsState } from '../editor/physicsSettings'
 import { ensureProject } from '../editor/projectFs'
 
@@ -35,6 +36,7 @@ starter.addModules({
   orbitControls: new OrbitControlsModule(),
   inspector: new InspectorModule(),
   input: new InputModule(),
+  followCamera: new FollowCameraModule(),
 })
 
 const { scene, renderer, camera, modules, scenePass, renderPipeline } = starter.ctx
@@ -98,7 +100,7 @@ modules.assetLoader.createKTX2Loader()
 await modules.assetLoader.loadModels('/suzanne.meshopt.glb')
 modules.assetLoader.getModel('suzanne')
 
-// P5 demo: Alt+click locks the pointer. Escape unlocks. Orbit keeps the camera until P6.
+// P5: Alt+click locks the pointer for mouse-look yaw while follow is enabled. Escape unlocks.
 renderer.domElement.addEventListener('click', (event) => {
   if (!event.altKey) return
   modules.input.lockPointer()

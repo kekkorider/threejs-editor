@@ -22,7 +22,6 @@ These viewport and inspector tools are not finished yet.
 
 These gameplay systems are not in the runtime yet.
 
-- Follow camera (**P6**).
 - Character controller (**P7**).
 - Koota simulation (**P11**), navmesh (**P12**), particles (**P13**), HTML HUD (**P14**), level flow (**P15**).
 

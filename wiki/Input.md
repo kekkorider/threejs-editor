@@ -25,7 +25,7 @@ Poll each frame:
 
 Call `lockPointer()` from a user gesture. `pointerLocked` is true while the browser holds the lock. Escape unlocks.
 
-Look motion accumulates on a private object, not the scene camera, so orbit still works. Read `consumeLookDelta()` once per frame for `{ x, y }` yaw and pitch deltas in radians. The follow camera (roadmap P6) will place the camera from those deltas.
+Look motion accumulates on a private object, not the scene camera, so orbit still works. Read `consumeLookDelta()` once per frame for `{ x, y }` yaw and pitch deltas in radians. `modules.followCamera` consumes the yaw while a Camera node's Follow Target is active.
 
 ## Demo
 
@@ -35,7 +35,7 @@ In the running app, **Alt+click** the canvas to call `lockPointer()`.
 
 - There is no remapping UI yet. The action map is fixed in code.
 - Gamepad sticks use a small deadzone. Only the first connected pad contributes.
-- Pointer lock does not disable orbit. P6 owns follow-camera placement.
+- Pointer lock alone does not disable orbit. Enabling `modules.followCamera` turns orbit off until follow is disabled.
 
 ## See also
 

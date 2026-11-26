@@ -1448,6 +1448,17 @@ export class EditorState {
     this.touchScene()
   }
 
+  setCameraFollowTarget(id: string, targetId: string | null): void {
+    const node = this.nodes.get(id)
+    const settings = node ? readCameraSettings(node.object) : null
+    if (!node || !settings || node.kind !== 'Camera3D') return
+    const next = targetId && this.nodes.has(targetId) && targetId !== id ? targetId : null
+    if (settings.followTargetId === next) return
+    settings.followTargetId = next
+    this.syncFollowCamera()
+    this.touchScene()
+  }
+
   resetCamera(id: string, field: CameraResetField): void {
     const node = this.nodes.get(id)
     const settings = node ? readCameraSettings(node.object) : null
@@ -1457,6 +1468,7 @@ export class EditorState {
     if (field === 'current' && settings.current) this.enforceSingleCurrent(node.id)
     this.ensureCameraClass(node)
     this.applyNodeCamera(node)
+    if (field === 'followTarget') this.syncFollowCamera()
     if (this.playing) this.syncViewCamera()
     this.touchScene()
   }
@@ -1493,6 +1505,7 @@ export class EditorState {
       for (const childId of [...ids].reverse()) this.emitNode(childId, 'tree_exiting')
     }
     if (this.previewCameraId && ids.includes(this.previewCameraId)) this.previewCameraId = null
+    this.clearFollowTargetsTo(ids)
     this.releaseCameras(node.object)
     this.releaseEnvironment(node.object)
     this.releaseLights(node.object)
@@ -4568,10 +4581,48 @@ export class EditorState {
     }
     this.camera = next
     if (this.controls && this.controls.camera !== next) this.controls.camera = next
-    if (!changed) return
+    if (changed) {
+      const orbit = starter.ctx.modules.orbitControls.controls
+      if (!this.orbitAllowed()) orbit.enabled = false
+      else if (!this.controls?.dragging) orbit.enabled = true
+    }
+    this.syncFollowCamera()
+  }
+
+  /** Drive `FollowCameraModule` from the active scene camera's Follow Target. */
+  private syncFollowCamera(): void {
+    const starter = this.starter
+    const follow = starter?.ctx.modules.followCamera
+    if (!starter || !follow) return
+    const id = this.activeCameraId()
+    const cameraNode = id ? this.nodes.get(id) : undefined
+    const settings = cameraNode ? readCameraSettings(cameraNode.object) : null
+    const targetId = settings?.followTargetId ?? null
+    if (targetId && (!this.nodes.has(targetId) || targetId === id) && settings) {
+      settings.followTargetId = null
+    }
+    const target = settings?.followTargetId ? this.nodes.get(settings.followTargetId) : undefined
+    if (cameraNode && target) {
+      follow.setTarget(target.object)
+      follow.setEnabled(true)
+      return
+    }
+    follow.setEnabled(false)
+    follow.setTarget(null)
     const orbit = starter.ctx.modules.orbitControls.controls
     if (!this.orbitAllowed()) orbit.enabled = false
     else if (!this.controls?.dragging) orbit.enabled = true
+  }
+
+  /** Drop followTargetId on cameras that pointed at a deleted node. */
+  private clearFollowTargetsTo(ids: Set<string> | string[]): void {
+    const gone = ids instanceof Set ? ids : new Set(ids)
+    for (const node of this.nodes.values()) {
+      if (node.kind !== 'Camera3D') continue
+      const settings = readCameraSettings(node.object)
+      if (!settings?.followTargetId || !gone.has(settings.followTargetId)) continue
+      settings.followTargetId = null
+    }
   }
 
   private orbitAllowed(): boolean {

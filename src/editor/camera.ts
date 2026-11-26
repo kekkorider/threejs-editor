@@ -38,6 +38,8 @@ export interface CameraSettings {
   view: CameraViewOffset
   /** `camera.layers.mask`. Bit 1 is layer 0, which is where meshes start. */
   layers: number
+  /** Scene node id for `FollowCameraModule`. `null` means no follow. */
+  followTargetId: string | null
 }
 
 /** Inspector snapshot, including readouts Three.js derives from the lens. */
@@ -73,7 +75,7 @@ export type CameraNumberField =
 
 export type CameraFlagField = 'current' | 'syncAspect' | 'viewEnabled'
 
-export type CameraResetField = CameraNumberField | CameraFlagField | 'projection'
+export type CameraResetField = CameraNumberField | CameraFlagField | 'projection' | 'followTarget'
 
 export function defaultCameraSettings(): CameraSettings {
   return {
@@ -102,6 +104,7 @@ export function defaultCameraSettings(): CameraSettings {
       height: 1,
     },
     layers: 1,
+    followTargetId: null,
   }
 }
 
@@ -109,12 +112,16 @@ export function copyCameraSettings(settings: CameraSettings): CameraSettings {
   return {
     ...settings,
     view: { ...settings.view },
+    followTargetId: settings.followTargetId,
   }
 }
 
 export function isCameraSettings(value: unknown): value is CameraSettings {
   if (!value || typeof value !== 'object') return false
-  const camera = value as CameraSettings
+  const camera = value as CameraSettings & { followTargetId?: unknown }
+  const followOk = camera.followTargetId === undefined
+    || camera.followTargetId === null
+    || typeof camera.followTargetId === 'string'
   return (camera.projection === 'perspective' || camera.projection === 'orthographic')
     && typeof camera.current === 'boolean'
     && typeof camera.syncAspect === 'boolean'
@@ -132,11 +139,14 @@ export function isCameraSettings(value: unknown): value is CameraSettings {
     && finite(camera.bottom)
     && isViewOffset(camera.view)
     && finite(camera.layers)
+    && followOk
 }
 
 export function readCameraSettings(object: THREE.Object3D): CameraSettings | null {
   const stored = object.userData.camera as unknown
-  return isCameraSettings(stored) ? stored : null
+  if (!isCameraSettings(stored)) return null
+  if (stored.followTargetId === undefined) stored.followTargetId = null
+  return stored
 }
 
 export function createCameraObject(settings: CameraSettings): THREE.PerspectiveCamera | THREE.OrthographicCamera {
@@ -293,6 +303,10 @@ export function resetCameraField(settings: CameraSettings, defaults: CameraSetti
     if (settings.projection === 'perspective' && settings.near < 0.001) settings.near = 0.001
     return
   }
+  if (field === 'followTarget') {
+    settings.followTargetId = defaults.followTargetId ?? null
+    return
+  }
   if (field === 'focalLength') {
     writeCameraNumber(settings, 'focalLength', focalLengthOf(defaults.fov, projectionAspect(defaults), defaults.filmGauge))
     return
@@ -309,6 +323,7 @@ export function cameraFieldLabel(field: CameraResetField): string {
     case 'fov': return 'FOV'
     case 'syncAspect': return 'Sync Viewport'
     case 'viewEnabled': return 'View Offset'
+    case 'followTarget': return 'Follow Target'
     case 'filmGauge': return 'Film Gauge'
     case 'filmOffset': return 'Film Offset'
     case 'focalLength': return 'Focal Length'

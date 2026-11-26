@@ -31,11 +31,17 @@
   </Section>
 
   <Section
-    v-if="node && camera && sectionOn('Camera', ['Current', 'Preview', 'Sync Viewport', 'Layers'])"
+    v-if="node && camera && sectionOn('Camera', ['Follow Target', 'Current', 'Preview', 'Sync Viewport', 'Layers'])"
     title="Camera"
     section-key="camera"
     tone="sub camera"
   >
+    <PropRow v-if="rowOn('Camera', 'Follow Target', 'follow')" label="Follow Target" :reset="() => store.resetCamera(node.id, 'followTarget')">
+      <select :value="followTargetValue" @change="onFollowTarget">
+        <option value="">None</option>
+        <option v-for="entry in followTargetOptions" :key="entry.id" :value="entry.id">{{ entry.name }}</option>
+      </select>
+    </PropRow>
     <PropRow v-if="rowOn('Camera', 'Current', 'play')" label="Current" :reset="() => store.resetCamera(node.id, 'current')">
       <label class="check">
         <input type="checkbox" :checked="camera.current" @change="writeFlag('current', ($event.target as HTMLInputElement).checked)" />
@@ -66,7 +72,7 @@
         @change="writeNumber('layers', Number(($event.target as HTMLInputElement).value))"
       />
     </PropRow>
-    <div v-if="!query" class="hint">Current is the camera Play uses. Preview looks through this camera in the editor. Sync Viewport fits the picture to the window while it is the view. Layers is the camera mask; bit 1 is layer 0.</div>
+    <div v-if="!query" class="hint">Follow Target picks a scene node for the follow camera. None turns follow off. Current is the camera Play uses. Preview looks through this camera in the editor. Sync Viewport fits the picture to the window while it is the view. Layers is the camera mask; bit 1 is layer 0.</div>
   </Section>
 
   <Section
@@ -175,6 +181,19 @@ const node = computed(() => store.selected)
 const camera = computed(() => node.value?.camera ?? null)
 const query = computed(() => store.inspectorFilter.trim().toLowerCase())
 
+const followTargetOptions = computed(() => {
+  const selfId = node.value?.id
+  return store.nodes
+    .filter((entry) => !entry.isRoot && entry.id !== selfId)
+    .map((entry) => ({ id: entry.id, name: entry.name }))
+})
+
+const followTargetValue = computed(() => {
+  const id = camera.value?.followTargetId
+  if (!id) return ''
+  return followTargetOptions.value.some((entry) => entry.id === id) ? id : ''
+})
+
 interface NumberRow {
   field: CameraNumberField
   label: string
@@ -274,6 +293,13 @@ function onProjection(event: Event): void {
   const id = node.value?.id
   if (!id) return
   store.setCameraProjection(id, (event.target as HTMLSelectElement).value as CameraProjection)
+}
+
+function onFollowTarget(event: Event): void {
+  const id = node.value?.id
+  if (!id) return
+  const value = (event.target as HTMLSelectElement).value
+  store.setCameraFollowTarget(id, value || null)
 }
 
 const aspectLocked = computed(() => camera.value?.projection === 'perspective' && camera.value.view.enabled)

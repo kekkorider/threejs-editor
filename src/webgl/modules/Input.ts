@@ -49,7 +49,7 @@ export class InputModule extends ContextModule {
     window.addEventListener('keydown', this.onKeyDown)
     window.addEventListener('keyup', this.onKeyUp)
 
-    // Private proxy so OrbitControls keeps the scene camera until P6.
+    // Private proxy so OrbitControls keeps the scene camera; FollowCamera places it when enabled.
     this.pointerLock = new PointerLockControls(this.lookProxy as never, this.ctx.renderer.domElement)
     this.lastLookYaw = this.lookProxy.rotation.y
     this.lastLookPitch = this.lookProxy.rotation.x

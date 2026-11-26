@@ -78,6 +78,17 @@ The `CameraHelper` frustum also hides in that state.
 Press `F` to frame the selection.
 Focus clears preview and returns to the editor camera.
 
+## Follow Target
+
+On a Camera node, the Camera section starts with **Follow Target**.
+The dropdown lists every non-root Object3D in the open scene (except the camera itself) and refreshes when the tree changes.
+**None** clears the target and turns follow off for that camera.
+
+The choice is stored as `followTargetId` in the camera settings and in the scene file.
+Follow runs while that camera is the view (Preview, or Current during Play).
+`modules.followCamera` places the view from the target plus a local offset and mouse-look yaw (Alt+click to lock the pointer).
+Orbit stays the debug camera when no scene camera is the view.
+
 ## Badge
 
 `src/editor/components/icons/cameraIcons.ts` draws the Camera badge.
@@ -93,5 +104,6 @@ Reset of Projection restores the original projection.
 
 [[Viewport]]
 [[Play mode]]
+[[Input]]
 [[Inspector]]
 [[Scene file format]]
