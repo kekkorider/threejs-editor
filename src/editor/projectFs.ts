@@ -12,6 +12,21 @@ export const LEGACY_SCENE_KEY = 'threejs-starter.scene-files'
 
 const TREE_URL = '/__editor/fs/tree'
 const FILE_URL = '/__editor/fs/file'
+const RAW_URL = '/__editor/fs/raw'
+
+const BINARY_EXTENSIONS = new Set([
+  '.glb',
+  '.png',
+  '.jpg',
+  '.jpeg',
+  '.webp',
+  '.ktx2',
+  '.hdr',
+  '.exr',
+  '.wav',
+  '.mp3',
+  '.ogg',
+])
 
 export interface FsEntry {
   name: string
@@ -83,6 +98,8 @@ interface ServerEntry {
 }
 
 const files = new Map<string, string>()
+/** Binary asset paths that stay on disk only (not in the UTF-8 text cache). */
+const binaryFiles = new Set<string>()
 const directories = new Set<string>()
 let tree: FsEntry[] = []
 let settings: ProjectSettings = defaultProjectSettings()
@@ -153,15 +170,50 @@ export function readCached(path: string): string | null {
 }
 
 export function hasFile(path: string): boolean {
-  return files.has(path)
+  return files.has(path) || binaryFiles.has(path)
 }
 
 export function hasEntry(path: string): boolean {
-  return files.has(path) || directories.has(path)
+  return files.has(path) || binaryFiles.has(path) || directories.has(path)
 }
 
 export function projectPaths(): string[] {
-  return [...files.keys()]
+  return [...new Set([...files.keys(), ...binaryFiles])]
+}
+
+/** True when the path is a binary asset that must not go through the UTF-8 cache. */
+export function isBinaryAssetPath(path: string): boolean {
+  const lower = path.toLowerCase()
+  const slash = lower.lastIndexOf('/')
+  const name = slash === -1 ? lower : lower.slice(slash + 1)
+  const dot = name.lastIndexOf('.')
+  if (dot === -1) return false
+  return BINARY_EXTENSIONS.has(name.slice(dot))
+}
+
+/** Import sidecar next to an asset (`asset.ext.import.json`). */
+export function isImportSidecarPath(path: string): boolean {
+  return path.endsWith('.import.json')
+}
+
+/** HTTP URL the loaders use for a `res://` asset. */
+export function resUrl(path: string): string {
+  return `${RAW_URL}?path=${encodeURIComponent(path)}`
+}
+
+/** Write binary bytes without putting them in the text cache. */
+export function writeBinaryBase64(path: string, base64: string, quiet = false): void {
+  if (!path.startsWith('res://') || path.includes('..')) return
+  binaryFiles.add(path)
+  files.delete(path)
+  freshWrites.set(path, Date.now())
+  rememberDirectory(parentPath(path))
+  tree = buildTree()
+  enqueue(async () => {
+    await putBinary(path, base64)
+    await pullChanges()
+  })
+  if (!quiet) emit([path])
 }
 
 export function projectDirectories(): string[] {
@@ -178,12 +230,13 @@ export function isMaterialFile(path: string): boolean {
   return path.startsWith('res://materials/') && path.endsWith('.json')
 }
 
-/** Scene file. `settings.json` and resource folders are not scenes. */
+/** Scene file. `settings.json`, resource folders, and import sidecars are not scenes. */
 export function isScenePath(path: string): boolean {
   return path.endsWith('.json')
     && path !== SETTINGS_PATH
     && !isMeshFile(path)
     && !isMaterialFile(path)
+    && !isImportSidecarPath(path)
 }
 
 export function adoptSettingsFromCache(): void {
@@ -209,7 +262,9 @@ export function subscribe(listener: (changed: string[]) => void): () => void {
 
 export function writeText(path: string, text: string, quiet = false): void {
   if (!path.startsWith('res://') || path.includes('..')) return
+  if (isBinaryAssetPath(path)) return
   files.set(path, text)
+  binaryFiles.delete(path)
   freshWrites.set(path, Date.now())
   rememberDirectory(parentPath(path))
   tree = buildTree()
@@ -242,6 +297,15 @@ export function movePath(from: string, to: string): void {
     files.delete(path)
     if (text !== undefined) files.set(next, text)
   }
+  const movedBinary: [string, string][] = []
+  for (const path of binaryFiles) {
+    const next = retarget(path, from, to)
+    if (next !== path) movedBinary.push([path, next])
+  }
+  for (const [path, next] of movedBinary) {
+    binaryFiles.delete(path)
+    binaryFiles.add(next)
+  }
   const movedDirs = [...directories].filter((dir) => dir === from || dir.startsWith(`${from}/`))
   for (const dir of movedDirs) directories.delete(dir)
   for (const dir of movedDirs) directories.add(retarget(dir, from, to))
@@ -268,6 +332,9 @@ export function removePath(path: string): void {
   if (path === SETTINGS_PATH) return
   for (const key of [...files.keys()]) {
     if (key === path || key.startsWith(`${path}/`)) files.delete(key)
+  }
+  for (const key of [...binaryFiles]) {
+    if (key === path || key.startsWith(`${path}/`)) binaryFiles.delete(key)
   }
   for (const dir of [...directories]) {
     if (dir === path || dir.startsWith(`${path}/`)) directories.delete(dir)
@@ -334,7 +401,7 @@ export function joinRes(dir: string, name: string): string {
 export function uniqueFilePath(dir: string, stem: string, ext: string, ignore?: string): string {
   let path = joinRes(dir, `${stem}${ext}`)
   let index = 2
-  while ((files.has(path) || directories.has(path)) && path !== ignore) {
+  while ((files.has(path) || binaryFiles.has(path) || directories.has(path)) && path !== ignore) {
     path = joinRes(dir, `${stem}${index}${ext}`)
     index += 1
   }
@@ -344,7 +411,7 @@ export function uniqueFilePath(dir: string, stem: string, ext: string, ignore?: 
 export function uniqueDirectory(parent: string, stem: string): string {
   let path = joinRes(parent, stem)
   let index = 2
-  while (files.has(path) || directories.has(path)) {
+  while (files.has(path) || binaryFiles.has(path) || directories.has(path)) {
     path = joinRes(parent, `${stem}${index}`)
     index += 1
   }
@@ -475,6 +542,7 @@ async function boot(): Promise<void> {
   const legacy = seed.takeLegacy()
   if (!hasSceneFile() && legacy.scenes) seed.migrateScenes(legacy.scenes, legacy.openPath)
   if (!hasSceneFile()) seed.seedStarter()
+  else seed.seedImportAssets()
   const next = files.has(SETTINGS_PATH) ? parseSettings(files.get(SETTINGS_PATH) ?? '') : defaultProjectSettings()
   if (legacy.physics) next.physics = physicsFromUnknown(legacy.physics)
   if (legacy.preview) next.previewSunEnv = previewFromUnknown(legacy.preview)
@@ -495,7 +563,7 @@ function hasSceneFile(): boolean {
 }
 
 function hasPath(path: string): boolean {
-  return files.has(path)
+  return files.has(path) || binaryFiles.has(path)
 }
 
 async function pullAll(): Promise<void> {
@@ -503,8 +571,13 @@ async function pullAll(): Promise<void> {
   const paths = collectFiles(entries)
   directories.clear()
   collectDirs(entries, directories)
+  binaryFiles.clear()
   const next = new Map<string, string>()
   await Promise.all(paths.map(async (path) => {
+    if (isBinaryAssetPath(path)) {
+      binaryFiles.add(path)
+      return
+    }
     const text = await fetchFile(path)
     if (text !== null) next.set(path, text)
   }))
@@ -525,6 +598,7 @@ function listen(): void {
 
 async function pullChanges(): Promise<string[]> {
   const previous = new Map(files)
+  const previousBinary = new Set(binaryFiles)
   const entries = await fetchTree()
   const paths = new Set(collectFiles(entries))
   directories.clear()
@@ -536,12 +610,28 @@ async function pullChanges(): Promise<string[]> {
       changed.push(path)
     }
   }
+  for (const path of [...binaryFiles]) {
+    if (!paths.has(path)) {
+      binaryFiles.delete(path)
+      changed.push(path)
+    }
+  }
   await Promise.all([...paths].map(async (path) => {
-    if ((freshWrites.get(path) ?? 0) > Date.now() - 500) return
+    if ((freshWrites.get(path) ?? 0) > Date.now() - 500) {
+      if (isBinaryAssetPath(path)) binaryFiles.add(path)
+      return
+    }
+    if (isBinaryAssetPath(path)) {
+      if (!previousBinary.has(path)) changed.push(path)
+      binaryFiles.add(path)
+      files.delete(path)
+      return
+    }
     const text = await fetchFile(path)
     if (text === null) return
     if (previous.get(path) !== text) changed.push(path)
     files.set(path, text)
+    binaryFiles.delete(path)
   }))
   if (files.has(SETTINGS_PATH)) settings = parseSettings(files.get(SETTINGS_PATH) ?? '')
   tree = buildTree()
@@ -573,6 +663,15 @@ async function putFile(path: string, text: string): Promise<void> {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ path, text }),
+  })
+  if (!response.ok) throw new Error(`Could not write ${path} (${response.status}).`)
+}
+
+async function putBinary(path: string, base64: string): Promise<void> {
+  const response = await fetch(FILE_URL, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ path, base64 }),
   })
   if (!response.ok) throw new Error(`Could not write ${path} (${response.status}).`)
 }
@@ -620,7 +719,9 @@ function buildTree(): FsEntry[] {
     parent.children.push(node)
     byPath.set(path, node)
   }
-  const paths = [...files.keys()].sort((a, b) => a.localeCompare(b))
+  const paths = [...new Set([...files.keys(), ...binaryFiles])]
+    .filter((path) => !isImportSidecarPath(path))
+    .sort((a, b) => a.localeCompare(b))
   for (const path of paths) {
     const parent = byPath.get(parentPath(path)) ?? root
     parent.children.push({ name: fileNameOf(path), path, kind: 'file', children: [] })

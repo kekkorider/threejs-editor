@@ -14,7 +14,6 @@ These nodes are not in the create list yet.
 
 These resource tools are not finished yet.
 
-- Import settings for a model, a texture, or audio (roadmap **P3**).
 - Make Unique on every shared resource. Geometry and materials already have it (roadmap **P18**).
 
 These viewport and inspector tools are not finished yet.

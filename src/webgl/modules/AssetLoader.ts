@@ -13,6 +13,14 @@ import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
 import { EXRLoader } from 'three/addons/loaders/EXRLoader.js'
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js'
 import { ContextModule } from "three-start"
+import {
+  extensionOf,
+  importKindOf,
+  readImportSettings,
+  refreshAudioImportRegistry,
+  type ImportSettings,
+} from '../../editor/assetImport'
+import { resUrl } from '../../editor/projectFs'
 
 export class AssetLoaderModule extends ContextModule {
   private loadingManager!: LoadingManager
@@ -72,6 +80,16 @@ export class AssetLoaderModule extends ContextModule {
     this.ktxLoader.detectSupport(this.ctx.renderer as WebGPURenderer)
   }
 
+  resolveUrl(pathOrUrl: string): string {
+    if (pathOrUrl.startsWith('res://')) return resUrl(pathOrUrl)
+    return pathOrUrl
+  }
+
+  cacheKey(pathOrUrl: string): string {
+    if (pathOrUrl.startsWith('res://')) return pathOrUrl
+    return generateAssetName(pathOrUrl)
+  }
+
   /**
    * Load a single HDR texture or an array of HDR textures.
    *
@@ -94,10 +112,13 @@ export class AssetLoaderModule extends ContextModule {
    * @param params The parameters to pass to the texture loader
    */
   private loadHDRTexture(url: string, params?: TextureParameters): Promise<DataTexture> {
+    const key = this.cacheKey(url)
+    const href = this.resolveUrl(url)
+    const merged = this.textureParamsFor(url, params)
     return new Promise((resolve, reject) => {
-      this.hdrLoader!.load(url, (texture) => {
-        this.applyTextureParams(texture, params)
-        this.hdrs.set(generateAssetName(url), texture)
+      this.hdrLoader!.load(href, (texture) => {
+        this.applyTextureParams(texture, merged)
+        this.hdrs.set(key, texture)
         return resolve(texture)
       }, undefined, reject)
     })
@@ -125,10 +146,13 @@ export class AssetLoaderModule extends ContextModule {
    * @param params The parameters to pass to the texture loader
    */
   private loadEXRTexture(url: string, params?: TextureParameters): Promise<DataTexture> {
+    const key = this.cacheKey(url)
+    const href = this.resolveUrl(url)
+    const merged = this.textureParamsFor(url, params)
     return new Promise((resolve, reject) => {
-      this.exrLoader!.load(url, (texture) => {
-        this.applyTextureParams(texture, params)
-        this.exrs.set(generateAssetName(url), texture)
+      this.exrLoader!.load(href, (texture) => {
+        this.applyTextureParams(texture, merged)
+        this.exrs.set(key, texture)
         return resolve(texture)
       }, undefined, reject)
     })
@@ -156,10 +180,13 @@ export class AssetLoaderModule extends ContextModule {
    * @param params The parameters to pass to the texture loader
    */
   private loadKTXTexture(url: string, params?: TextureParameters): Promise<CompressedTexture> {
+    const key = this.cacheKey(url)
+    const href = this.resolveUrl(url)
+    const merged = this.textureParamsFor(url, params)
     return new Promise((resolve, reject) => {
-      this.ktxLoader!.load(url, (texture) => {
-        this.applyTextureParams(texture, params)
-        this.ktx.set(generateAssetName(url), texture)
+      this.ktxLoader!.load(href, (texture) => {
+        this.applyTextureParams(texture, merged)
+        this.ktx.set(key, texture)
         return resolve(texture)
       }, undefined, reject)
     })
@@ -187,10 +214,13 @@ export class AssetLoaderModule extends ContextModule {
    * @param params The parameters to pass to the texture loader
    */
   private loadTexture(url: string, params?: TextureParameters): Promise<Texture> {
+    const key = this.cacheKey(url)
+    const href = this.resolveUrl(url)
+    const merged = this.textureParamsFor(url, params)
     return new Promise((resolve, reject) => {
-      this.textureLoader!.load(url, (texture) => {
-        this.applyTextureParams(texture, params)
-        this.textures.set(generateAssetName(url), texture)
+      this.textureLoader!.load(href, (texture) => {
+        this.applyTextureParams(texture, merged)
+        this.textures.set(key, texture)
         return resolve(texture)
       }, undefined, reject)
     })
@@ -216,12 +246,54 @@ export class AssetLoaderModule extends ContextModule {
    * @param url The URL of the model to load
    */
   private loadModel(url: string): Promise<GLTF> {
+    const key = this.cacheKey(url)
+    const href = this.resolveUrl(url)
+    const settings = url.startsWith('res://') ? readImportSettings(url) : null
     return new Promise((resolve, reject) => {
-      this.gltfLoader!.load(url, (gltf) => {
-        this.models.set(generateAssetName(url), gltf)
+      this.gltfLoader!.load(href, (gltf) => {
+        if (settings?.kind === 'model') {
+          gltf.scene.scale.setScalar(settings.scale)
+        }
+        this.models.set(key, gltf)
         return resolve(gltf)
       }, undefined, reject)
     })
+  }
+
+  unloadRes(path: string): void {
+    const key = this.cacheKey(path)
+    const model = this.models.get(key)
+    if (model) {
+      model.scene.traverse((object) => {
+        const mesh = object as { geometry?: { dispose: () => void }, material?: { dispose: () => void } | { dispose: () => void }[] }
+        mesh.geometry?.dispose()
+        if (Array.isArray(mesh.material)) mesh.material.forEach((material) => material.dispose())
+        else mesh.material?.dispose()
+      })
+      this.models.delete(key)
+    }
+    const texture = this.textures.get(key) ?? this.hdrs.get(key) ?? this.exrs.get(key) ?? this.ktx.get(key)
+    if (texture) {
+      texture.dispose()
+      this.textures.delete(key)
+      this.hdrs.delete(key)
+      this.exrs.delete(key)
+      this.ktx.delete(key)
+    }
+  }
+
+  /** Drop the cached asset and load it again with current import settings. */
+  async reimport(path: string): Promise<GLTF | Texture | ImportSettings | null> {
+    const kind = importKindOf(path)
+    if (!kind) return null
+    this.unloadRes(path)
+    if (kind === 'model') return this.loadModels(path)
+    if (kind === 'audio') return refreshAudioImportRegistry(path)
+    const ext = extensionOf(path)
+    if (ext === '.hdr') return this.loadHDR(path)
+    if (ext === '.exr') return this.loadEXR(path)
+    if (ext === '.ktx2') return this.loadKTX(path)
+    return this.loadTextures(path)
   }
 
   /**
@@ -282,8 +354,19 @@ export class AssetLoaderModule extends ContextModule {
       (texture as any)[key] = value
     }
   }
+
+  private textureParamsFor(url: string, params?: TextureParameters): TextureParameters | undefined {
+    if (!url.startsWith('res://')) return params
+    const settings = readImportSettings(url)
+    if (!settings || settings.kind !== 'texture') return params
+    return {
+      ...params,
+      generateMipmaps: settings.generateMipmaps,
+    }
+  }
 }
 
 function generateAssetName(url: string): string {
-  return url.split('/').pop()!.split('.').shift()!
+  const clean = url.split('?')[0] ?? url
+  return clean.split('/').pop()!.split('.').shift()!
 }

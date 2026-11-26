@@ -104,5 +104,6 @@ flowchart TD
 | Read the code path | [[Architecture]] |
 | Read the save schema | [[Scene file format]] |
 | Edit project settings | [[Project settings]] |
+| Import models, textures, audio | [[Import]] |
 | See missing features | [[Limits]] |
 | See the build plan | [[Roadmap]] |

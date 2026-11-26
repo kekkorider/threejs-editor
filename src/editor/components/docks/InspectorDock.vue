@@ -5,7 +5,8 @@
       <input v-model="store.inspectorFilter" class="filter inspector-filter" placeholder="Filter properties" />
     </div>
     <div class="inspector">
-      <MaterialInspector v-if="store.inspectedMaterial" />
+      <ImportSection v-if="store.showImportInspector" />
+      <MaterialInspector v-else-if="store.inspectedMaterial" />
       <template v-else-if="store.selectedComponent">
         <div class="node-head">
           <span class="kind-icon component">
@@ -55,6 +56,7 @@ import CameraSection from '../inspector/CameraSection.vue'
 import ComponentSection from '../inspector/ComponentSection.vue'
 import GeometrySection from '../inspector/GeometrySection.vue'
 import GridSection from '../inspector/GridSection.vue'
+import ImportSection from '../inspector/ImportSection.vue'
 import LightSection from '../inspector/LightSection.vue'
 import MaterialInspector from '../inspector/MaterialInspector.vue'
 import MaterialSection from '../inspector/MaterialSection.vue'

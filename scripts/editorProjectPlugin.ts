@@ -77,6 +77,23 @@ async function handle(
     sendJson(res, 200, { entries: readTree(root, '') })
     return
   }
+  if (route === `${PREFIX}/raw` && req.method === 'GET') {
+    const full = resolveRes(root, url.searchParams.get('path') ?? '')
+    if (!full) {
+      sendJson(res, 400, { error: 'Path is outside the project folder.' })
+      return
+    }
+    if (!fs.existsSync(full) || !fs.statSync(full).isFile()) {
+      sendJson(res, 404, { error: 'File not found.' })
+      return
+    }
+    const bytes = fs.readFileSync(full)
+    res.statusCode = 200
+    res.setHeader('Content-Type', contentTypeFor(full))
+    res.setHeader('Cache-Control', 'no-cache')
+    res.end(bytes)
+    return
+  }
   if (route === `${PREFIX}/file` && req.method === 'GET') {
     const full = resolveRes(root, url.searchParams.get('path') ?? '')
     if (!full) {
@@ -91,14 +108,21 @@ async function handle(
     return
   }
   if (route === `${PREFIX}/file` && req.method === 'PUT') {
-    const body = JSON.parse(await readBody(req)) as { path?: string, text?: string }
+    const body = JSON.parse(await readBody(req)) as { path?: string, text?: string, base64?: string }
     const full = resolveRes(root, body.path ?? '')
-    if (!full || typeof body.text !== 'string') {
+    if (!full) {
       sendJson(res, 400, { error: 'Path is outside the project folder.' })
       return
     }
     fs.mkdirSync(path.dirname(full), { recursive: true })
-    fs.writeFileSync(full, body.text)
+    if (typeof body.base64 === 'string') {
+      fs.writeFileSync(full, Buffer.from(body.base64, 'base64'))
+    } else if (typeof body.text === 'string') {
+      fs.writeFileSync(full, body.text)
+    } else {
+      sendJson(res, 400, { error: 'Path is outside the project folder.' })
+      return
+    }
     sendJson(res, 200, { ok: true })
     return
   }
@@ -190,4 +214,18 @@ function sendJson(res: ServerResponse, status: number, body: unknown): void {
   res.statusCode = status
   res.setHeader('Content-Type', 'application/json')
   res.end(JSON.stringify(body))
+}
+
+function contentTypeFor(filePath: string): string {
+  const ext = path.extname(filePath).toLowerCase()
+  if (ext === '.gltf') return 'model/gltf+json'
+  if (ext === '.glb') return 'model/gltf-binary'
+  if (ext === '.png') return 'image/png'
+  if (ext === '.jpg' || ext === '.jpeg') return 'image/jpeg'
+  if (ext === '.webp') return 'image/webp'
+  if (ext === '.wav') return 'audio/wav'
+  if (ext === '.mp3') return 'audio/mpeg'
+  if (ext === '.ogg') return 'audio/ogg'
+  if (ext === '.hdr' || ext === '.exr' || ext === '.ktx2') return 'application/octet-stream'
+  return 'application/octet-stream'
 }

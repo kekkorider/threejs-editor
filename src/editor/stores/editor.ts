@@ -64,6 +64,12 @@ import {
   type PhysicsWorldSettings,
 } from '../physicsSettings'
 import type { BodySettings } from '../physicsBody'
+import {
+  ensureImportSidecar,
+  isImportableAssetPath,
+  writeImportSettings,
+  type ImportSettings,
+} from '../assetImport'
 
 export type ScreenName = '3d' | 'script' | 'game' | 'asset'
 
@@ -515,6 +521,15 @@ export const useEditorStore = defineStore('editor', () => {
     void revision.value
     return engine.listGroups()
   })
+
+  const importTargetPath = computed(() => {
+    if (focusDock.value !== 'files') return null
+    if (fileSelection.value.length !== 1) return null
+    const path = fileSelection.value[0]
+    return path && isImportableAssetPath(path) ? path : null
+  })
+
+  const showImportInspector = computed(() => Boolean(importTargetPath.value))
 
   const nodeLocked = computed(() => {
     void revision.value
@@ -3006,6 +3021,24 @@ export const useEditorStore = defineStore('editor', () => {
     projectSettingsOpen.value = false
   }
 
+  function applyImportSettings(path: string, settings: ImportSettings): void {
+    writeImportSettings(path, settings)
+    touch()
+  }
+
+  async function reimportAsset(path: string): Promise<void> {
+    ensureImportSidecar(path)
+    await engine.reimportAsset(path)
+    touch()
+  }
+
+  async function placeImportedAsset(path: string): Promise<string | null> {
+    ensureImportSidecar(path)
+    const id = await engine.placeImportedAsset(path)
+    touch()
+    return id
+  }
+
   function selectMaterialFile(id: string): void {
     const user = engine.usersOfMaterial(id)[0]
     if (user) select(user.id)
@@ -3779,6 +3812,7 @@ export const useEditorStore = defineStore('editor', () => {
 
   function selectProjectPath(path: string, shift: boolean, ctrl: boolean): void {
     focusDock.value = 'files'
+    if (isImportableAssetPath(path)) ensureImportSidecar(path)
     const order = visibleFilePaths()
     const from = fileAnchor ? order.indexOf(fileAnchor) : -1
     const to = order.indexOf(path)
@@ -4012,6 +4046,8 @@ export const useEditorStore = defineStore('editor', () => {
     signalError,
     signalConnect,
     groupDefinitions,
+    importTargetPath,
+    showImportInspector,
     nodeLocked,
     signalRows,
     signalLinks,
@@ -4260,6 +4296,9 @@ export const useEditorStore = defineStore('editor', () => {
     closeProjectSettings,
     applyProjectSettings,
     openPhysicsFromProjectSettings,
+    applyImportSettings,
+    reimportAsset,
+    placeImportedAsset,
     selectMaterialFile,
     selectGeometryFile,
     applyAssetPreset,

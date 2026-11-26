@@ -47,6 +47,7 @@ import {
 } from './geometry'
 import { fingerprint } from './history'
 import {
+  fileNameOf,
   fileStem,
   hasFile,
   isMaterialFile,
@@ -66,6 +67,12 @@ import {
   writeMeshFile,
   writeText,
 } from './projectFs'
+import {
+  extensionOf,
+  importKindOf,
+  readImportSettings,
+} from './assetImport'
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {
   applyCameraSettings,
   copyCameraSettings,
@@ -961,6 +968,116 @@ export class EditorState {
     }
     this.log('Updated global groups from Project Settings')
     this.touchScene()
+  }
+
+  /** Place a model or texture asset under World, tagged with `userData.importPath`. */
+  async placeImportedAsset(path: string): Promise<string | null> {
+    const kind = importKindOf(path)
+    const loader = this.starter?.ctx.modules.assetLoader
+    if (!kind || !loader || kind === 'audio') return null
+    const parent = this.nodes.get(this.rootId)
+    if (!parent) return null
+    const label = fileStem(fileNameOf(path).replace(/\.[^.]+$/, '')) || 'Import'
+    if (kind === 'model') {
+      const gltf = await loader.loadModels(path)
+      const settings = readImportSettings(path)
+      const root = new THREE.Group()
+      root.name = this.uniqueName(label)
+      root.userData.importPath = path
+      root.scale.setScalar(settings?.kind === 'model' ? settings.scale : 1)
+      const clone = gltf.scene.clone(true)
+      clone.scale.setScalar(1)
+      root.add(clone)
+      parent.object.add(root)
+      const node = this.addNode(root, parent.id, 'Node3D', false)
+      this.log(`Placed import ${path}`)
+      this.select(node.id)
+      this.touchScene()
+      return node.id
+    }
+    const texture = await this.loadImportedTexture(path)
+    if (!texture) return null
+    const geometry = new THREE.PlaneGeometry(1, 1)
+    const material = new THREE.MeshBasicNodeMaterial({ map: texture })
+    const mesh = new THREE.Mesh(geometry, material)
+    mesh.name = 'Preview'
+    const root = new THREE.Group()
+    root.name = this.uniqueName(label)
+    root.userData.importPath = path
+    root.add(mesh)
+    parent.object.add(root)
+    const node = this.addNode(root, parent.id, 'Node3D', false)
+    this.log(`Placed import ${path}`)
+    this.select(node.id)
+    this.touchScene()
+    return node.id
+  }
+
+  /** Reload an asset and refresh every scene node tagged with that import path. */
+  async reimportAsset(path: string): Promise<void> {
+    const kind = importKindOf(path)
+    const loader = this.starter?.ctx.modules.assetLoader
+    if (!kind || !loader) return
+    const result = await loader.reimport(path)
+    if (kind === 'audio') {
+      this.log(`Reimported audio settings ${path}`)
+      return
+    }
+    if (kind === 'model') {
+      const gltf = result as GLTF | null
+      if (!gltf) return
+      const settings = readImportSettings(path)
+      const scale = settings?.kind === 'model' ? settings.scale : 1
+      for (const node of this.nodes.values()) {
+        if (node.object.userData.importPath !== path) continue
+        while (node.object.children.length) {
+          const child = node.object.children[0]
+          node.object.remove(child)
+          child.traverse((object) => {
+            const mesh = object as THREE.Mesh
+            if (mesh.isMesh) {
+              mesh.geometry?.dispose()
+              const material = mesh.material
+              if (Array.isArray(material)) material.forEach((item) => item.dispose())
+              else material?.dispose()
+            }
+          })
+        }
+        const clone = gltf.scene.clone(true)
+        clone.scale.setScalar(1)
+        node.object.scale.setScalar(scale)
+        node.object.add(clone)
+      }
+      this.log(`Reimported model ${path}`)
+      this.touchScene()
+      return
+    }
+    const texture = await this.loadImportedTexture(path)
+    if (!texture) return
+    for (const node of this.nodes.values()) {
+      if (node.object.userData.importPath !== path) continue
+      node.object.traverse((object) => {
+        const mesh = object as THREE.Mesh
+        if (!mesh.isMesh) return
+        const material = mesh.material as THREE.MeshBasicNodeMaterial
+        const previous = material.map
+        material.map = texture
+        material.needsUpdate = true
+        if (previous && previous !== texture) previous.dispose()
+      })
+    }
+    this.log(`Reimported texture ${path}`)
+    this.touchScene()
+  }
+
+  private async loadImportedTexture(path: string): Promise<THREE.Texture | null> {
+    const loader = this.starter?.ctx.modules.assetLoader
+    if (!loader) return null
+    const ext = extensionOf(path)
+    if (ext === '.hdr') return loader.loadHDR(path)
+    if (ext === '.exr') return loader.loadEXR(path)
+    if (ext === '.ktx2') return loader.loadKTX(path)
+    return loader.loadTextures(path)
   }
 
   toggleProfiler(): void {

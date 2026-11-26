@@ -82,6 +82,7 @@ When a feature lands, move it from **Not yet** into **Already in place**. Do not
 
 - Primitive meshes under `res://meshes`.
 - TSL materials under `res://materials`, with presets (Lit, Metal, UV, Checker, and the others in the create dialog).
+- Import settings for models, textures, and audio under `res://` (`*.import.json` sidecars). Select an asset in the File system to edit Scale, mipmaps, or audio loop/volume. Reimport refreshes tagged scene instances. Binary assets load through `/__editor/fs/raw`.
 - Open Node Editor shows the node editor in the bottom panel, beside TSL and Output. The panel button Open in New Window moves that editor into its own window. Dock to Bottom Panel puts it back. Closing the window does the same. Double-click a material file to open the same tab. Each edit applies to every mesh that uses that material. The node graph is stored in the material JSON file. The File system lists that file without `.json`. A single click on the file shows its code in the TSL panel and its settings in the Inspector. Cull and Transparent in the Inspector are the material node's Side and Transparent. A change on either side updates the other. Wireframe stays on the Inspector.
 - The starter scene is one 1×1×1 cube at `[0, 0, 0]` with the Lit material.
 
@@ -144,7 +145,6 @@ Build these in the order in [ROADMAP.md](ROADMAP.md). A half-wired Godot feature
 
 ### Resources and import
 
-- Import settings for models, textures, and audio (`ROADMAP` P3).
 - Make Unique already exists for geometry and materials. Extend that pattern to every shared resource (`ROADMAP` P18).
 
 ### Inspector
