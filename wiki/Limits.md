@@ -1,39 +1,38 @@
 # Limits
 
-This page lists what the editor does not do.
-The contributor list is also in [GODOT.md](https://github.com/kekkorider/threejs-starter/blob/game-engine/GODOT.md) under Not yet.
+This page lists what the editor and runtime do not do yet, and sharp edges that still exist.
+The full build order is in [[Roadmap]] and in [`ROADMAP.md`](../ROADMAP.md).
+The Godot-facing contributor list is also in [GODOT.md](../GODOT.md) under **Not yet**.
 
 ## Not yet
 
-These nodes are not in `NODE_TYPES`.
+These nodes are not in the create list yet.
 
-- A skeleton, a bone, and an animation player.
-- An audio listener and audio players.
+- A skeleton, a bone, and an animation player (roadmap **P8**, keys in **P9**).
+- An audio listener and audio players (roadmap **P10**).
 - A 3D label, unless a later scene needs one.
 
-These resource tools are not in the editor.
+These resource tools are not finished yet.
 
-- A file tree on disk. The File system is a list in memory.
-- Import settings for a model, a texture, or audio.
-- Make Unique on every shared resource. Geometry and materials already have it.
+- Import settings for a model, a texture, or audio (roadmap **P3**).
+- Make Unique on every shared resource. Geometry and materials already have it (roadmap **P18**).
 
-These viewport and inspector tools are not in the editor.
+These viewport and inspector tools are not finished yet.
 
-- Animation keys on a property.
-- A collision shape edited from the Inspector.
+- Animation keys on a property (roadmap **P9**, needs **P8**).
 
-Physics behaviors still exist in `src/webgl/behaviors/physics`.
-The starter scene does not place one.
-The editor does not show a collision shape field.
+These gameplay systems are not in the runtime yet.
 
-## Storage limits
+- Action-mapped input, gamepad, and pointer lock beyond raw keys (**P5**).
+- Follow camera (**P6**).
+- Character controller (**P7**).
+- Koota simulation (**P11**), navmesh (**P12**), particles (**P13**), HTML HUD (**P14**), level flow (**P15**).
 
-Scenes are in `localStorage`, not in a `.tscn` file on disk.
-Clear the site data and the scenes are gone.
-Component TypeScript source is only in memory.
-Reload the page and a custom component source is gone.
-The scene file still stores the component name.
-Global groups use `threejs-starter.global-groups`.
+## What does work (do not treat as missing)
+
+- Project files live under `res://` via the project folder and `projectFs`. Scenes are not the primary store in `localStorage` anymore. An old browser copy may still be migrated once into the folder.
+- Create Node → Body adds a physics body. The inspector edits motion type, collision shape (box, sphere, triangle mesh, convex hull), and rigid-body fields. The shape draws in the editor and hides while playing.
+- The File system dock shows the on-disk tree for `res://`.
 
 ## History limits
 
@@ -45,8 +44,7 @@ Undo is off during Play and during a gizmo drag.
 ## Play limits
 
 The editor blocks save, load, and instance during Play.
-Stop after Pause does not call `setPaused(false)`.
-The timescale can stay 0 until the next Play.
+Stop after Pause may leave the timescale at 0 until the next Play (fix tracked as roadmap **P1**).
 
 ## Scene and instance limits
 
@@ -67,13 +65,14 @@ Scene load does not emit `ready` or `tree_entered`.
 ## UI that is present but idle
 
 Project Settings is in the Project menu.
-The editor disables that item.
+The editor disables that item until roadmap **P2**.
 Camera preview is not saved.
-Script drafts are not saved.
-The AssetLib screen only shows TSL presets.
+Script drafts are not saved across a full project reset beyond the component file on disk after Apply.
+The AssetLib screen only shows TSL presets until roadmap **P29**.
 
 ## See also
 
+[[Roadmap]]
 [[Getting started]]
 [[Components]]
 [[History]]

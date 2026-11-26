@@ -42,7 +42,8 @@ The store keeps plain snapshots.
 The store does not put a Three.js object in reactive state.
 
 The reason for one canvas is in [PLAN.md](https://github.com/kekkorider/threejs-starter/blob/game-engine/PLAN.md).
-The feature list for contributors is in [GODOT.md](https://github.com/kekkorider/threejs-starter/blob/game-engine/GODOT.md).
+The feature list for contributors is in [GODOT.md](../GODOT.md).
+The build order for missing systems is in [[Roadmap]] and [`ROADMAP.md`](../ROADMAP.md).
 This manual does not replace those files.
 
 ## Starter scene
@@ -70,12 +71,14 @@ flowchart TD
   files[Scene files]
   comp[Components]
   arch[Architecture]
+  road[Roadmap]
   home --> start
   home --> ui
   home --> nodes
   home --> files
   home --> comp
   home --> arch
+  home --> road
 ```
 
 | If you want to | Open |
@@ -101,3 +104,4 @@ flowchart TD
 | Read the code path | [[Architecture]] |
 | Read the save schema | [[Scene file format]] |
 | See missing features | [[Limits]] |
+| See the build plan | [[Roadmap]] |

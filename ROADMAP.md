@@ -1,383 +1,900 @@
-# Game roadmap
+# Engine roadmap
 
-This file is the working plan for turning the starter into a game-development base with a performance focus. Each phase is one later session. Finish the phase, check its done-when box, and stop. The next session starts at the first unchecked phase.
+This file is the main plan for the Three.js web game engine and its Godot-style editor.
+Work one phase at a time.
+When a phase is done, check its box here, update [GODOT.md](GODOT.md) if the feature is Godot-shaped, and update the matching wiki page in human-readable language (not STE100).
 
-Conventions for every session live in:
+Session rules live in:
 
-- [.cursor/skills/threejs-game-conventions/SKILL.md](.cursor/skills/threejs-game-conventions/SKILL.md)
 - [.cursor/skills/roadmap-phase/SKILL.md](.cursor/skills/roadmap-phase/SKILL.md)
+- [.cursor/skills/engine-roadmap/SKILL.md](.cursor/skills/engine-roadmap/SKILL.md)
+- [.cursor/skills/threejs-game-conventions/SKILL.md](.cursor/skills/threejs-game-conventions/SKILL.md)
+- [.cursor/skills/translate-godot/SKILL.md](.cursor/skills/translate-godot/SKILL.md)
 
-Phase 1 ships with this file. The next implementation session starts at phase 2.
+## Why this order
+
+Unity, Unreal, and Godot share the same spine: edit a scene graph, play it, script behavior, move bodies, play animation and audio, find paths, draw effects, and ship levels.
+This engine already has the editor spine and a thin runtime.
+The phases below close the gaps from that spine outward.
+Basic phases fix correctness and import.
+Mid phases add gameplay systems other engines ship by default.
+Late phases add depth (rendering, physics, tools) and optional products (netcode, XR, plugins).
 
 ## Stack to keep
 
-| Piece         | Choice                                                                                                 |
-| ------------- | ------------------------------------------------------------------------------------------------------ |
-| Renderer      | Three.js `0.186` via `three/webgpu` and `three/tsl`                                                    |
-| Scene shell   | `three-start` modules and `Object3DBehaviour` components                                               |
-| Physics       | `crashcat` `0.0.5`, world owned by [src/webgl/modules/Physics.ts](src/webgl/modules/Physics.ts)        |
-| Tweens        | `gsap`, already installed, for camera and UI motion only                                               |
-| Module events | `eventemitter3`, already installed                                                                     |
-| Tooling       | Vite, TypeScript, pnpm, Node 24                                                                        |
-| Debug view    | The MRT split in `createPostProcessing` inside [src/webgl/index.ts](src/webgl/index.ts) stays as it is |
-| Debug camera  | [src/webgl/modules/OrbitControls.ts](src/webgl/modules/OrbitControls.ts) stays                         |
+| Piece       | Choice                                                                                          |
+| ----------- | ----------------------------------------------------------------------------------------------- |
+| Renderer    | Three.js via `three/webgpu` and `three/tsl`                                                     |
+| Scene shell | `three-start` modules and `Object3DBehaviour`                                                   |
+| Editor UI   | Vue 3, Pinia, custom element in `src/editor/`                                                   |
+| Physics     | `crashcat`, world owned by [src/webgl/modules/Physics.ts](src/webgl/modules/Physics.ts)         |
+| Tweens      | `gsap` for camera and UI motion only                                                            |
+| Module events | `eventemitter3`                                                                               |
+| Tooling     | Vite, TypeScript, pnpm, Node 24                                                                 |
+| Debug view  | MRT split in `createPostProcessing` inside [src/webgl/index.ts](src/webgl/index.ts)             |
+| Debug camera | [src/webgl/modules/OrbitControls.ts](src/webgl/modules/OrbitControls.ts)                      |
 
-Every new module is registered on `ThreeStartRegister` in [src/types.d.ts](src/types.d.ts) and passed to `starter.addModules` in [src/webgl/index.ts](src/webgl/index.ts).
+Register every new runtime module on `ThreeStartRegister` in [src/types.d.ts](src/types.d.ts) and in `starter.addModules` in [src/webgl/index.ts](src/webgl/index.ts).
 
-## Out of scope
+## Gap map (Unity / Unreal / Godot → this engine)
 
-These were considered and rejected. A session does not add them while doing an in-scope phase.
+| Area                         | Peers have                                              | This engine now                                      | First phase |
+| ---------------------------- | ------------------------------------------------------- | ---------------------------------------------------- | ----------- |
+| Editor shell / docks         | Full IDE                                                | Godot-like shell                                     | Done (F0)   |
+| Scene tree / resources       | Prefabs, packs, import                                  | Scenes, meshes, materials, `res://`                  | Done (F0)   |
+| Inspector / undo / play      | Property edit, history, play                            | Present; pause/stop timescale bug                    | P1          |
+| Project settings             | Project Settings window                                 | Menu item disabled                                   | P2          |
+| Asset import                 | Import dock, compression, Meshopt                       | Loaders only; no import UI                           | P3, P4      |
+| Input                        | Action maps, gamepad, remapping                         | Raw keys only                                        | P5          |
+| Cameras (gameplay)           | Follow, free look, cinemachine-style                    | Orbit + editor cameras                               | P6          |
+| Character movement           | CharacterController / CharacterBody3D                   | Rigid bodies only                                    | P7          |
+| Animation                    | Skeleton, clips, blend trees, keys                      | Missing                                              | P8, P9      |
+| Audio                        | Buses, 2D/3D players                                    | Missing                                              | P10         |
+| Simulation / ECS             | DOTS / MassEntity / custom                              | Behaviours only                                      | P11         |
+| Navigation                   | NavMesh, Recast                                         | Missing                                              | P12         |
+| Particles / VFX              | GPU particles, trails                                   | Missing                                              | P13         |
+| Game HUD / UI                | UGUI / UMG / Control                                    | No gameplay HUD                                      | P14         |
+| Level flow                   | Scenes, sub-scenes, pause                               | Play mode only                                       | P15         |
+| Profiling                    | Profiler, GPU timers                                    | Three.js inspector only                              | P16         |
+| Material conventions         | One material authoring path                             | Mixed TSL files                                      | P17         |
+| Physics depth                | Raycasts, sensors, joints, fixed step                   | Bodies + shapes                                      | P18–P20     |
+| Rendering depth              | Bloom, SSAO, probes, LOD, batching                      | Debug MRT only                                       | P21–P23     |
+| Terrain                      | Heightmaps / landscape                                  | Missing                                              | P24         |
+| Timeline / cinematics        | Sequencer / Timeline                                    | Missing                                              | P25         |
+| Networking                   | Netcode, replication                                    | Missing                                              | P26         |
+| Export / platforms           | Build targets                                           | Vite web build only                                  | P27         |
+| Plugins / AssetLib           | Marketplace, editor plugins                             | TSL presets only                                     | P28         |
+| XR                           | OpenXR                                                  | Missing                                              | P29         |
+| AI tools                     | Behavior trees, EQS                                     | Missing                                              | P30         |
 
-- Rendering toolkit: instancing helpers, `BatchedMesh`, `LOD`, object pooling, `three-mesh-bvh`
-- Physics beyond a character controller: fixed timestep, interpolation, raycast wrappers, sensors, constraints
-- Post-processing stack: bloom, SSAO, TAA, motion blur, or any replacement of the current debug MRT split
-- glTF animation playback and `THREE.AnimationMixer`
-- `bitECS` (simulation data uses Koota)
-- `camera-controls`, and any new input library
-- `three.quarks`, `three-nebula`, and other WebGL particle libraries
-- `troika-three-text` as the default HUD (only if a later, explicit request needs text inside the scene)
-- `XState`
-- A GSAP ticker driving the simulation loop
+## Rejected for this roadmap
+
+Do not add these while implementing a phase.
+
+- `bitECS` (use Koota when P11 lands)
+- `XState` for boot/play/pause (a small module is enough)
+- A GSAP ticker that drives the simulation loop
+- `camera-controls` as a second input library (extend `Input` and follow camera instead)
+- `three.quarks`, `three-nebula`, or other WebGL particle packs (TSL on WebGPU in P13)
+- `troika-three-text` as the default HUD (HTML HUD in P14; 3D text only if a later phase asks)
 
 ## How a session runs
 
-1. Read the two skills above and the single phase you are starting.
-2. Touch only the files that phase names, plus [src/types.d.ts](src/types.d.ts) and [src/webgl/index.ts](src/webgl/index.ts) when the phase adds a module or a demo object.
-3. Add the library that phase names. Where the phase says custom, add no dependency.
-4. Stop when the done-when check is true. Leave the checkbox updated in this file.
+1. Read [engine-roadmap](.cursor/skills/engine-roadmap/SKILL.md) and [roadmap-phase](.cursor/skills/roadmap-phase/SKILL.md).
+2. Take the first unchecked phase below, unless the user names a phase id (`P5`, `P12`, …).
+3. If an earlier phase owns files this phase needs and those files are missing, stop and name the blocker. Do not implement the blocker in the same session.
+4. Touch only the files that phase lists, plus registration files when a module is new.
+5. Add only the library that phase names. "Custom" means no new `package.json` entry.
+6. Run the done-when check. Mark the checkbox. Update the wiki page named in the phase. Update [GODOT.md](GODOT.md) when the feature is listed there.
+7. Stop. Do not start the next phase.
 
 ## Status
 
-- [x] Phase 1 — Conventions and skills
-- [ ] Phase 2 — Asset loader and Meshopt pipeline
-- [ ] Phase 3 — Input actions, gamepad, pointer lock
-- [ ] Phase 4 — Follow camera
-- [ ] Phase 5 — Character controller behaviour
-- [ ] Phase 6 — Koota simulation
-- [ ] Phase 7 — Howler audio
-- [ ] Phase 8 — Recast navigation
-- [ ] Phase 9 — TSL particles and trails
-- [ ] Phase 10 — HTML HUD
-- [ ] Phase 11 — Scene and level flow
-- [ ] Phase 12 — three-perf beside the inspector
-- [ ] Phase 13 — TSL material conventions
+### Foundations (done)
+
+- [x] **F0** — Editor spine: shell, scene tree, viewport, inspector, scenes, `res://`, TSL, lights, WorldEnvironment, crashcat bodies, components, groups/signals, history, play
+
+### Correctness and project tools
+
+- [ ] **P1** — Play pause/stop timescale and Limits wiki accuracy
+- [ ] **P2** — Project Settings panel
+- [ ] **P3** — Asset import settings (models, textures, audio stubs)
+- [ ] **P4** — Asset loader progress, unload, Meshopt pipeline
+
+### Gameplay runtime base
+
+- [ ] **P5** — Input actions, gamepad, pointer lock
+- [ ] **P6** — Follow camera
+- [ ] **P7** — Character controller (`crashcat` `kcc`)
+- [ ] **P8** — Skeleton and AnimationPlayer nodes
+- [ ] **P9** — Animation keys in the inspector
+- [ ] **P10** — Audio module and audio nodes
+- [ ] **P11** — Koota simulation module
+- [ ] **P12** — Recast navigation
+- [ ] **P13** — TSL particles and trails
+- [ ] **P14** — HTML HUD module
+- [ ] **P15** — Scene and level flow (boot / play / pause / unload)
+
+### Polish and conventions
+
+- [ ] **P16** — `three-perf` beside the inspector
+- [ ] **P17** — TSL material file conventions
+- [ ] **P18** — Make Unique on every shared resource type
+
+### Physics depth
+
+- [ ] **P19** — Raycast and sensor helpers on crashcat
+- [ ] **P20** — Joints / constraints
+- [ ] **P21** — Fixed timestep and transform interpolation
+
+### Rendering depth
+
+- [ ] **P22** — Game post-processing stack (keep debug MRT)
+- [ ] **P23** — Instancing, `BatchedMesh`, LOD helpers
+- [ ] **P24** — Reflection / light probes
+
+### Advanced products
+
+- [ ] **P25** — Terrain
+- [ ] **P26** — Timeline / cinematics
+- [ ] **P27** — Networking / multiplayer
+- [ ] **P28** — Export and platform builds
+- [ ] **P29** — Editor plugins and AssetLib expansion
+- [ ] **P30** — XR
+- [ ] **P31** — AI helpers (behavior trees or equivalent)
 
 ---
 
-## Phase 1 — Conventions and skills
+## F0 — Editor spine (done)
 
-**Goal.** A later session can pick up any phase below without re-learning how modules, behaviours, and libraries fit together.
+**Goal.** A Godot-like editor can author a Three.js scene on one shared canvas.
 
-**Library.** Custom, no new dependency.
+**Done when.** [GODOT.md](GODOT.md) "Already in place" matches the shipped docks, nodes, play, physics bodies, components, signals, history, and `res://` project files. Wiki pages under [wiki/](wiki/) describe those features.
+
+---
+
+## P1 — Play pause/stop and Limits accuracy
+
+**Goal.** Pause then Stop leaves timescale and physics ready for the next Play. Wiki Limits matches the code.
+
+**Library.** Custom.
 
 **Files.**
 
-- [ROADMAP.md](ROADMAP.md)
-- [.cursor/skills/threejs-game-conventions/SKILL.md](.cursor/skills/threejs-game-conventions/SKILL.md)
-- [.cursor/skills/roadmap-phase/SKILL.md](.cursor/skills/roadmap-phase/SKILL.md)
+- Play / pause paths in [src/editor/state.ts](src/editor/state.ts) and [src/editor/stores/editor.ts](src/editor/stores/editor.ts)
+- [wiki/Limits.md](wiki/Limits.md)
+- [wiki/Play-mode.md](wiki/Play-mode.md)
 
 **Steps.**
 
-1. Keep three-start as the scene shell: modules extend `ContextModule`, behaviours extend `Object3DBehaviour`, and both are attached the way [src/webgl/index.ts](src/webgl/index.ts) already does.
-2. Point the skills at this roadmap and at the real files: [src/webgl/modules/](src/webgl/modules/), [src/webgl/behaviors/](src/webgl/behaviors/), [src/webgl/materials/](src/webgl/materials/), [src/types.d.ts](src/types.d.ts).
-3. Record the library allow-list and the out-of-scope list in the conventions skill so a session does not pull in a rejected package.
-4. Record the material rule: node materials stay in `src/webgl/materials/` and import from `three/webgpu` and `three/tsl`. The tidy of those files is phase 13. The MRT debug view stays untouched.
+1. On Stop after Pause, restore timescale and clear the paused flag so the next Play simulates.
+2. Rewrite Limits: project files use `res://` / `projectFs`, not `localStorage` for scenes. Document Body collision fields in the inspector. Remove claims the code no longer matches.
+3. Keep history and signal limits that are still true.
 
-**Done when.** Both skill files exist, name this roadmap, and a new session can implement phase 2 by following them. This phase ships with the roadmap, so the next session starts at phase 2 unless a convention in the skills is wrong.
+**Wiki.** [[Play mode]], [[Limits]]
+
+**Done when.** Stop after Pause, then Play, steps physics again without a reload. Limits has no stale storage or collision claims.
 
 ---
 
-## Phase 2 — Asset loader and Meshopt pipeline
+## P2 — Project Settings panel
 
-**Goal.** Loading reports progress through events, assets can be released, and glTF can be compressed with Meshopt at build time while Draco and KTX2 still load.
+**Goal.** Project → Project Settings opens a panel that edits `res://settings.json` fields the editor already stores.
 
-**Library.** `@gltf-transform/cli` and `meshoptimizer` for the build step. Meshopt decodes faster than Draco on the models this pipeline produces. Runtime decoding stays on Three.js `MeshoptDecoder`, next to the existing `DRACOLoader`. Draco and KTX2 loaders stay for files that already use them.
+**Library.** Custom.
+
+**Files.**
+
+- New panel under `src/editor/components/panels/` or a dialog under `src/editor/components/dialogs/`
+- [src/editor/components/layout/TopBar.vue](src/editor/components/layout/TopBar.vue)
+- Settings read/write beside [src/editor/projectFs.ts](src/editor/projectFs.ts) / physics and preview sun helpers
+
+**Steps.**
+
+1. Enable the Project Settings menu item.
+2. Show editable fields for physics defaults that do not already live only in the Physics panel, preview sun/environment defaults, and global groups summary, without duplicating every Physics panel control if that panel stays the physics source of truth.
+3. Save to `res://settings.json` on apply.
+
+**Wiki.** New [[Project settings]], update [[Interface]]
+
+**Done when.** The menu opens the panel, a change writes `settings.json`, and a reload restores it.
+
+---
+
+## P3 — Asset import settings
+
+**Goal.** A selected glTF, texture, or audio file in the File system can show import options and reimport.
+
+**Library.** Custom. Reuse existing loaders.
+
+**Files.**
+
+- File dock / inspector import UI under `src/editor/`
+- Import sidecar or fields stored next to the asset under `threejs-editor/`
+
+**Steps.**
+
+1. On select of a supported file type, show Import in the inspector or a dedicated Import dock section.
+2. Persist scale, generate mipmaps / compression hints, and audio loop/volume defaults as data the loader reads.
+3. Reimport refreshes the resource without a full page reload when possible.
+
+**Wiki.** New [[Import]], update [[Limits]]
+
+**Done when.** Changing an import option and reimporting updates the resource the scene uses. Godot "Not yet" import line moves to "Already in place" for the supported types.
+
+---
+
+## P4 — Asset loader progress, unload, Meshopt
+
+**Goal.** Loading reports progress, assets can unload, and Meshopt glTF works beside Draco and KTX2.
+
+**Library.** `@gltf-transform/cli` and `meshoptimizer` (dev). Runtime: Three.js `MeshoptDecoder`.
 
 **Files.**
 
 - [src/webgl/modules/AssetLoader.ts](src/webgl/modules/AssetLoader.ts)
-- [package.json](package.json) (devDependency and an `assets:optimize` script)
-- A small script under [scripts/](scripts/) if the CLI needs a file list the npm script cannot express
-- Existing public glTF, only as an input to the optimize command (keep a source copy)
+- [package.json](package.json)
+- Script under [scripts/](scripts/) if needed
 
 **Steps.**
 
-1. Give `AssetLoaderModule` an `eventemitter3` emitter. `LoadingManager.onProgress` emits `progress` with the url, loaded count, and total. Remove the `console.log` in that callback.
-2. Add `unloadTexture`, `unloadModel`, `unloadHDR`, `unloadEXR`, and `unloadKTX` (or one `unload(kind, name)` if that stays clearer). Each one drops the map entry and calls `dispose()` on textures, and on geometries and materials the glTF loader created. Leave the shared materials in `src/webgl/materials/` alone; those are not owned by the loader.
-3. After `setDRACOLoader`, call `setMeshoptDecoder` with Three.js `MeshoptDecoder` from `three/addons/libs/meshopt_decoder.module.js`. Keep `setDecoderPath('/draco/')` and the KTX2 transcoder path `/basis/`.
-4. Add a pnpm script that runs `gltf-transform optimize` with Meshopt compression (`--compress meshopt`) from a source glTF to `public/`. Document the command in a comment at the top of the script or in the script's `--help` path, one line, so the next session knows which file is source and which is output.
-5. Load one Meshopt-compressed glTF through the existing `loadModels` path and read it back with `getModel`.
+1. Emit `progress` via `eventemitter3` from `LoadingManager.onProgress`. Remove the console log.
+2. Add unload helpers that dispose textures, geometries, and materials the loader created.
+3. Call `setMeshoptDecoder` after Draco setup. Keep `/draco/` and `/basis/` paths.
+4. Add `pnpm assets:optimize` with Meshopt compression. Document source vs output in one line.
+5. Load one Meshopt glTF through the existing path.
 
-**Done when.** Progress listeners fire without a console log, unloading a loaded texture or model removes it from the map and disposes it, a Meshopt glTF loads beside the existing Draco path, and `pnpm assets:optimize` produces that file. KTX2 loading still works.
+**Wiki.** Update [[Architecture]] asset section if present; else note under [[Getting started]]
+
+**Done when.** Progress fires, unload disposes, Meshopt glTF loads, KTX2 still works.
 
 ---
 
-## Phase 3 — Input actions, gamepad, pointer lock
+## P5 — Input actions, gamepad, pointer lock
 
-**Goal.** Gameplay code asks for actions, not key codes. Keyboard, gamepad, and pointer lock all update the same module.
+**Goal.** Gameplay asks for actions, not key codes. Keyboard, gamepad, and pointer lock update one module.
 
-**Library.** Custom, no new dependency. Pointer lock uses Three.js `PointerLockControls` from `three/addons/controls/PointerLockControls.js`, the same addons path style as [src/webgl/modules/OrbitControls.ts](src/webgl/modules/OrbitControls.ts).
+**Library.** Custom. `PointerLockControls` from `three/addons/controls/PointerLockControls.js`.
 
 **Files.**
 
 - [src/webgl/modules/Input.ts](src/webgl/modules/Input.ts)
-- [src/webgl/index.ts](src/webgl/index.ts) only to bind a demo action and request lock on click
+- [src/webgl/index.ts](src/webgl/index.ts) for a demo bind
 
 **Steps.**
 
-1. Keep `isPressed(code)` working for the raw `KeyboardEvent.code` set.
-2. Add an action map on the module. Ship these actions so later phases have a contract:
-   - `moveForward`, `moveBack`, `moveLeft`, `moveRight` — `KeyW` `KeyS` `KeyA` `KeyD`, and gamepad axes from the left stick
-   - `jump` — `Space` and gamepad button 0
-3. Store the previous frame's action state. Expose `actionDown(name)`, `actionPressed(name)` (rose this frame), and `actionReleased(name)`. Poll `navigator.getGamepads()` inside `onUpdate` and fold buttons and sticks into that state. Treat a stick past a small deadzone as held.
-4. Construct `PointerLockControls` with `ctx.camera` and `ctx.renderer.domElement`. Expose `lockPointer()` and `pointerLocked`. On unlock, clear look deltas. Remove the `window` listeners in `onDestroy`.
-5. Expose look deltas accumulated while locked (`movementX` / `movementY`), then zero them after read or at the end of the frame so phase 4 can consume them once.
-6. Leave `OrbitControls` enabled in this phase. Pointer lock here tracks the lock and the deltas. Phase 4 owns where the camera sits.
+1. Keep `isPressed(code)`.
+2. Ship actions: `moveForward`, `moveBack`, `moveLeft`, `moveRight` (WASD + left stick), `jump` (Space + gamepad button 0).
+3. Expose `actionDown`, `actionPressed`, `actionReleased`. Poll `navigator.getGamepads()` in `onUpdate`.
+4. Expose `lockPointer()`, `pointerLocked`, and look deltas. Clear deltas after read or end of frame.
+5. Leave OrbitControls enabled. P6 owns camera placement.
 
-**Done when.** Holding W or pushing the left stick reports `moveForward`, a single space tap reports `actionPressed('jump')` for one frame only, click-to-lock sets `pointerLocked`, and leaving the page removes the key listeners.
+**Wiki.** New [[Input]]
+
+**Done when.** W or left stick reports `moveForward`. One Space tap reports `actionPressed('jump')` for one frame. Click lock sets `pointerLocked`.
 
 ---
 
-## Phase 4 — Follow camera
+## P6 — Follow camera
 
-**Goal.** A follow camera can track an `Object3D` while orbit controls remain available for debug.
+**Goal.** A follow camera tracks an `Object3D`. Orbit stays the debug camera.
 
-**Library.** Custom, no new dependency. GSAP, already installed, is used only for the blend when follow mode turns on or off. The per-frame follow is a normal `onUpdate`.
+**Library.** Custom. GSAP only for the on/off blend.
 
 **Files.**
 
 - [src/webgl/modules/FollowCamera.ts](src/webgl/modules/FollowCamera.ts) (new)
 - [src/types.d.ts](src/types.d.ts)
 - [src/webgl/index.ts](src/webgl/index.ts)
-- [src/webgl/modules/OrbitControls.ts](src/webgl/modules/OrbitControls.ts) only if a public `setEnabled` is needed; `controls.enabled` is already public and is enough
 
 **Steps.**
 
-1. Add `FollowCameraModule` with `setTarget(object)`, `setEnabled(on)`, an offset in target-local space, and a look-at height.
-2. While enabled, set `modules.orbitControls.controls.enabled = false` and place the camera from the target position, the offset, and the yaw accumulated from phase 3 look deltas. While disabled, set orbit controls enabled again.
-3. Use a short GSAP tween only when `setEnabled` flips, from the current camera pose toward the follow pose (or back toward the orbit pose). After the tween, `onUpdate` owns the camera.
-4. Point the demo at an existing mesh (the cube or Suzanne) so follow mode can be toggled from the inspector or a key that is not in the move map.
+1. `setTarget`, `setEnabled`, local offset, look-at height.
+2. While enabled, disable orbit and place the camera from target + offset + yaw from P5 look deltas.
+3. Short GSAP tween only when enabling or disabling.
+4. Demo on an existing mesh.
 
-**Done when.** Enabling follow frames the target and mouse-look yaws that frame while the pointer is locked. Disabling follow returns control to orbit. The simulation loop is still `ThreeStart`'s update, not a GSAP ticker.
+**Wiki.** Update [[Cameras]]
+
+**Done when.** Follow frames the target with mouse-look yaw while locked. Disable returns orbit. No GSAP ticker on the sim loop.
 
 ---
 
-## Phase 5 — Character controller behaviour
+## P7 — Character controller
 
-**Goal.** A mesh walks on the existing crashcat world through a three-start behaviour, using crashcat's kinematic character controller.
+**Goal.** A mesh walks on the crashcat world via `kcc`. It is not a rigid `Body`.
 
-**Library.** `crashcat`, already installed. Use the `kcc` namespace (`import { capsule, filter, kcc } from 'crashcat'`). The `kcc` API is the engine's character controller: it slides on walls, steps stairs, and sticks to slopes. It is not a rigid body, so this behaviour does not extend [src/webgl/behaviors/physics/Body.ts](src/webgl/behaviors/physics/Body.ts). `Body` creates a `rigidBody` and syncs that. A character is a sibling behaviour with the same file layout and `addComponent` call shape as `BodyBox` and `BodySphere`.
+**Library.** `crashcat` (installed). Confirm `kcc` signatures in the package before coding.
 
 **Files.**
 
 - [src/webgl/behaviors/physics/CharacterController.ts](src/webgl/behaviors/physics/CharacterController.ts) (new)
 - [src/webgl/behaviors/physics/index.ts](src/webgl/behaviors/physics/index.ts)
-- [src/webgl/index.ts](src/webgl/index.ts) for one demo mesh on the existing floor
+- [src/webgl/index.ts](src/webgl/index.ts) demo
+- Editor Create Node / Body sibling if the editor should spawn characters (optional in this phase; runtime behaviour is required)
 
 **Steps.**
 
-1. Read `kcc.d.ts` in the installed `crashcat` package before coding. The calls this phase uses are `capsule.create`, `kcc.create`, `kcc.createDefaultUpdateSettings`, `filter.forWorld`, `kcc.update`, `kcc.isSupported`, and `kcc.remove` if an inner body was added. Confirm signatures there if the package has moved.
-2. `class CharacterController extends Object3DBehaviour`. Constructor args follow the body behaviours: a small params object `{ radius, halfHeightOfCylinder, maxSlopeAngle? }`. Default radius and cylinder half-height match a person-sized capsule standing on the floor in the current scene.
-3. `onAwake`: build the capsule with `capsule.create({ radius, halfHeightOfCylinder })`, then `kcc.create(settings, position, quaternion)` from the object's world transform. Build the filter with `filter.forWorld(modules.physics.world)`. Store `kcc.createDefaultUpdateSettings()`. Leave `innerRigidBody` unset. `kcc.add` is only for an inner body, and this phase does not need raycast or sensor visibility.
-4. `onUpdate`: read `moveForward`, `moveBack`, `moveLeft`, `moveRight`, and `jump` from `modules.input`. Build a wish velocity on the XZ plane from the camera yaw when follow mode is on, otherwise from world axes. Write it to `character.linearVelocity`. When `jump` was pressed this frame and `kcc.isSupported(character)` is true, set an upward velocity. Call `kcc.update(world, character, dt, gravity, updateSettings, undefined, characterFilter)` with `dt` from `ctx.getDeltaTime()` and `gravity` from `modules.physics.settings.gravity`.
-5. After `kcc.update`, copy `character.position` and `character.quaternion` onto the object, the same idea as `Body.onBeforeRender` for dynamic bodies. `onBeforeRender` is the right hook if `onUpdate` runs before the render, matching `Body`.
-6. `onDestroy`: if `kcc.add` was ever called, call `kcc.remove`. Do not dispose the mesh geometry and do not `removeFromParent` the object. That cleanup belongs to whoever added the mesh. (`Body.onDestroy` currently does both; the character behaviour does not copy that.)
-7. Demo: a capsule or box mesh, `addComponent(mesh, CharacterController, params)`, standing on the existing static floor. Bump a small static box so a step is visible.
+1. `CharacterController extends Object3DBehaviour` with capsule params.
+2. `onAwake`: `capsule.create`, `kcc.create`, `filter.forWorld`.
+3. `onUpdate` / `onBeforeRender`: read P5 actions, wish velocity, jump when `kcc.isSupported`, `kcc.update`, copy pose to the object.
+4. Demo on the floor with a low step box.
+5. Do not add fixed timestep, raycast API, sensors, or constraints here (P19–P21).
 
-**Done when.** WASD and the left stick move the mesh across the floor, the mesh steps onto a low box, walks down without floating off the slope, and falls when it leaves the floor. Jump works once per press while `kcc.isSupported` is true. No fixed timestep, raycast API, sensor, or constraint is added.
+**Wiki.** Update [[Nodes]], [[Components]], [GODOT.md](GODOT.md) if a node is added
+
+**Done when.** WASD / stick moves, steps work, jump works once per press while supported.
 
 ---
 
-## Phase 6 — Koota simulation
+## P8 — Skeleton and AnimationPlayer
 
-**Goal.** A Koota world owns a bit of simulation data and copies it onto `Object3D`s. three-start still owns modules, behaviours, and the render loop.
+**Goal.** The editor and runtime can play glTF skinned clips on a skeleton.
 
-**Library.** `koota`. It is the ECS chosen for this repo: simulation state lives in traits, and a sync pass writes Three.js objects. three-start behaviours such as `Spin`, `CharacterController`, and the physics bodies stay behaviours.
+**Library.** Three.js `AnimationMixer` / `Skeleton` (no new package).
 
 **Files.**
 
-- [src/webgl/modules/Simulation.ts](src/webgl/modules/Simulation.ts) (new)
-- [src/webgl/simulation/](src/webgl/simulation/) for traits and the one example system (new)
-- [src/types.d.ts](src/types.d.ts)
-- [src/webgl/index.ts](src/webgl/index.ts)
+- Node kinds and inspector under `src/editor/`
+- Runtime behaviour or module under `src/webgl/`
+- [src/editor/sceneFile.ts](src/editor/sceneFile.ts) schema
 
 **Steps.**
 
-1. Read the installed `koota` README before coding and use its current `createWorld`, `trait`, `spawn`, and `query` APIs. Do not add a second ECS.
-2. `SimulationModule extends ContextModule`. Create the world in `onAwake`. Run scheduled systems from `onUpdate` with `ctx.getDeltaTime()`.
-3. Define a `Position` trait and a `SpinSpeed` trait (plain numeric fields). Spawn one entity and keep a `Map` from entity id to the `Object3D` it drives.
-4. One system updates `Position` from `SpinSpeed` and delta time. A second system, still inside this module's update, writes `Position` onto the mapped object's position. That second system is the only bridge to Three.js.
-5. Demo with a mesh that is not the physics character and not a `Body*` component, so the example cannot be confused with crashcat sync.
-6. Do not move `CharacterController`, `Body`, or `Spin` into Koota in this phase.
+1. Add Skeleton / bone visibility and AnimationPlayer node (or component) that lists clips from an imported glTF.
+2. Play, pause, seek, loop. Sync draw with the mixer on the frame update.
+3. Save clip name and playing state in the scene file where it makes sense.
 
-**Done when.** The demo mesh moves because a Koota system changed a trait and the sync system wrote the object. Removing the `SimulationModule` leaves physics, input, and the follow camera working.
+**Wiki.** New [[Animation]], update [[Nodes]], [GODOT.md](GODOT.md)
+
+**Done when.** A skinned glTF plays in the editor and in Play mode. Stop restores rest or last editor pose.
 
 ---
 
-## Phase 7 — Howler audio
+## P9 — Animation keys in the inspector
 
-**Goal.** Music and UI sounds play through one module, with separate volumes.
+**Goal.** A property can receive a key once an AnimationPlayer exists.
 
-**Library.** `howler`. It is the audio dependency for this roadmap: one Web Audio graph for music and UI, with per-sound volume. Three.js `PositionalAudio` stays unused in this phase. Howler's own `pos()` is enough if a sound needs a world position.
+**Library.** Custom. Depends on P8.
+
+**Files.**
+
+- Inspector keying UI
+- Animation track storage in scene / animation resource
+
+**Steps.**
+
+1. Right-click or key button on supported properties (transform first).
+2. Store tracks on the AnimationPlayer resource.
+3. Scrubbing the player updates keyed properties.
+
+**Wiki.** Update [[Animation]], [[Inspector]]
+
+**Done when.** Keying position on a node and scrubbing the player moves that node.
+
+---
+
+## P10 — Audio module and audio nodes
+
+**Goal.** Music and UI buses play in runtime. Editor has listener and player nodes.
+
+**Library.** `howler` for buses. Editor nodes may wrap Howler or Three positional audio later; this phase uses Howler groups.
 
 **Files.**
 
 - [src/webgl/modules/Audio.ts](src/webgl/modules/Audio.ts) (new)
-- [src/types.d.ts](src/types.d.ts)
-- [src/webgl/index.ts](src/webgl/index.ts)
-- One short music file and one UI file under `public/` (generated tone or a tiny asset already allowed by the repo; do not commit a large pack)
+- Editor audio node kinds + inspector
+- [src/types.d.ts](src/types.d.ts), [src/webgl/index.ts](src/webgl/index.ts)
+- Small files under `public/` or `threejs-editor/`
 
 **Steps.**
 
-1. `AudioModule` holds two groups: `music` and `ui`. Each group has its own volume. `playMusic(name)` and `playUi(name)` return control enough to stop the sound.
-2. Resume the audio context on the first pointer or key event. Browsers block playback until then. The input module can emit through `eventemitter3`, or the audio module can listen once for a pointerdown on the canvas.
-3. Master mute and per-group volume are methods on the module. Phase 10's HUD will call them; expose them now.
-4. Play the UI sound from the `jump` action press, and start music when the scene mounts, so both groups are exercised.
+1. `AudioModule` with `music` and `ui` groups, mute, per-group volume.
+2. Resume AudioContext on first pointer or key.
+3. Create Node: AudioListener, AudioPlayer (or Godot-like names mapped to Three.js terms in [GODOT.md](GODOT.md)).
+4. Demo: jump plays UI; music on mount.
 
-**Done when.** Music and the jump sound can be heard, each group volume changes independently, and mute silences both. No `THREE.Audio` or `PositionalAudio` node is created.
+**Wiki.** New [[Audio]], update [[Nodes]], [GODOT.md](GODOT.md)
+
+**Done when.** Music and UI volumes are independent. Mute silences both. An audio node appears in Create Node.
 
 ---
 
-## Phase 8 — Recast navigation
+## P11 — Koota simulation
 
-**Goal.** A walkable navmesh can be built from a scene mesh, and a query can return a path.
+**Goal.** Koota owns some simulation traits. three-start still owns modules, behaviours, and the render loop.
 
-**Library.** `@recast-navigation/core`, the navigation runtime from the same author as crashcat. WASM startup comes from the `recast-navigation` package (`init`). Baking a mesh uses `@recast-navigation/generators` (`generateSoloNavMesh`) when that function is not exported from core. Confirm those exports at the start of the session. Do not add `@recast-navigation/three` or a different navigation library.
+**Library.** `koota`.
+
+**Files.**
+
+- [src/webgl/modules/Simulation.ts](src/webgl/modules/Simulation.ts) (new)
+- [src/webgl/simulation/](src/webgl/simulation/)
+- [src/types.d.ts](src/types.d.ts), [src/webgl/index.ts](src/webgl/index.ts)
+
+**Steps.**
+
+1. Read installed `koota` API. `createWorld`, traits, spawn, query.
+2. `SimulationModule` runs systems in `onUpdate`.
+3. Demo: `Position` + `SpinSpeed` traits, sync system writes one `Object3D`.
+4. Do not move `CharacterController` or `Body*` into Koota in this phase.
+
+**Wiki.** Update [[Architecture]], [[Components]]
+
+**Done when.** Demo mesh moves from traits. Removing the module leaves physics and input working.
+
+---
+
+## P12 — Recast navigation
+
+**Goal.** Bake a navmesh and return a path.
+
+**Library.** `@recast-navigation/core`, `recast-navigation` (`init`), `@recast-navigation/generators` for bake if needed.
 
 **Files.**
 
 - [src/webgl/modules/Navigation.ts](src/webgl/modules/Navigation.ts) (new)
-- [src/types.d.ts](src/types.d.ts)
+- Registration files
+
+**Steps.**
+
+1. `await init()` once. Expose `ready`.
+2. Bake from floor mesh. `findPath(from, to)` returns `Vector3[]` or `[]`.
+3. Draw or log the path. Do not auto-drive the character in this phase.
+
+**Wiki.** New [[Navigation]]
+
+**Done when.** On-floor path has waypoints. Off-floor fails cleanly.
+
+---
+
+## P13 — TSL particles and trails
+
+**Goal.** GPU particle burst and a trail on WebGPU via TSL.
+
+**Library.** Custom.
+
+**Files.**
+
+- [src/webgl/vfx/Particles.ts](src/webgl/vfx/Particles.ts)
+- [src/webgl/vfx/Trail.ts](src/webgl/vfx/Trail.ts)
 - [src/webgl/index.ts](src/webgl/index.ts)
 
 **Steps.**
 
-1. `await init()` once during module startup, before any bake. `ThreeStart` mount is already async in [src/webgl/index.ts](src/webgl/index.ts); expose `modules.navigation.ready` so the demo awaits it.
-2. Bake a solo navmesh from the floor mesh positions and indices (`generateSoloNavMesh` or the core equivalent). Store the navmesh on the module.
-3. Expose `findPath(from, to): Vector3[]` using the core query types. Return an empty array when the query fails.
-4. Draw the path with a temporary `Line` in the demo, or log the waypoint count in the inspector. Do not move `CharacterController` along the path in this phase. A later session can connect them.
-5. Dispose the navmesh when the module is destroyed.
+1. Instanced or Points node material with age/seed. `emit(origin, count)`.
+2. Trail ribbon from recent world positions of a target.
+3. No post-processing dependency. No particle npm package.
 
-**Done when.** A path between two points on the floor returns more than one waypoint, and a point off the floor fails cleanly. The character still moves only from input.
+**Wiki.** New [[Particles]]
+
+**Done when.** Burst dies and reuses mesh. Trail follows a mover.
 
 ---
 
-## Phase 9 — TSL particles and trails
+## P14 — HTML HUD
 
-**Goal.** A GPU particle burst and a trail, both written in TSL on the WebGPU renderer.
+**Goal.** DOM overlay for gameplay status and mute.
 
-**Library.** Custom, no new dependency. `three/tsl` and `three/webgpu` already run on this renderer. WebGL particle libraries target a different renderer.
+**Library.** Custom.
 
 **Files.**
 
-- [src/webgl/vfx/Particles.ts](src/webgl/vfx/Particles.ts) (new)
-- [src/webgl/vfx/Trail.ts](src/webgl/vfx/Trail.ts) (new)
-- [src/webgl/index.ts](src/webgl/index.ts) to spawn one burst and attach one trail
+- [src/webgl/modules/Hud.ts](src/webgl/modules/Hud.ts)
+- Overlay root + CSS
+- Registration files
 
 **Steps.**
 
-1. Particles: one `InstancedMesh` or `Points` node material. Store age and seed per index in an instanced attribute or a storage buffer. The position node integrates a simple velocity from those attributes and a `time` uniform. Respawn when age exceeds life.
-2. Trigger one burst from code (a function `emit(origin, count)`). Reuse the same geometry and material for later bursts.
-3. Trail: a ribbon mesh whose positions follow an array of recent world positions sampled from a target object (the character, if phase 5 is done, otherwise the spinning cube). Update the buffer in `onUpdate` and mark `needsUpdate`.
-4. Keep both effects free of post-processing. They render in the main scene pass, so the existing MRT debug view can show them.
+1. Overlay `pointer-events: none`; interactive children opt in.
+2. `setStatus`, `setPrompt`, `setMuted`, `setVisible` (GSAP fade allowed).
+3. Mute calls audio when P10 exists.
 
-**Done when.** A burst appears and dies, a second burst reuses the same mesh, and a trail follows a moving object. No particle package is added to `package.json`.
+**Wiki.** New [[HUD]]
+
+**Done when.** Status updates from code. Mute clicks without blocking the canvas elsewhere.
 
 ---
 
-## Phase 10 — HTML HUD
+## P15 — Scene and level flow
 
-**Goal.** A DOM overlay shows a few gameplay readouts over the canvas.
+**Goal.** Boot, play, pause, and unload a level's assets.
 
-**Library.** Custom, no new dependency. HTML over the canvas is the HUD. `troika-three-text` is not part of this phase. Add it only if a future request explicitly needs glyphs inside the 3D scene. GSAP may fade the root element in and out.
+**Library.** Custom. Depends on P4 unload and benefits from P14.
 
 **Files.**
 
-- [index.html](index.html) for a root node, or create that node from the module
-- [src/style.css](src/style.css)
-- [src/webgl/modules/Hud.ts](src/webgl/modules/Hud.ts) (new)
-- [src/types.d.ts](src/types.d.ts)
-- [src/webgl/index.ts](src/webgl/index.ts)
+- [src/webgl/modules/Flow.ts](src/webgl/modules/Flow.ts)
+- Pause flag honored by Physics and CharacterController
 
 **Steps.**
 
-1. A single overlay element, `pointer-events: none`, positioned over `#app`. Children that are buttons (mute) set `pointer-events: auto` on themselves.
-2. `HudModule` exposes `setStatus(text)`, `setPrompt(text)`, and `setMuted(on)` so phase 11 can drive it without querying the DOM.
-3. Show a status line and a mute control. Mute calls `modules.audio.setMuted` when phase 7 is present. If audio is not loaded yet, the control still toggles local state and calls audio when the module exists.
-4. Fade the overlay with GSAP when `setVisible` changes.
+1. States `boot`, `play`, `pause` via `eventemitter3`.
+2. Pause skips `updateWorld` and `kcc.update`. Renderer keeps drawing.
+3. `loadLevel` / `unloadLevel` use asset unload from P4.
+4. HUD status shows the state when P14 exists.
 
-**Done when.** The overlay is visible over the canvas, status text changes from code, and the mute control is clickable without blocking orbit or pointer lock on the rest of the canvas.
+**Wiki.** Update [[Play mode]], [[Architecture]]
+
+**Done when.** Pause freezes physics/character. Unload clears loader maps for that level. Second pause press resumes.
 
 ---
 
-## Phase 11 — Scene and level flow
+## P16 — three-perf
 
-**Goal.** The app can boot, play, and pause, and it can drop a level's assets.
+**Goal.** CPU and GPU frame time visible beside the Three.js inspector.
 
-**Library.** Custom, no new dependency. A small module is enough. XState is a larger machine than these three states need.
+**Library.** `three-perf`.
 
 **Files.**
 
-- [src/webgl/modules/Flow.ts](src/webgl/modules/Flow.ts) (new)
-- [src/types.d.ts](src/types.d.ts)
-- [src/webgl/index.ts](src/webgl/index.ts)
-- [src/webgl/modules/Physics.ts](src/webgl/modules/Physics.ts) only to honor a pause flag
-- [src/webgl/modules/Hud.ts](src/webgl/modules/Hud.ts) to show the state
+- [src/webgl/modules/Inspector.ts](src/webgl/modules/Inspector.ts) or new `Stats.ts`
+- Registration as needed
 
 **Steps.**
 
-1. States are `boot`, `play`, and `pause`. `FlowModule` emits changes with `eventemitter3`.
-2. `boot` waits until the assets for the current level have loaded, then enters `play`.
-3. `pause` sets a flag `PhysicsModule` reads at the top of `onUpdate` and returns before `updateWorld`. The character behaviour reads the same flag and skips `kcc.update`. The renderer keeps drawing. Orbit and the HUD stay active.
-4. `loadLevel(name)` / `unloadLevel()` call the asset loader's unload methods from phase 2 for that level's models and textures, then load the next set. One demo level is enough: the current scene contents.
-5. Push the state string through `HudModule.setStatus`.
+1. Confirm constructor (`trackGPU`, `init`, `update`).
+2. Place panel away from the inspector UI.
+3. Leave MRT debug and renderer.info alone. No LOD/batching here.
 
-**Done when.** Pause freezes physics and the character and a second pause press resumes them. Unload removes the level's loaded assets from the loader maps. The HUD shows `boot`, `play`, or `pause`.
+**Wiki.** Update [[Viewport]] or [[Architecture]]
 
----
-
-## Phase 12 — three-perf beside the inspector
-
-**Goal.** CPU and GPU frame time are visible while the Three.js inspector still debugs passes.
-
-**Library.** `three-perf`. It reads WebGPU timestamps as well as CPU time, which the DOM FPS counter in older stats builds does not. The inspector in [src/webgl/modules/Inspector.ts](src/webgl/modules/Inspector.ts) stays.
-
-**Files.**
-
-- [src/webgl/modules/Inspector.ts](src/webgl/modules/Inspector.ts) or a sibling [src/webgl/modules/Stats.ts](src/webgl/modules/Stats.ts) if keeping the inspector file to GUI parameters is cleaner
-- [src/types.d.ts](src/types.d.ts) if a new module is added
-- [src/webgl/index.ts](src/webgl/index.ts) only if the module must be registered there
-
-**Steps.**
-
-1. Confirm the current `three-perf` constructor against its README (`trackGPU`, `init(renderer)`, `update` per frame).
-2. Add the panel on the opposite corner from the Three.js inspector so the two UIs do not stack.
-3. Call `update` from the module `onUpdate` or from the render loop the module already has access to via `ctx`.
-4. Leave renderer.info and the inspector parameter for `scale` in place. This phase does not add instancing, batching, LOD, or BVH work.
-
-**Done when.** The stats panel shows CPU and GPU time while the inspector still opens and the MRT debug view is unchanged.
+**Done when.** Stats show CPU and GPU time. Inspector still opens.
 
 ---
 
-## Phase 13 — TSL material conventions
+## P17 — TSL material conventions
 
-**Goal.** The existing node materials follow one file shape, so later materials match them.
+**Goal.** One file shape for node materials under `src/webgl/materials/`.
 
-**Library.** Custom, no new dependency. Materials stay on `three/tsl` and `three/webgpu`.
+**Library.** Custom.
 
 **Files.**
 
 - [src/webgl/materials/normal.ts](src/webgl/materials/normal.ts)
 - [src/webgl/materials/matcap.ts](src/webgl/materials/matcap.ts)
 - [src/webgl/materials/scale.ts](src/webgl/materials/scale.ts)
-- [.cursor/skills/threejs-game-conventions/SKILL.md](.cursor/skills/threejs-game-conventions/SKILL.md) if the written pattern changes
+- [.cursor/skills/threejs-game-conventions/SKILL.md](.cursor/skills/threejs-game-conventions/SKILL.md)
 
 **Steps.**
 
-1. One file per material. Export a single `Mesh*NodeMaterial` instance (the pattern already used by `NormalMaterial`, `MatcapMaterial`, and `ScaleMaterial`).
-2. Shared uniforms and nodes are module-scope exports, as `scale` is today, so the inspector can bind them.
-3. Align import quotes and the export name with the rest of `src/webgl/`. Do not introduce a material factory or a new lighting model in this phase.
-4. Write the resulting pattern into the conventions skill in a few lines.
-5. Leave `createPostProcessing` in [src/webgl/index.ts](src/webgl/index.ts) unchanged.
+1. One export per file: a `Mesh*NodeMaterial` instance.
+2. Shared uniforms as module-scope exports.
+3. Record the pattern in the conventions skill.
+4. Do not change `createPostProcessing`.
 
-**Done when.** All three material files match the pattern in the skill, the cube, floor, and Suzanne still render, and no post-processing pass was added.
+**Wiki.** Update [[TSL]]
+
+**Done when.** The three files match the skill. Existing demo meshes still render.
+
+---
+
+## P18 — Make Unique for every shared resource
+
+**Goal.** Any shared resource the inspector exposes can Make Unique like geometry and materials.
+
+**Library.** Custom.
+
+**Files.**
+
+- Resource slot / inspector helpers
+- Scene file writers
+
+**Steps.**
+
+1. List shared resource kinds that still lack Make Unique.
+2. Implement copy-on-write to a new `res://` file and reassign the slot.
+3. Cover animation and audio resources if those phases already landed; otherwise do geometry/material gaps first and extend the list in Limits.
+
+**Wiki.** Update [[Geometry and materials]], [[Limits]]
+
+**Done when.** Make Unique on each listed kind creates a new file and breaks the share link.
+
+---
+
+## P19 — Raycast and sensor helpers
+
+**Goal.** Gameplay code can raycast and use sensor overlaps on the crashcat world.
+
+**Library.** `crashcat` APIs already in the package. Confirm names before coding.
+
+**Files.**
+
+- Helpers on [src/webgl/modules/Physics.ts](src/webgl/modules/Physics.ts) or `src/webgl/physics/`
+- Optional editor gizmo later; runtime API required here
+
+**Steps.**
+
+1. Wrap raycast and shape-cast results into plain data (points, normals, objects).
+2. Sensor / trigger bodies that report enter/exit without a full contact solve when crashcat supports it.
+3. One demo from a component script.
+
+**Wiki.** Update physics docs / new [[Physics]]
+
+**Done when.** A demo ray hits a static body and a sensor reports enter/exit.
+
+---
+
+## P20 — Joints and constraints
+
+**Goal.** Two bodies can be linked with a supported crashcat joint.
+
+**Library.** `crashcat`.
+
+**Files.**
+
+- Behaviour or node for a joint
+- Inspector fields
+- Scene schema
+
+**Steps.**
+
+1. Pick one joint type the library supports well (hinge or fixed).
+2. Create Node or component with anchors.
+3. Play simulates the constraint. Stop restores editor poses.
+
+**Wiki.** Update [[Physics]], [[Nodes]]
+
+**Done when.** Two dynamic bodies stay linked under gravity in Play.
+
+---
+
+## P21 — Fixed timestep and interpolation
+
+**Goal.** Physics steps at a fixed dt. Rendered transforms interpolate.
+
+**Library.** Custom on top of crashcat.
+
+**Files.**
+
+- [src/webgl/modules/Physics.ts](src/webgl/modules/Physics.ts)
+- Body sync paths
+
+**Steps.**
+
+1. Accumulator with clamped max steps per frame.
+2. Interpolate rendered pose between previous and current physics pose for dynamics.
+3. Keep pause behavior from P15.
+
+**Wiki.** Update [[Physics]]
+
+**Done when.** Low and high frame rates keep stable motion. No spiral of death under hitch.
+
+---
+
+## P22 — Game post-processing stack
+
+**Goal.** Optional bloom (and one more effect) for Play, without removing the debug MRT split.
+
+**Library.** Prefer Three.js WebGPU node post-processing already used by the debug path. Confirm APIs before adding packages.
+
+**Files.**
+
+- Post stack module or extension of `createPostProcessing`
+- Editor/debug toggle to pick shaded vs debug MRT vs game stack
+
+**Steps.**
+
+1. Keep debug MRT available.
+2. Add a game stack with bloom and one of SSAO or tone mapping controls.
+3. Document how to toggle in the Debug menu.
+
+**Wiki.** Update [[Viewport]], [[World environment and grid]]
+
+**Done when.** Play can show bloom. Debug Split still works.
+
+---
+
+## P23 — Instancing, BatchedMesh, LOD
+
+**Goal.** Helpers to draw many similar meshes and swap LOD without a new rendering toolkit package.
+
+**Library.** Custom on Three.js `InstancedMesh`, `BatchedMesh`, `LOD`.
+
+**Files.**
+
+- `src/webgl/perf/` or behaviours under `src/webgl/behaviors/`
+- Optional editor node later
+
+**Steps.**
+
+1. Helper to build an `InstancedMesh` from a prototype.
+2. LOD helper that swaps children by distance.
+3. Demo with many instances and two LOD levels.
+
+**Wiki.** New [[Performance]]
+
+**Done when.** Demo keeps interactive frame time with far more instances than unique meshes.
+
+---
+
+## P24 — Reflection and light probes
+
+**Goal.** A probe captures the scene for reflections or ambient, editable in the editor.
+
+**Library.** Three.js probe / PMREM path on WebGPU. Confirm support before coding.
+
+**Files.**
+
+- Probe node + inspector
+- Runtime update path
+
+**Steps.**
+
+1. Add a probe node kind.
+2. Bake or realtime update as the renderer allows.
+3. Materials that read the probe show a visible difference.
+
+**Wiki.** Update [[Lights]], [[World environment and grid]]
+
+**Done when.** Moving a metal material near the probe changes reflections in Play.
+
+---
+
+## P25 — Terrain
+
+**Goal.** A heightfield or mesh terrain with collision.
+
+**Library.** Custom + crashcat heightfield or triangle mesh.
+
+**Files.**
+
+- Terrain node / resource
+- Painter or heightmap import (minimal: heightmap image)
+
+**Steps.**
+
+1. Create terrain from a heightmap.
+2. Collision matches the mesh.
+3. Character or body can walk on it (needs P7 for character).
+
+**Wiki.** New [[Terrain]]
+
+**Done when.** Heightmap terrain renders and collides in Play.
+
+---
+
+## P26 — Timeline and cinematics
+
+**Goal.** A scrubbable timeline drives transforms, audio, and animation clips.
+
+**Library.** Custom. Prefer editor UI in Vue. Runtime plays the baked track list.
+
+**Files.**
+
+- Timeline panel
+- Timeline resource under `res://`
+- Runtime player module
+
+**Steps.**
+
+1. Tracks for transform and AnimationPlayer clips.
+2. Play from editor and from runtime flow.
+3. Save timeline as a project file.
+
+**Wiki.** New [[Timeline]]
+
+**Done when.** A short cutscene plays transforms and one animation clip in sync.
+
+---
+
+## P27 — Networking and multiplayer
+
+**Goal.** Two clients share a small authoritative or host state for transforms.
+
+**Library.** Choose at phase start (WebSocket host module or a thin net library). Record the choice in this phase section when implementing.
+
+**Files.**
+
+- `src/webgl/modules/Net.ts` (name may change)
+- Sync component
+
+**Steps.**
+
+1. Connect, spawn, sync a transform at a fixed send rate.
+2. Interpolate remote poses.
+3. Document listen server vs peer assumptions in the wiki.
+
+**Wiki.** New [[Networking]]
+
+**Done when.** Two browser sessions show the same moving object with bounded delay.
+
+---
+
+## P28 — Export and platform builds
+
+**Goal.** Documented web export with asset baking. Optional desktop shell only if requested later.
+
+**Library.** Existing Vite. Add build scripts as needed.
+
+**Files.**
+
+- [PUBLISH.md](PUBLISH.md) / wiki export page
+- `package.json` scripts
+
+**Steps.**
+
+1. Production build that includes Draco/Basis/Meshopt assets.
+2. Checklist for static hosting.
+3. Do not invent native exporters in this phase unless explicitly requested.
+
+**Wiki.** New [[Export]]
+
+**Done when.** A clean machine can follow the wiki and host a playable build.
+
+---
+
+## P29 — Editor plugins and AssetLib
+
+**Goal.** AssetLib can list more than TSL presets. A plugin manifest can add a dock or import hook.
+
+**Library.** Custom.
+
+**Files.**
+
+- [src/editor/components/AssetLibrary.vue](src/editor/components/AssetLibrary.vue)
+- Plugin loader under `src/editor/`
+
+**Steps.**
+
+1. Expand AssetLib categories (materials, components, scenes).
+2. Load a plugin from `res://plugins` that registers one panel or command.
+3. Fail closed on bad manifests.
+
+**Wiki.** New [[Plugins]], update [[Interface]]
+
+**Done when.** A sample plugin adds a visible command. AssetLib shows at least two categories.
+
+---
+
+## P30 — XR
+
+**Goal.** Enter a WebXR session and render the scene to the headset or AR where the browser allows.
+
+**Library.** Three.js WebXR on WebGPU path — confirm support at phase start; stop and document if WebGPU XR is blocked, with a recorded fallback.
+
+**Files.**
+
+- XR module
+- Editor or runtime entry button
+
+**Steps.**
+
+1. Request session, set XR loop, restore non-XR on exit.
+2. Controllers as optional follow-up inside the same phase only if time remains after present/exit works.
+
+**Wiki.** New [[XR]]
+
+**Done when.** Enter and exit XR without breaking the editor canvas on return.
+
+---
+
+## P31 — AI helpers
+
+**Goal.** A small behavior-tree or state utility drives NPC choices on top of navigation (P12) and character (P7).
+
+**Library.** Custom, or a tiny BT helper if one is clearly smaller than custom. No large AI middleware.
+
+**Files.**
+
+- `src/webgl/ai/` 
+- Example component
+
+**Steps.**
+
+1. Selector / sequence / action nodes.
+2. Demo NPC: idle, walk to point via nav path, wait.
+3. Wire to P12 `findPath` when present.
+
+**Wiki.** New [[AI]]
+
+**Done when.** Demo NPC reaches a point using the tree and nav path without player input.
+
+---
+
+## Maintenance rules
+
+- After each phase: checkbox here, wiki page in human-readable language, [GODOT.md](GODOT.md) move from Not yet to Already in place when applicable.
+- Do not rewrite this whole file for style. Append facts to the phase you finish.
+- If a library choice in a late phase is wrong at implementation time, fix the phase section with the real choice and a one-line reason, then continue.
+- Wiki language is for humans. Skills that agents read stay in STE100.

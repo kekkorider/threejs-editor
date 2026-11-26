@@ -1,51 +1,73 @@
 ---
 name: roadmap-phase
 description: >-
-  Implements exactly one phase from ROADMAP.md in threejs-starter and stops at
-  that phase's done-when check. Use when the user asks to start, continue, or
-  implement a roadmap phase, or names a phase such as assets, input, follow
-  camera, character controller, Koota, Howler, recast, particles, HUD, scene
-  flow, three-perf, or TSL materials.
+  Implements exactly one phase from ROADMAP.md (P1–P31) and stops at that
+  phase's done-when check. Use when the user asks to start, continue, or
+  implement a roadmap phase, or names a phase such as input, follow camera,
+  character controller, animation, audio, Koota, navigation, particles, HUD,
+  scene flow, three-perf, or TSL materials.
 ---
 
 # One roadmap phase
 
 ## Start
 
-1. Read [ROADMAP.md](../../../ROADMAP.md) and [threejs-game-conventions](../threejs-game-conventions/SKILL.md).
-2. Pick the first unchecked phase, unless the user named a phase.
-3. If an earlier phase's files are missing and this phase calls them, stop and say which phase has to land first. Do not implement the missing phase in the same session.
+1. Read [ROADMAP.md](../../../ROADMAP.md) and [engine-roadmap](../engine-roadmap/SKILL.md).
+2. Read [threejs-game-conventions](../threejs-game-conventions/SKILL.md) for runtime work.
+3. Pick the first unchecked `P*` phase, unless the user named a phase id or topic.
+4. If an earlier phase's files are missing and this phase calls them, stop and name the blocking phase. Do not implement the missing phase in the same session.
 
-Phase 1 (skills) already ships with the roadmap. The next session starts at phase 2.
+F0 (editor spine) is done. The next session starts at the first unchecked phase (P1 unless the user names another).
 
 ## During the session
 
-- Follow that phase's steps. Touch the files it names. Update [src/types.d.ts](../../../src/types.d.ts) and [src/webgl/index.ts](../../../src/webgl/index.ts) when the phase adds a module or a demo object.
-- Add only the library that phase names. "Custom, no new dependency" means `package.json` gains no packages.
+- Follow that phase's steps. Touch the files it names. Update [src/types.d.ts](../../../src/types.d.ts) and [src/webgl/index.ts](../../../src/webgl/index.ts) when the phase adds a runtime module or demo object.
+- Add only the library that phase names. "Custom" means `package.json` gains no packages.
 - Match existing style: `ContextModule` and `Object3DBehaviour`, imports from `three/webgpu`, `three/tsl`, and `three/addons/...`.
-- Confirm third-party signatures against the installed package at the start of the phase (`koota`, `kcc` types, `three-perf`, recast exports). The roadmap names the intended calls; the installed types win if they differ.
-- Leave rejected work undone. The out-of-scope list in the roadmap includes a rendering toolkit, physics features other than the character controller, a post-processing stack, and glTF animation.
+- Confirm third-party signatures against the installed package at the start of the phase. The installed types win if they differ.
+- Leave rejected work undone. See "Rejected for this roadmap" in [ROADMAP.md](../../../ROADMAP.md).
 
 ## Finish
 
-1. Run the phase's done-when check. Exercise the behaviour in the running app when the phase changes what the user sees (input, camera, character, audio, HUD, particles, pause).
+1. Run the phase's done-when check. Exercise the behaviour in the running app when the phase changes what the user sees.
 2. Mark that phase's checkbox in [ROADMAP.md](../../../ROADMAP.md).
-3. Stop. Do not start the next phase.
+3. Update the wiki page the phase names. Use human-readable English. Follow [engine-roadmap](../engine-roadmap/SKILL.md).
+4. Update [GODOT.md](../../../GODOT.md) when the feature is Godot-shaped.
+5. Stop. Do not start the next phase.
 
 ## Phase index
 
-| Phase | One-line scope                                                             |
-| ----- | -------------------------------------------------------------------------- |
-| 1     | Skills and conventions. Already in `.cursor/skills/`                       |
-| 2     | Asset progress events, unload, Meshopt decoder, `gltf-transform` script    |
-| 3     | Action map, gamepad, `PointerLockControls` on `InputModule`                |
-| 4     | `FollowCameraModule`. Orbit stays the debug camera                         |
-| 5     | `CharacterController` behaviour via crashcat `kcc`. Does not extend `Body` |
-| 6     | `SimulationModule` with Koota traits and one Object3D sync system          |
-| 7     | `AudioModule` with Howler music and UI groups                              |
-| 8     | `NavigationModule` with `@recast-navigation/core` path queries             |
-| 9     | TSL particles and a trail under `src/webgl/vfx/`                           |
-| 10    | HTML `HudModule`. DOM overlay, not troika                                  |
-| 11    | `FlowModule`: boot, play, pause, level unload                              |
-| 12    | `three-perf` beside `InspectorModule`                                      |
-| 13    | Align `src/webgl/materials/` to one node-material file shape               |
+| Id  | One-line scope                                              |
+| --- | ----------------------------------------------------------- |
+| F0  | Editor spine. Done                                          |
+| P1  | Play pause/stop timescale. Fix Limits wiki                  |
+| P2  | Project Settings panel                                      |
+| P3  | Asset import settings                                       |
+| P4  | Asset loader progress, unload, Meshopt                      |
+| P5  | Input actions, gamepad, pointer lock                        |
+| P6  | Follow camera                                               |
+| P7  | Character controller via crashcat `kcc`                     |
+| P8  | Skeleton and AnimationPlayer                                |
+| P9  | Animation keys in the inspector                             |
+| P10 | Howler audio module and audio nodes                         |
+| P11 | Koota simulation module                                     |
+| P12 | Recast navigation                                           |
+| P13 | TSL particles and trails                                    |
+| P14 | HTML HUD                                                    |
+| P15 | Scene and level flow                                        |
+| P16 | `three-perf` beside the inspector                           |
+| P17 | TSL material file conventions                               |
+| P18 | Make Unique on every shared resource                        |
+| P19 | Raycast and sensor helpers                                  |
+| P20 | Joints / constraints                                        |
+| P21 | Fixed timestep and interpolation                            |
+| P22 | Game post-processing stack                                  |
+| P23 | Instancing, BatchedMesh, LOD                                |
+| P24 | Reflection / light probes                                   |
+| P25 | Terrain                                                     |
+| P26 | Timeline / cinematics                                       |
+| P27 | Networking                                                  |
+| P28 | Export and platform builds                                  |
+| P29 | Plugins and AssetLib expansion                              |
+| P30 | XR                                                          |
+| P31 | AI helpers                                                  |

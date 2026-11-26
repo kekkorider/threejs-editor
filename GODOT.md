@@ -130,22 +130,26 @@ When a feature lands, move it from **Not yet** into **Already in place**. Do not
 
 ## Not yet
 
-Build these in an order that keeps the editor usable. A half-wired Godot feature is worse than leaving it off.
+Build these in the order in [ROADMAP.md](ROADMAP.md). A half-wired Godot feature is worse than leaving it off. The human overview is [wiki/Roadmap.md](wiki/Roadmap.md).
 
 ### Nodes still missing
 
-- Skeleton, bone, and animation player.
-- Audio listener and players.
+- Skeleton, bone, and animation player (`ROADMAP` P8).
+- Audio listener and players (`ROADMAP` P10).
 - Labels and other 3D UI, only if a scene needs them.
 
 ### Resources and import
 
-- Import settings for models, textures, and audio.
-- Make Unique already exists for geometry and materials. Extend that pattern to every shared resource.
+- Import settings for models, textures, and audio (`ROADMAP` P3).
+- Make Unique already exists for geometry and materials. Extend that pattern to every shared resource (`ROADMAP` P18).
 
 ### Inspector
 
-- Keying a property for animation, once an animation player exists.
+- Keying a property for animation, once an animation player exists (`ROADMAP` P9).
+
+### Project tools
+
+- Project Settings panel (`ROADMAP` P2). The menu item exists and stays disabled until that phase.
 
 ## Conventions
 
