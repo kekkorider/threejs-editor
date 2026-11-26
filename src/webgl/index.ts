@@ -98,6 +98,12 @@ modules.assetLoader.createKTX2Loader()
 await modules.assetLoader.loadModels('/suzanne.meshopt.glb')
 modules.assetLoader.getModel('suzanne')
 
+// P5 demo: Alt+click locks the pointer. Escape unlocks. Orbit keeps the camera until P6.
+renderer.domElement.addEventListener('click', (event) => {
+  if (!event.altKey) return
+  modules.input.lockPointer()
+})
+
 //
 // One cube. The Lit preset is the MeshStandardNodeMaterial default.
 //

@@ -100,6 +100,7 @@ flowchart TD
 | Edit a script | [[Script editor]] |
 | Use groups or signals | [[Groups and signals]] |
 | Press Play | [[Play mode]] |
+| Read gameplay input | [[Input]] |
 | Undo an edit | [[History]] |
 | Read the code path | [[Architecture]] |
 | Read the save schema | [[Scene file format]] |

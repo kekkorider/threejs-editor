@@ -32,6 +32,7 @@
 [[Components]]
 [[Script editor]]
 [[Groups and signals]]
+[[Input]]
 [[Play mode]]
 [[History]]
 
