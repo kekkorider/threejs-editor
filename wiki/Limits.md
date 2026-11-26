@@ -22,13 +22,13 @@ These viewport and inspector tools are not finished yet.
 
 These gameplay systems are not in the runtime yet.
 
-- Character controller (**P7**).
 - Koota simulation (**P11**), navmesh (**P12**), particles (**P13**), HTML HUD (**P14**), level flow (**P15**).
 
 ## What does work (do not treat as missing)
 
 - Project files live under `res://` via the project folder and `projectFs`. Scenes are not the primary store in `localStorage` anymore. An old browser copy may still be migrated once into the folder.
 - Create Node → Body adds a physics body. The inspector edits motion type, collision shape (box, sphere, triangle mesh, convex hull), and rigid-body fields. The shape draws in the editor and hides while playing.
+- Built-in `CharacterController` (crashcat `kcc`) attaches like `Spin` and walks with [[Input]] actions when physics is on. There is no Create Node Character kind yet.
 - The File system dock shows the on-disk tree for `res://`.
 
 ## History limits

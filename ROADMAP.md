@@ -47,7 +47,7 @@ Register every new runtime module on `ThreeStartRegister` in [src/types.d.ts](sr
 | Asset import                 | Import dock, compression, Meshopt                       | Import sidecars + Meshopt optimize/load              | Done (P3, P4) |
 | Input                        | Action maps, gamepad, remapping                         | Actions + gamepad + pointer lock; no remap UI        | Done (P5)   |
 | Cameras (gameplay)           | Follow, free look, cinemachine-style                    | Follow + orbit debug; no free look stack             | Done (P6)   |
-| Character movement           | CharacterController / CharacterBody3D                   | Rigid bodies only                                    | P7          |
+| Character movement           | CharacterController / CharacterBody3D                   | Runtime kcc behaviour; no Create Node yet            | Done (P7)   |
 | Animation                    | Skeleton, clips, blend trees, keys                      | Missing                                              | P8, P9      |
 | Audio                        | Buses, 2D/3D players                                    | Missing                                              | P10         |
 | Simulation / ECS             | DOTS / MassEntity / custom                              | Behaviours only                                      | P11         |
@@ -107,7 +107,7 @@ Do not add these while implementing a phase.
 
 - [x] **P5** — Input actions, gamepad, pointer lock
 - [x] **P6** — Follow camera
-- [ ] **P7** — Character controller (`crashcat` `kcc`)
+- [x] **P7** — Character controller (`crashcat` `kcc`)
 - [ ] **P8** — Skeleton and AnimationPlayer nodes
 - [ ] **P9** — Animation keys in the inspector
 - [ ] **P10** — Audio module and audio nodes

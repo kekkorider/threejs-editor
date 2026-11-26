@@ -3,6 +3,8 @@ import { Object3DBehaviour } from 'three-start'
 import type { Object3DBehaviourConstructor } from 'three-start'
 import { Spin } from '../webgl/behaviors/Spin'
 import spinSource from '../webgl/behaviors/Spin.ts?raw'
+import { CharacterController } from '../webgl/behaviors/physics/CharacterController'
+import characterControllerSource from '../webgl/behaviors/physics/CharacterController.ts?raw'
 import {
   SCRIPT_API,
   connectSignal,
@@ -59,7 +61,16 @@ export interface BuiltinComponent {
 
 export const BUILTIN_COMPONENTS: BuiltinComponent[] = [
   { name: 'Spin', source: spinSource, ctor: Spin },
+  { name: 'CharacterController', source: characterControllerSource, ctor: CharacterController },
 ]
+
+export function builtinByName(name: string): BuiltinComponent | undefined {
+  return BUILTIN_COMPONENTS.find((item) => item.name === name)
+}
+
+export function builtinBySource(source: string): BuiltinComponent | undefined {
+  return BUILTIN_COMPONENTS.find((item) => item.source === source)
+}
 
 export function componentTemplate(name: string): string {
   const methods = LIFECYCLE.map((method) => `  ${method}(): void {\n  }`).join('\n\n')

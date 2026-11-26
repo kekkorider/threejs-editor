@@ -3,7 +3,8 @@
 A component is a three-start behavior.
 The class extends `Object3DBehaviour`.
 The code is `src/editor/behaviors.ts`.
-The built-in component is `Spin` from `src/webgl/behaviors/Spin.ts`.
+Built-in components are `Spin` (`src/webgl/behaviors/Spin.ts`) and `CharacterController` (`src/webgl/behaviors/physics/CharacterController.ts`).
+They appear under `res://components/` next to custom scripts.
 
 ## Create
 
@@ -100,6 +101,17 @@ These names are also hidden: `object`, `ctx`, `modules`, `enabled`, and `isObjec
 The Inspector edits the visible fields.
 Spin exposes axis and speed that way.
 
+## Physics character
+
+`CharacterController` is a built-in component like `Spin`.
+Add it to any scene Object3D from Scene → Create Component or the scene-tree Add Component menu.
+Select the component instance in the scene tree to edit `radius`, `halfHeight`, `speed`, and `jumpSpeed` in the Inspector.
+It uses crashcat `kcc` with a capsule. It does not extend `Body`.
+There is no Create Node Character kind yet.
+For walking you need Project → Physics enabled, a floor from Create Node → Body, and Play.
+While simulating, it reads [[Input]] actions: WASD / stick move, Space / button 0 jump once per press when supported.
+`speed` and `jumpSpeed` apply live. Capsule size applies on the next attach or Play restart.
+
 ## What the scene file stores
 
 A node stores `SceneComponentRecord`.
@@ -110,7 +122,7 @@ The source lives in the `components` map in memory.
 Reload the page and custom sources are gone.
 The scene still names the component.
 Load logs a warning when that name is missing.
-Built-in `Spin` is still there.
+Built-in `Spin` and `CharacterController` stay available.
 An unknown behavior that was already on an object can get a placeholder source.
 
 Create, edit, and delete of the component file are not history steps.
@@ -127,5 +139,6 @@ A class rename updates signal links that name the component.
 
 [[Script editor]]
 [[Groups and signals]]
+[[Input]]
 [[Scene file format]]
 [[Limits]]

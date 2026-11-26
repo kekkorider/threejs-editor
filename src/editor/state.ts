@@ -6,6 +6,8 @@ import type { Object3DBehaviourConstructor, ThreeStart } from 'three-start'
 import {
   BUILTIN_COMPONENTS,
   applyParameters,
+  builtinByName,
+  builtinBySource,
   compileComponent,
   componentTemplate,
   mergedMethodNames,
@@ -1568,6 +1570,25 @@ export class EditorState {
     const resource = this.components.get(id)
     if (!resource) return 'Component not found.'
     try {
+      const match = source.match(/class\s+([A-Za-z_$][\w$]*)\s+extends\s+Object3DBehaviour/)
+      const className = match?.[1] ?? resource.name
+      const builtin = builtinByName(className) ?? builtinByName(resource.name)
+      if (builtin) {
+        const previousName = resource.name
+        resource.builtin = true
+        resource.name = builtin.name
+        if (previousName !== resource.name) this.signalBus.renameComponent(previousName, resource.name)
+        resource.source = source
+        resource.path = this.retitleFile(resource.path, parentPath(resource.path), builtin.name, '.ts')
+        writeText(resource.path, source)
+        resource.ctor = builtin.ctor
+        resource.error = null
+        this.retargetInstances(resource)
+        this.log(`Updated ${resource.name}`)
+        this.touchScene()
+        return null
+      }
+
       const compiled = compileComponent(source)
       if (compiled.name !== resource.name && this.componentNames().has(compiled.name)) {
         return `A component named ${compiled.name} already exists.`
@@ -3773,6 +3794,7 @@ export class EditorState {
   private loadProjectComponents(): void {
     if (!projectReady() || this.projectComponentsLoaded) return
     this.projectComponentsLoaded = true
+    this.ensureBuiltinComponents()
     for (const path of projectPaths()) {
       if (!path.endsWith('.ts')) continue
       const source = readCached(path)
@@ -3781,8 +3803,18 @@ export class EditorState {
     }
   }
 
+  /** Write missing `res://components/{Name}.ts` files for built-in behaviours. */
+  private ensureBuiltinComponents(): void {
+    for (const builtin of BUILTIN_COMPONENTS) {
+      const path = `res://components/${builtin.name}.ts`
+      if (hasFile(path)) continue
+      writeText(path, builtin.source)
+    }
+  }
+
   private adoptComponentFile(path: string, source: string): void {
-    const builtin = BUILTIN_COMPONENTS.find((item) => item.source === source)
+    const classMatch = source.match(/class\s+([A-Za-z_$][\w$]*)\s+extends\s+Object3DBehaviour/)
+    const builtin = builtinBySource(source) ?? (classMatch?.[1] ? builtinByName(classMatch[1]) : undefined)
     const fallbackName = fileStem(path.slice(path.lastIndexOf('/') + 1).replace(/\.ts$/, ''))
     try {
       const compiled = builtin ? { name: builtin.name, ctor: builtin.ctor } : compileComponent(source)
