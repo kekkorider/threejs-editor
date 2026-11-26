@@ -25,6 +25,8 @@ Act as a senior frontend developer.
 
 ## Workflow
 
+- When starting a brand-new feature (including a new roadmap phase), create and switch to a new git branch before any code or doc edits. Do not implement a brand-new feature on `main`. Name the branch `feat/<short-slug>` or `roadmap/<phase-id>-<short-slug>` (example: `roadmap/p4-meshopt`).
+- When the human approves the feature, merge that feature branch into `main`. Do not merge into `main` until the human approves.
 - Inspect existing files before modifying them.
 - Preserve existing code unless modification is necessary.
 - Modify files directly.

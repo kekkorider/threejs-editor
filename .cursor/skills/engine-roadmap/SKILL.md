@@ -31,9 +31,10 @@ Do not put STE100 jargon into user-facing wiki prose.
 
 ## When a phase starts
 
-1. Open the phase section in `ROADMAP.md`.
-2. Confirm earlier required phases exist on disk. If a required file from an earlier phase is missing, stop. Name the blocking phase id. Do not implement the blocker in the same session.
-3. Confirm third-party APIs against the installed package. The installed types win over the roadmap text.
+1. Create and switch to a new git branch before any edits. A roadmap phase is a brand-new feature. Do not implement it on `main`. Use `roadmap/<phase-id>-<short-slug>` (example: `roadmap/p4-meshopt`). See [AGENTS.md](../../../AGENTS.md).
+2. Open the phase section in `ROADMAP.md`.
+3. Confirm earlier required phases exist on disk. If a required file from an earlier phase is missing, stop. Name the blocking phase id. Do not implement the blocker in the same session.
+4. Confirm third-party APIs against the installed package. The installed types win over the roadmap text.
 
 ## When a phase finishes
 
@@ -45,6 +46,7 @@ Do these steps in order.
 4. If the feature is Godot-shaped, move the bullet from **Not yet** to **Already in place** in [GODOT.md](../../../GODOT.md).
 5. Fix [wiki/Limits.md](../../../wiki/Limits.md) so it does not claim the feature is missing.
 6. Stop. Do not start the next phase.
+7. Do not merge the feature branch into `main` until the human approves the feature. After the human approves, merge the feature branch into `main`.
 
 ## Wiki page shape (human-readable)
 

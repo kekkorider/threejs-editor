@@ -33,10 +33,12 @@ Work moves from correctness and import tools, into gameplay systems, then into d
 ## How to use this with feature work
 
 1. Pick the next open phase in [`ROADMAP.md`](../ROADMAP.md) (or name one).
-2. Implement only that phase.
-3. Check the box in `ROADMAP.md`.
-4. Update the matching wiki page here in plain language.
-5. If the feature mirrors Godot, move it in [GODOT.md](../GODOT.md) from **Not yet** to **Already in place**.
+2. Create and switch to a new git branch before editing (`roadmap/<phase-id>-<short-slug>`). Do not implement a brand-new feature on `main`.
+3. Implement only that phase.
+4. Check the box in `ROADMAP.md`.
+5. Update the matching wiki page here in plain language.
+6. If the feature mirrors Godot, move it in [GODOT.md](../GODOT.md) from **Not yet** to **Already in place**.
+7. After the human approves the feature, merge the feature branch into `main`. Do not merge before that approval.
 
 ## Compared to other engines
 

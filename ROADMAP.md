@@ -82,11 +82,13 @@ Do not add these while implementing a phase.
 
 1. Read [engine-roadmap](.cursor/skills/engine-roadmap/SKILL.md) and [roadmap-phase](.cursor/skills/roadmap-phase/SKILL.md).
 2. Take the first unchecked phase below, unless the user names a phase id (`P5`, `P12`, …).
-3. If an earlier phase owns files this phase needs and those files are missing, stop and name the blocker. Do not implement the blocker in the same session.
-4. Touch only the files that phase lists, plus registration files when a module is new.
-5. Add only the library that phase names. "Custom" means no new `package.json` entry.
-6. Run the done-when check. Mark the checkbox. Update the wiki page named in the phase. Update [GODOT.md](GODOT.md) when the feature is listed there.
-7. Stop. Do not start the next phase.
+3. Create and switch to a new git branch before any edits. A roadmap phase is a brand-new feature. Do not implement it on `main`. Use `roadmap/<phase-id>-<short-slug>` (example: `roadmap/p4-meshopt`). See [AGENTS.md](AGENTS.md).
+4. If an earlier phase owns files this phase needs and those files are missing, stop and name the blocker. Do not implement the blocker in the same session.
+5. Touch only the files that phase lists, plus registration files when a module is new.
+6. Add only the library that phase names. "Custom" means no new `package.json` entry.
+7. Run the done-when check. Mark the checkbox. Update the wiki page named in the phase. Update [GODOT.md](GODOT.md) when the feature is listed there.
+8. Stop. Do not start the next phase.
+9. Do not merge the feature branch into `main` until the human approves the feature. After the human approves, merge the feature branch into `main`.
 
 ## Status
 

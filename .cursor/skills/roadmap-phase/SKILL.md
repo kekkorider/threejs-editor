@@ -15,9 +15,10 @@ description: >-
 1. Read [ROADMAP.md](../../../ROADMAP.md) and [engine-roadmap](../engine-roadmap/SKILL.md).
 2. Read [threejs-game-conventions](../threejs-game-conventions/SKILL.md) for runtime work.
 3. Pick the first unchecked `P*` phase, unless the user named a phase id or topic.
-4. If an earlier phase's files are missing and this phase calls them, stop and name the blocking phase. Do not implement the missing phase in the same session.
+4. Create and switch to a new git branch before any edits. Do not implement a brand-new phase on `main`. Use `roadmap/<phase-id>-<short-slug>` (example: `roadmap/p4-meshopt`). This matches [AGENTS.md](../../../AGENTS.md).
+5. If an earlier phase's files are missing and this phase calls them, stop and name the blocking phase. Do not implement the missing phase in the same session.
 
-F0 (editor spine) is done. The next session starts at the first unchecked phase (P1 unless the user names another).
+F0 (editor spine) is done. The next session starts at the first unchecked phase (P4 unless the user names another).
 
 ## During the session
 
@@ -34,6 +35,7 @@ F0 (editor spine) is done. The next session starts at the first unchecked phase 
 3. Update the wiki page the phase names. Use human-readable English. Follow [engine-roadmap](../engine-roadmap/SKILL.md).
 4. Update [GODOT.md](../../../GODOT.md) when the feature is Godot-shaped.
 5. Stop. Do not start the next phase.
+6. Do not merge the feature branch into `main` until the human approves. After the human approves the feature, merge the feature branch into `main`.
 
 ## Phase index
 
