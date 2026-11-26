@@ -44,7 +44,6 @@ Undo is off during Play and during a gizmo drag.
 ## Play limits
 
 The editor blocks save, load, and instance during Play.
-Stop after Pause may leave the timescale at 0 until the next Play (fix tracked as roadmap **P1**).
 
 ## Scene and instance limits
 

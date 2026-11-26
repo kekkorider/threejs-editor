@@ -33,9 +33,7 @@ Resume sets the timescale to 1.
 Play also clears Pause when Play starts and Pause was on.
 
 Pause has no shortcut key.
-Stop sets the store pause flag to off.
-Stop does not call `setPaused(false)`.
-If you pause and then stop, the timescale can stay 0 until the next Play.
+Stop clears pause and restores the timescale to 1.
 
 ## Stop
 

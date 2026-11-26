@@ -1251,7 +1251,7 @@ export const useEditorStore = defineStore('editor', () => {
     if (!ready.value && next) return
     engine.setPlaying(next)
     playing.value = engine.playing
-    paused.value = false
+    paused.value = engine.paused
     if (next) screen.value = 'game'
     else if (screen.value === 'game') screen.value = '3d'
     writeMeta()

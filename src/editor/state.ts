@@ -914,7 +914,8 @@ export class EditorState {
     if (playing) this.controls?.detach()
     else this.syncGizmo()
     this.updateSelectionBox()
-    if (playing && this.paused) this.setPaused(false)
+    if (!playing) this.setPaused(false)
+    else if (this.paused) this.setPaused(false)
     if (starting) this.emitReady()
   }
 

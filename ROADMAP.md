@@ -42,7 +42,7 @@ Register every new runtime module on `ThreeStartRegister` in [src/types.d.ts](sr
 | ---------------------------- | ------------------------------------------------------- | ---------------------------------------------------- | ----------- |
 | Editor shell / docks         | Full IDE                                                | Godot-like shell                                     | Done (F0)   |
 | Scene tree / resources       | Prefabs, packs, import                                  | Scenes, meshes, materials, `res://`                  | Done (F0)   |
-| Inspector / undo / play      | Property edit, history, play                            | Present; pause/stop timescale bug                    | P1          |
+| Inspector / undo / play      | Property edit, history, play                            | Present; Stop restores timescale after Pause         | Done (P1)   |
 | Project settings             | Project Settings window                                 | Menu item disabled                                   | P2          |
 | Asset import                 | Import dock, compression, Meshopt                       | Loaders only; no import UI                           | P3, P4      |
 | Input                        | Action maps, gamepad, remapping                         | Raw keys only                                        | P5          |
@@ -96,7 +96,7 @@ Do not add these while implementing a phase.
 
 ### Correctness and project tools
 
-- [ ] **P1** — Play pause/stop timescale and Limits wiki accuracy
+- [x] **P1** — Play pause/stop timescale and Limits wiki accuracy
 - [ ] **P2** — Project Settings panel
 - [ ] **P3** — Asset import settings (models, textures, audio stubs)
 - [ ] **P4** — Asset loader progress, unload, Meshopt pipeline
