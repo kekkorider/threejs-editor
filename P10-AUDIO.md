@@ -78,8 +78,9 @@ Spatial falloff is optional on the emitter.
 
 - P10 is unchecked. Gap map lists Audio as Missing.
 - Import stubs exist for `.wav` / `.mp3` / `.ogg`, loop/volume sidecars, and seeded `res://assets/demo.wav`.
-- No runtime audio module. No audio `NodeKind`. No `howler` package.
-- Patterns to copy: `InputModule` for modules. `Camera3D` / `Body` for Create Node kinds and scene IO.
+- `AudioModule` owns listener, bus gains, buffer cache, and `play` (Milestones 1–2).
+- No audio `NodeKind` yet. No `howler` package.
+- Patterns to copy: `Camera3D` / `Body` for Create Node kinds and scene IO.
 
 ---
 
@@ -127,6 +128,8 @@ Spatial falloff is optional on the emitter.
 ---
 
 ## Milestone 2 — Buffer load from `res://`
+
+**Status.** Done.
 
 **Goal.** Decode project audio into `AudioBuffer`s without a third-party library.
 

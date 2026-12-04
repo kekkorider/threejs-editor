@@ -98,10 +98,12 @@ renderer.shadowMap.type = THREE.PCFShadowMap
 
 modules.assetLoader.createKTX2Loader()
 
-// P10 M1: exercise independent bus volumes and mute (no buffers yet).
+// P10 M2: load demo.wav once and play through the music bus (needs a user gesture to unlock).
 modules.audio.setGroupVolume('music', 0.8)
 modules.audio.setGroupVolume('ui', 1)
-modules.audio.setMuted(false)
+void modules.audio.playDemoMusic().catch((error) => {
+  console.warn('[audio] demo music failed', error)
+})
 
 // Meshopt sample: produced by `pnpm assets:optimize` from public/suzanne.glb.
 await modules.assetLoader.loadModels('/suzanne.meshopt.glb')

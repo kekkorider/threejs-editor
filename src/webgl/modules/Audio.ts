@@ -1,9 +1,16 @@
-import { AudioListener, Object3D } from 'three/webgpu'
+import { Audio, AudioListener, AudioLoader, Object3D } from 'three/webgpu'
 import { ContextModule } from 'three-start'
+import { getAudioImportSettings } from '../../editor/assetImport'
 
 export type AudioBus = 'music' | 'ui'
 
+export interface PlayAudioOptions {
+  loop?: boolean
+  volume?: number
+}
+
 const BUSES: readonly AudioBus[] = ['music', 'ui']
+const DEMO_PATH = 'res://assets/demo.wav'
 
 export class AudioModule extends ContextModule {
   private listener = new AudioListener()
@@ -13,6 +20,11 @@ export class AudioModule extends ContextModule {
   private masterVolume = 1
   private attachedTo: Object3D | null = null
   private unlocked = false
+  private loader = new AudioLoader()
+  /** Buffers keyed by `res://` (or absolute) path. Reimport does not replace a playing buffer. */
+  private buffers = new Map<string, AudioBuffer>()
+  private bufferLoads = new Map<string, Promise<AudioBuffer>>()
+  private voices: Audio[] = []
 
   private onUnlock = () => {
     void this.unlock()
@@ -38,6 +50,8 @@ export class AudioModule extends ContextModule {
     window.removeEventListener('keydown', this.onUnlock, { capture: true })
 
     this.stopAll()
+    this.buffers.clear()
+    this.bufferLoads.clear()
 
     for (const gain of this.buses.values()) {
       try {
@@ -127,8 +141,92 @@ export class AudioModule extends ContextModule {
     if (ctx.state === 'running') this.unlocked = true
   }
 
-  /** Reserved for owned voices in later milestones. */
+  /** Resolve `res://` through AssetLoader when present. */
+  resolveUrl(pathOrUrl: string): string {
+    const loader = this.ctx.modules.assetLoader
+    if (loader) return loader.resolveUrl(pathOrUrl)
+    return pathOrUrl
+  }
+
+  cacheKey(pathOrUrl: string): string {
+    if (pathOrUrl.startsWith('res://')) return pathOrUrl
+    const loader = this.ctx.modules.assetLoader
+    if (loader) return loader.cacheKey(pathOrUrl)
+    return pathOrUrl
+  }
+
+  /**
+   * Decode and cache an audio file. Cached buffers stay until destroy.
+   * A later reimport does not replace a buffer that is already playing.
+   */
+  loadBuffer(pathOrUrl: string): Promise<AudioBuffer> {
+    const key = this.cacheKey(pathOrUrl)
+    const hit = this.buffers.get(key)
+    if (hit) return Promise.resolve(hit)
+
+    const pending = this.bufferLoads.get(key)
+    if (pending) return pending
+
+    const href = this.resolveUrl(pathOrUrl)
+    const load = this.loader.loadAsync(href).then((buffer) => {
+      this.buffers.set(key, buffer)
+      this.bufferLoads.delete(key)
+      return buffer
+    }).catch((error) => {
+      this.bufferLoads.delete(key)
+      throw error
+    })
+
+    this.bufferLoads.set(key, load)
+    return load
+  }
+
+  getBuffer(pathOrUrl: string): AudioBuffer | null {
+    return this.buffers.get(this.cacheKey(pathOrUrl)) ?? null
+  }
+
+  /**
+   * Play a one-shot or looped clip on a bus.
+   * Import sidecar loop/volume apply when opts omit those fields.
+   */
+  async play(pathOrUrl: string, bus: AudioBus, opts: PlayAudioOptions = {}): Promise<Audio> {
+    await this.unlock()
+    const buffer = await this.loadBuffer(pathOrUrl)
+    const settings = pathOrUrl.startsWith('res://') ? getAudioImportSettings(pathOrUrl) : null
+    const loop = opts.loop ?? settings?.loop ?? false
+    const volume = opts.volume ?? settings?.volume ?? 1
+
+    const sound = new Audio(this.listener)
+    this.routeToBus(sound.gain, bus)
+    sound.setBuffer(buffer)
+    sound.setLoop(loop)
+    sound.setVolume(Math.min(1, Math.max(0, volume)))
+    const ended = sound.onEnded.bind(sound)
+    sound.onEnded = () => {
+      ended()
+      this.forgetVoice(sound)
+    }
+    sound.play()
+    this.voices.push(sound)
+
+    return sound
+  }
+
   stopAll(): void {
-    // no owned THREE.Audio instances yet
+    for (const sound of [...this.voices]) {
+      if (sound.isPlaying) sound.stop()
+      this.forgetVoice(sound)
+    }
+    this.voices.length = 0
+  }
+
+  /** P10 M2 exit proof: load demo.wav once and play on the music bus. */
+  async playDemoMusic(): Promise<Audio> {
+    return this.play(DEMO_PATH, 'music', { loop: true })
+  }
+
+  private forgetVoice(sound: Audio): void {
+    const index = this.voices.indexOf(sound)
+    if (index !== -1) this.voices.splice(index, 1)
   }
 }
