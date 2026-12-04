@@ -108,6 +108,12 @@ Clip playback is not a Create Node kind.
 Attach the built-in `AnimationPlayer` component to an imported model root.
 See [[Animation]].
 
+## Audio
+
+Create Node → Audio adds `AudioListener` (the ear in play mode) and `AudioPlayer` (a stream on the music or ui bus).
+The Inspector edits stream, bus, autoplay, volume, loop, and playing.
+Full setup steps are in [[Audio]].
+
 ## What is not a node
 
 The grid is not a node.
@@ -121,6 +127,7 @@ The scene file does not store them as nodes.
 
 [[Scene tree]]
 [[Animation]]
+[[Audio]]
 [[Components]]
 [[Scene file format]]
 [[Limits]]

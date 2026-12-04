@@ -231,6 +231,8 @@ Spatial falloff is optional on the emitter.
 
 ## Milestone 7 — Docs and phase close
 
+**Status.** Done.
+
 **Goal.** Close P10 in roadmap, wiki, and Godot mapping. Stop.
 
 **Work**

@@ -9,7 +9,6 @@ The Godot-facing contributor list is also in [GODOT.md](../GODOT.md) under **Not
 These nodes are not in the create list yet.
 
 - A Skeleton / Bone Create Node tree (roadmap later; **P8** ships AnimationPlayer + bone visibility only).
-- An audio listener and audio players (roadmap **P10**).
 - A 3D label, unless a later scene needs one.
 
 These resource tools are not finished yet.
@@ -29,6 +28,7 @@ These gameplay systems are not in the runtime yet.
 - Project files live under `res://` via the project folder and `projectFs`. Scenes are not the primary store in `localStorage` anymore. An old browser copy may still be migrated once into the folder.
 - Create Node → Body adds a physics body. The inspector edits motion type, collision shape (box, sphere, triangle mesh, convex hull), and rigid-body fields. The shape draws in the editor and hides while playing.
 - Built-in `CharacterController` (crashcat `kcc`) attaches like `Spin` and walks with [[Input]] actions when physics is on. There is no Create Node Character kind yet.
+- Create Node → Audio adds `AudioListener` and `AudioPlayer`. Play mixes music and ui buses through Three.js audio. See [[Audio]].
 - The File system dock shows the on-disk tree for `res://`.
 
 ## History limits

@@ -31,6 +31,7 @@ Debug, then Pause Simulation, sets the timescale to 0.
 `setPaused(true)` calls `starter.ctx.setTimescale(0)`.
 Resume sets the timescale to 1.
 Play also clears Pause when Play starts and Pause was on.
+Active audio voices pause and resume with that flag.
 
 Pause has no shortcut key.
 Stop clears pause and restores the timescale to 1.
@@ -41,6 +42,7 @@ Stop clears pause and restores the timescale to 1.
 The gizmo returns when the tool is Move, Rotate, or Scale.
 The screen returns to `3d` when it was `game`.
 `Esc` also stops when the screen is `game`.
+Stop ends every audio voice so edit mode stays silent.
 
 ## What you cannot do during Play
 
@@ -59,6 +61,7 @@ It is not a dock in this editor.
 ## See also
 
 [[Cameras]]
+[[Audio]]
 [[Viewport]]
 [[History]]
 [[Keyboard shortcuts]]

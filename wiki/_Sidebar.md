@@ -34,6 +34,7 @@
 [[Groups and signals]]
 [[Input]]
 [[Animation]]
+[[Audio]]
 [[Play mode]]
 [[History]]
 

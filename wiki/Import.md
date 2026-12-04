@@ -27,13 +27,16 @@ They are never stored in the UTF-8 text cache.
 
 ## Audio
 
-Audio import settings are saved now so a later audio player can read them.
+Audio import settings store loop and volume defaults next to the file.
+Create Node → **AudioPlayer** and `AudioModule.play` read those defaults when the player or call does not override them.
 Reimport refreshes the in-memory audio registry.
-This phase does not add an audio node.
+It does not hot-swap a buffer that is already playing.
+See [[Audio]] for listener and player nodes, buses, and play mode.
 
 ## See also
 
 [[Interface]]
+[[Audio]]
 [[Limits]]
 [[Roadmap]]
 [[Project settings]]

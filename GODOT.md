@@ -110,6 +110,15 @@ When a feature lands, move it from **Not yet** into **Already in place**. Do not
 - Transform keying on the host node: right-click Position / Rotation / Scale → Insert Key at the player's `time`; scrub `time` to lerp. Tracks save in the scene with the component.
 - There is no Create Node Skeleton3D / bone tree yet. No AnimationLibrary resource files or multi-node path tracks yet.
 
+### Audio
+
+- Create Node → `AudioListener` and `AudioPlayer` (no `3D` suffix in editor kinds).
+- Godot `AudioListener3D` → editor `AudioListener` → Three.js `AudioListener` on that node (or the camera when none exists).
+- Godot `AudioStreamPlayer` → editor `AudioPlayer` → Three.js `Audio` routed through Web Audio `GainNode` buses named `music` and `ui`.
+- Import sidecars store loop/volume defaults. Play starts autoplay/playing players, demo music on `music`, and jump → one-shot on `ui`. Mute silences both buses.
+- No Audio bus dock, bus effects, or `AudioStreamPlayer3D` / `PositionalAudio` yet.
+- Human setup guide: [wiki/Audio.md](wiki/Audio.md).
+
 ### Components
 
 - Components are three-start behaviors (`Object3DBehaviour`) stored as TypeScript files under `res://components`.
@@ -148,7 +157,6 @@ Build these in the order in [ROADMAP.md](ROADMAP.md). A half-wired Godot feature
 ### Nodes still missing
 
 - Skeleton3D / bone Create Node tree (`ROADMAP` P8 shipped AnimationPlayer + bone visibility only).
-- Audio listener and players (`ROADMAP` P10).
 - Labels and other 3D UI, only if a scene needs them.
 
 ### Resources and import
