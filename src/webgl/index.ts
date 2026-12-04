@@ -98,12 +98,9 @@ renderer.shadowMap.type = THREE.PCFShadowMap
 
 modules.assetLoader.createKTX2Loader()
 
-// P10 M2: load demo.wav once and play through the music bus (needs a user gesture to unlock).
+// P10: independent bus defaults. Scene players start in play mode (Milestone 5).
 modules.audio.setGroupVolume('music', 0.8)
 modules.audio.setGroupVolume('ui', 1)
-void modules.audio.playDemoMusic().catch((error) => {
-  console.warn('[audio] demo music failed', error)
-})
 
 // Meshopt sample: produced by `pnpm assets:optimize` from public/suzanne.glb.
 await modules.assetLoader.loadModels('/suzanne.meshopt.glb')

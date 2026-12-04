@@ -197,6 +197,8 @@ Spatial falloff is optional on the emitter.
 
 ## Milestone 5 — Play-mode binding
 
+**Status.** Done.
+
 **Goal.** Play and Stop drive Three.js playback from scene nodes.
 
 **Work**

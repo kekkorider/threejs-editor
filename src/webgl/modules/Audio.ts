@@ -25,6 +25,8 @@ export class AudioModule extends ContextModule {
   private buffers = new Map<string, AudioBuffer>()
   private bufferLoads = new Map<string, Promise<AudioBuffer>>()
   private voices: Audio[] = []
+  private nodeVoices = new Map<string, Audio>()
+  private playbackPaused = false
 
   private onUnlock = () => {
     void this.unlock()
@@ -52,6 +54,7 @@ export class AudioModule extends ContextModule {
     this.stopAll()
     this.buffers.clear()
     this.bufferLoads.clear()
+    this.nodeVoices.clear()
 
     for (const gain of this.buses.values()) {
       try {
@@ -126,6 +129,17 @@ export class AudioModule extends ContextModule {
 
   getMasterVolume(): number {
     return this.masterVolume
+  }
+
+  setPlaybackPaused(paused: boolean): void {
+    this.playbackPaused = paused
+    for (const sound of this.voices) {
+      if (paused) {
+        if (sound.isPlaying) sound.pause()
+      } else if (!sound.isPlaying && sound.buffer) {
+        sound.play()
+      }
+    }
   }
 
   async unlock(): Promise<void> {
@@ -206,10 +220,31 @@ export class AudioModule extends ContextModule {
       ended()
       this.forgetVoice(sound)
     }
-    sound.play()
+    if (!this.playbackPaused) sound.play()
     this.voices.push(sound)
 
     return sound
+  }
+
+  /** Play (or replace) the voice owned by a scene AudioPlayer node id. */
+  async playNode(nodeId: string, pathOrUrl: string, bus: AudioBus, opts: PlayAudioOptions = {}): Promise<Audio> {
+    this.stopNode(nodeId)
+    const sound = await this.play(pathOrUrl, bus, opts)
+    this.nodeVoices.set(nodeId, sound)
+    const ended = sound.onEnded.bind(sound)
+    sound.onEnded = () => {
+      ended()
+      if (this.nodeVoices.get(nodeId) === sound) this.nodeVoices.delete(nodeId)
+    }
+    return sound
+  }
+
+  stopNode(nodeId: string): void {
+    const sound = this.nodeVoices.get(nodeId)
+    if (!sound) return
+    if (sound.isPlaying) sound.stop()
+    this.forgetVoice(sound)
+    this.nodeVoices.delete(nodeId)
   }
 
   stopAll(): void {
@@ -218,9 +253,10 @@ export class AudioModule extends ContextModule {
       this.forgetVoice(sound)
     }
     this.voices.length = 0
+    this.nodeVoices.clear()
   }
 
-  /** P10 M2 exit proof: load demo.wav once and play on the music bus. */
+  /** Used by Milestone 6 demo. Safe to call from play mode. */
   async playDemoMusic(): Promise<Audio> {
     return this.play(DEMO_PATH, 'music', { loop: true })
   }
@@ -228,5 +264,8 @@ export class AudioModule extends ContextModule {
   private forgetVoice(sound: Audio): void {
     const index = this.voices.indexOf(sound)
     if (index !== -1) this.voices.splice(index, 1)
+    for (const [id, voice] of this.nodeVoices) {
+      if (voice === sound) this.nodeVoices.delete(id)
+    }
   }
 }

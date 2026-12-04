@@ -180,6 +180,7 @@ import {
   sanitizeAudio,
   type AudioSettings,
 } from './audioSettings'
+import type { AudioBus } from '../webgl/modules/Audio'
 import type { PhysicsWorldSettings } from './physicsSettings'
 import { Body } from '../webgl/behaviors/physics/Body'
 import { SceneBody } from '../webgl/behaviors/physics/SceneBody'
@@ -957,12 +958,54 @@ export class EditorState {
     if (!playing) this.setPaused(false)
     else if (this.paused) this.setPaused(false)
     if (stopping) this.restoreAnimationPoses()
-    if (starting) this.emitReady()
+    if (starting) {
+      this.emitReady()
+      void this.startAudioPlayback()
+    }
+    if (stopping) this.stopAudioPlayback()
   }
 
   setPaused(paused: boolean): void {
     this.paused = paused
     this.starter?.ctx.setTimescale(paused ? 0 : 1)
+    this.starter?.ctx.modules.audio?.setPlaybackPaused(paused)
+  }
+
+  private async startAudioPlayback(): Promise<void> {
+    const audio = this.starter?.ctx.modules.audio
+    if (!audio) return
+    await audio.unlock()
+    this.syncAudioListener()
+    for (const node of this.nodes.values()) {
+      if (node.kind !== 'AudioPlayer') continue
+      const settings = readAudio(node.object)
+      if (!settings.stream) continue
+      if (!settings.autoplay && !settings.playing) continue
+      void audio.playNode(node.id, settings.stream, settings.bus as AudioBus, {
+        loop: settings.loop,
+        volume: settings.volume,
+      }).catch((error) => {
+        console.warn('[audio] player failed', node.name, error)
+      })
+    }
+  }
+
+  private stopAudioPlayback(): void {
+    const audio = this.starter?.ctx.modules.audio
+    if (!audio || !this.starter) return
+    audio.stopAll()
+    audio.attachListenerTo(this.starter.ctx.camera)
+  }
+
+  private syncAudioListener(): void {
+    const audio = this.starter?.ctx.modules.audio
+    if (!audio || !this.starter) return
+    for (const node of this.nodes.values()) {
+      if (node.kind !== 'AudioListener') continue
+      audio.attachListenerTo(node.object)
+      return
+    }
+    audio.attachListenerTo(this.starter.ctx.camera)
   }
 
   /** Write preview sun/env to settings.json and refresh the viewport fill lights. */
