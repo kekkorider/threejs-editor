@@ -79,8 +79,8 @@ Spatial falloff is optional on the emitter.
 - P10 is unchecked. Gap map lists Audio as Missing.
 - Import stubs exist for `.wav` / `.mp3` / `.ogg`, loop/volume sidecars, and seeded `res://assets/demo.wav`.
 - `AudioModule` owns listener, bus gains, buffer cache, and `play` (Milestones 1–2).
-- No audio `NodeKind` yet. No `howler` package.
-- Patterns to copy: `Camera3D` / `Body` for Create Node kinds and scene IO.
+- Create Node kinds `AudioListener` / `AudioPlayer` with scene IO (Milestone 3). Inspector is Milestone 4.
+- No `howler` package.
 
 ---
 
@@ -145,6 +145,8 @@ Spatial falloff is optional on the emitter.
 ---
 
 ## Milestone 3 — Create Node kinds and scene IO
+
+**Status.** Done.
 
 **Goal.** Editor can create and save `AudioListener` and `AudioPlayer`.
 

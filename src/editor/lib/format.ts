@@ -14,6 +14,8 @@ export function kindIcon(kind: NodeKind): string {
   if (kind === 'Camera3D') return 'camera'
   if (kind === 'WorldEnvironment') return 'world'
   if (kind === 'Body') return 'body'
+  if (kind === 'AudioListener') return 'audio-listener'
+  if (kind === 'AudioPlayer') return 'audio-player'
   return 'node'
 }
 
@@ -23,5 +25,6 @@ export function kindClass(kind: NodeKind): string {
   if (kind === 'Camera3D') return 'camera'
   if (kind === 'WorldEnvironment') return 'world'
   if (kind === 'Body') return 'body'
+  if (kind === 'AudioListener' || kind === 'AudioPlayer') return 'audio'
   return 'light'
 }

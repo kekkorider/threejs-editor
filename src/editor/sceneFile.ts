@@ -5,6 +5,7 @@ import { isGroupRecord, type GroupRecord } from './groups'
 import { isSignalDefinition, isSignalLinkRecord, type SignalDefinition, type SignalLinkRecord } from './signals'
 import type { GridSettings, LightDefaults, NodeKind, SceneSettings, ShadowTypeName } from './state'
 import { isBodySettings, type BodySettings } from './physicsBody'
+import { isAudioSettings, type AudioSettings } from './audioSettings'
 import {
   fileStem,
   isScenePath,
@@ -85,6 +86,8 @@ export interface SceneNodeRecord {
   signals?: SignalDefinition[]
   /** Present on Body nodes. Older scene files omit it. */
   body?: BodySettings | null
+  /** Present on AudioPlayer nodes. Older scene files omit it. */
+  audio?: AudioSettings | null
   /** Placed import (`res://…`). Mesh/texture children reload from this path. Older scene files omit it. */
   importPath?: string | null
 }
@@ -144,6 +147,8 @@ const NODE_KINDS = new Set<NodeKind>([
   'SpotLight3D',
   'HemisphereLight3D',
   'Body',
+  'AudioListener',
+  'AudioPlayer',
 ])
 
 const GEOMETRY_TYPES = new Set<GeometryType>(GEOMETRY_CATALOG.map((entry) => entry.type))
@@ -354,6 +359,7 @@ function isNodeRecord(value: unknown): value is SceneNodeRecord {
     && (record.groups === undefined || (Array.isArray(record.groups) && record.groups.every((name) => typeof name === 'string')))
     && (record.signals === undefined || (Array.isArray(record.signals) && record.signals.every(isSignalDefinition)))
     && (record.body == null || isBodySettings(record.body))
+    && (record.audio == null || isAudioSettings(record.audio))
     && (record.importPath == null || (typeof record.importPath === 'string' && record.importPath.startsWith('res://')))
 }
 

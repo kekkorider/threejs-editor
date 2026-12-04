@@ -21,5 +21,5 @@ Roles already named:
 - Lines: `--line`, `--edge`, `--field-line`, `--field-border`.
 - Type: `--font`, `--font-dim`, `--font-mute`.
 - Accent and selection: `--accent`, `--select`, `--drop`.
-- Kind colors: `--mesh`, `--node`, `--light`, `--camera`, `--world`, `--body`, `--component`, `--scene-file`, `--folder`, `--material`.
+- Kind colors: `--mesh`, `--node`, `--light`, `--camera`, `--world`, `--body`, `--audio`, `--component`, `--scene-file`, `--folder`, `--material`.
 - Syntax: `--tok-k` through `--tok-m`.

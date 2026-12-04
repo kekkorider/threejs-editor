@@ -217,6 +217,7 @@
 .tree-row .kind-icon.camera, .file-row .camera, .node-head .kind-icon.camera, .menu-item .kind-icon.camera { color: var(--camera); }
 .tree-row .kind-icon.world, .file-row .world, .node-head .kind-icon.world, .menu-item .kind-icon.world { color: var(--world); }
 .tree-row .kind-icon.body, .file-row .body, .node-head .kind-icon.body, .menu-item .kind-icon.body { color: var(--body); }
+.tree-row .kind-icon.audio, .file-row .audio, .node-head .kind-icon.audio, .menu-item .kind-icon.audio { color: var(--audio); }
 .tree-row .kind-icon.component, .file-row .component, .node-head .kind-icon.component, .menu-item .kind-icon.component { color: var(--component); }
 .tree-row .kind-icon.scene, .file-row .scene, .menu-item .kind-icon.scene { color: var(--scene-file); }
 .tree-row .kind-icon .ico, .file-row .ico { width: 14px; height: 14px; display: block; -webkit-user-drag: none; }
@@ -675,6 +676,7 @@
 .section.sub.mesh { box-shadow: inset 2px 0 0 var(--mesh); }
 .section.sub.camera { box-shadow: inset 2px 0 0 var(--camera); }
 .section.sub.body { box-shadow: inset 2px 0 0 var(--body); }
+.section.sub.audio { box-shadow: inset 2px 0 0 var(--audio); }
 .section.sub.mat { box-shadow: inset 2px 0 0 var(--material-mark); }
 
 .prop {

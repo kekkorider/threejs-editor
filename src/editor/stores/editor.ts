@@ -3020,6 +3020,10 @@ export const useEditorStore = defineStore('editor', () => {
           engine.createWorldEnvironment(parentId, draft.name)
         } else if (draft.kind === 'Body') {
           engine.createBody(parentId, draft.name)
+        } else if (draft.kind === 'AudioListener') {
+          engine.createAudioListener(parentId, draft.name)
+        } else if (draft.kind === 'AudioPlayer') {
+          engine.createAudioPlayer(parentId, draft.name)
         } else if (draft.kind === 'Camera3D') {
           engine.createCamera({
             name: draft.name,

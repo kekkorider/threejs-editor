@@ -171,6 +171,13 @@ import {
   sanitizeBody,
   type BodySettings,
 } from './physicsBody'
+import {
+  audioFromUnknown,
+  copyAudioSettings,
+  defaultAudioSettings,
+  readAudio,
+  type AudioSettings,
+} from './audioSettings'
 import type { PhysicsWorldSettings } from './physicsSettings'
 import { Body } from '../webgl/behaviors/physics/Body'
 import { SceneBody } from '../webgl/behaviors/physics/SceneBody'
@@ -190,6 +197,8 @@ export type NodeKind =
   | 'SpotLight3D'
   | 'HemisphereLight3D'
   | 'Body'
+  | 'AudioListener'
+  | 'AudioPlayer'
 
 export type ToolMode = 'select' | 'list' | 'translate' | 'rotate' | 'scale'
 export type ShadingMode = 'shaded' | 'debug'
@@ -212,6 +221,7 @@ export interface NodeDefaults {
   camera: CameraSettings | null
   environment: EnvironmentSettings | null
   body: BodySettings | null
+  audio: AudioSettings | null
 }
 
 export interface LightDefaults {
@@ -346,6 +356,8 @@ export const NODE_LABEL: Record<NodeKind, string> = {
   SpotLight3D: 'SpotLight',
   HemisphereLight3D: 'HemisphereLight',
   Body: 'Body',
+  AudioListener: 'AudioListener',
+  AudioPlayer: 'AudioPlayer',
 }
 
 export type ShadowTypeName = 'basic' | 'pcf' | 'vsm'
@@ -1417,6 +1429,30 @@ export class EditorState {
     camera.lookAt(0, Math.max(this.groundY, 0), 0)
     const node = this.addNode(camera, parent.id, 'Camera3D', false)
     this.log(`Added ${camera.name}`)
+    this.select(node.id)
+    return node
+  }
+
+  /** Scene marker for the active ear. Runtime AudioModule attaches its listener here in play mode. */
+  createAudioListener(parentId?: string | null, name?: string): EditorNode {
+    const parent = this.parentOrSelected(parentId)
+    const object = new THREE.Object3D()
+    object.name = this.uniqueName(name?.trim() || 'AudioListener')
+    parent.object.add(object)
+    const node = this.addNode(object, parent.id, 'AudioListener', false)
+    this.log(`Added ${node.name}`)
+    this.select(node.id)
+    return node
+  }
+
+  createAudioPlayer(parentId?: string | null, name?: string, settings?: AudioSettings): EditorNode {
+    const parent = this.parentOrSelected(parentId)
+    const object = new THREE.Object3D()
+    object.name = this.uniqueName(name?.trim() || 'AudioPlayer')
+    object.userData.audio = copyAudioSettings(settings ?? defaultAudioSettings())
+    parent.object.add(object)
+    const node = this.addNode(object, parent.id, 'AudioPlayer', false)
+    this.log(`Added ${node.name}`)
     this.select(node.id)
     return node
   }
@@ -2936,6 +2972,7 @@ export class EditorState {
         groups: [...node.groups],
         signals: cloneSignals(node.signals),
         body: node.kind === 'Body' ? readBody(node.object) : null,
+        audio: node.kind === 'AudioPlayer' ? readAudio(node.object) : null,
         importPath,
       })
       if (node.instancePath) return
@@ -3155,6 +3192,11 @@ export class EditorState {
     } else if (record.kind === 'Body') {
       object = new THREE.Object3D()
       object.userData.body = bodyFromUnknown(record.body)
+    } else if (record.kind === 'AudioListener') {
+      object = new THREE.Object3D()
+    } else if (record.kind === 'AudioPlayer') {
+      object = new THREE.Object3D()
+      object.userData.audio = audioFromUnknown(record.audio)
     } else {
       object = new THREE.Group()
     }
@@ -4339,6 +4381,9 @@ export class EditorState {
     if (node.kind === 'Body') {
       object.userData.body = copyBodySettings(readBody(node.object))
     }
+    if (node.kind === 'AudioPlayer') {
+      object.userData.audio = copyAudioSettings(readAudio(node.object))
+    }
     const parent = this.nodes.get(parentId)
     parent?.object.add(object)
     const copy = this.addNode(object, parentId, node.kind, node.imported, {
@@ -4506,6 +4551,7 @@ export class EditorState {
       camera: copyStoredCamera(object),
       environment: copyStoredEnvironment(object),
       body: object.userData.body ? copyBodySettings(readBody(object)) : null,
+      audio: object.userData.audio ? copyAudioSettings(readAudio(object)) : null,
     }
   }
 
@@ -5454,5 +5500,19 @@ export const NODE_TYPES: { kind: NodeKind, label: string, group: string, descrip
     group: 'Physics',
     description: 'A physics body. Drag a mesh under it. The inspector sets the motion type and the collision shape. The shape is drawn in the editor.',
     inherits: 'Body < Node',
+  },
+  {
+    kind: 'AudioListener',
+    label: 'AudioListener',
+    group: 'Audio',
+    description: 'The active ear in play mode. When missing, the runtime listener stays on the camera.',
+    inherits: 'AudioListener < Node',
+  },
+  {
+    kind: 'AudioPlayer',
+    label: 'AudioPlayer',
+    group: 'Audio',
+    description: 'Plays a stream on the music or ui bus. Set stream, bus, autoplay, volume, and loop in the inspector.',
+    inherits: 'AudioPlayer < Node',
   },
 ]
