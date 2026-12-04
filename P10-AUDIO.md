@@ -102,6 +102,8 @@ Spatial falloff is optional on the emitter.
 
 ## Milestone 1 — Runtime `AudioModule` core
 
+**Status.** Done.
+
 **Goal.** A registered module owns the listener, two bus gains, mute, and gesture unlock.
 
 **Files**

@@ -21,6 +21,7 @@ import { OrbitControlsModule } from './modules/OrbitControls'
 import { InspectorModule } from './modules/Inspector'
 import { InputModule } from './modules/Input'
 import { FollowCameraModule } from './modules/FollowCamera'
+import { AudioModule } from './modules/Audio'
 import { physicsEnabled, readPhysicsState } from '../editor/physicsSettings'
 import { ensureProject } from '../editor/projectFs'
 
@@ -37,6 +38,7 @@ starter.addModules({
   inspector: new InspectorModule(),
   input: new InputModule(),
   followCamera: new FollowCameraModule(),
+  audio: new AudioModule(),
 })
 
 const { scene, renderer, camera, modules, scenePass, renderPipeline } = starter.ctx
@@ -95,6 +97,11 @@ renderer.shadowMap.enabled = true
 renderer.shadowMap.type = THREE.PCFShadowMap
 
 modules.assetLoader.createKTX2Loader()
+
+// P10 M1: exercise independent bus volumes and mute (no buffers yet).
+modules.audio.setGroupVolume('music', 0.8)
+modules.audio.setGroupVolume('ui', 1)
+modules.audio.setMuted(false)
 
 // Meshopt sample: produced by `pnpm assets:optimize` from public/suzanne.glb.
 await modules.assetLoader.loadModels('/suzanne.meshopt.glb')

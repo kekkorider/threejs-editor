@@ -4,6 +4,7 @@ import type { PhysicsModule } from './webgl/modules/Physics'
 import { InspectorModule } from './webgl/modules/Inspector'
 import { InputModule } from './webgl/modules/Input'
 import { FollowCameraModule } from './webgl/modules/FollowCamera'
+import { AudioModule } from './webgl/modules/Audio'
 
 declare module "three-start" {
   interface ThreeStartRegister {
@@ -14,6 +15,7 @@ declare module "three-start" {
       inspector: InspectorModule
       input: InputModule
       followCamera: FollowCameraModule
+      audio: AudioModule
     }
   }
 }
