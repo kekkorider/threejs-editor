@@ -380,7 +380,7 @@ Do not add these while implementing a phase.
 
 **Goal.** Music and UI buses play in runtime. Editor has listener and player nodes.
 
-**Library.** `howler` for buses. Editor nodes may wrap Howler or Three positional audio later; this phase uses Howler groups.
+**Library.** Custom (Three.js audio). Use `AudioListener`, `Audio`, and `AudioLoader`. Optional `PositionalAudio` later in the phase. Do not add Howler. Bus mix uses Web Audio `GainNode`s for `music` and `ui`. Milestone checklist: [P10-AUDIO.md](P10-AUDIO.md).
 
 **Files.**
 
@@ -391,9 +391,9 @@ Do not add these while implementing a phase.
 
 **Steps.**
 
-1. `AudioModule` with `music` and `ui` groups, mute, per-group volume.
+1. `AudioModule` owns a Three.js `AudioListener`, `music` and `ui` bus gains, mute, and per-bus volume.
 2. Resume AudioContext on first pointer or key.
-3. Create Node: AudioListener, AudioPlayer (or Godot-like names mapped to Three.js terms in [GODOT.md](GODOT.md)).
+3. Create Node: `AudioListener`, `AudioPlayer` (map Godot names in [GODOT.md](GODOT.md). Do not put `3D` in the kind names).
 4. Demo: jump plays UI; music on mount.
 
 **Wiki.** New [[Audio]], update [[Nodes]], [GODOT.md](GODOT.md)

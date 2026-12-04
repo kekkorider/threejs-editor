@@ -51,7 +51,7 @@ F0 (editor spine) is done. The next session starts at the first unchecked phase 
 | P7  | Character controller via crashcat `kcc`                     |
 | P8  | Skeleton and AnimationPlayer                                |
 | P9  | Animation keys in the inspector                             |
-| P10 | Howler audio module and audio nodes                         |
+| P10 | Three.js audio module and audio nodes                       |
 | P11 | Koota simulation module                                     |
 | P12 | Recast navigation                                           |
 | P13 | TSL particles and trails                                    |

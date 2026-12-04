@@ -48,7 +48,7 @@ Files in [src/webgl/materials/](../../../src/webgl/materials/) export one `Mesh*
 | KTX2 / Draco files already in the repo                           | Existing loaders and `/basis/`, `/draco/` paths                                                               |
 | Character movement                                               | `crashcat` `kcc`                                                                                              |
 | ECS                                                              | `koota`                                                                                                       |
-| Music and UI audio                                               | `howler`                                                                                                      |
+| Music and UI audio                                               | Three.js `AudioListener` / `Audio` / `AudioLoader` (bus gains in `AudioModule`; see [P10-AUDIO.md](../../../P10-AUDIO.md)) |
 | Navmesh                                                          | `@recast-navigation/core`, plus `recast-navigation` for `init` and `@recast-navigation/generators` for baking |
 | Frame time                                                       | `three-perf`, beside the Three.js inspector                                                                   |
 | Particles, trails, HUD, scene flow, input actions, follow camera | Custom code in this repo                                                                                      |
