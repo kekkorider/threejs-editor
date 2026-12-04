@@ -215,6 +215,8 @@ Spatial falloff is optional on the emitter.
 
 ## Milestone 6 — Demo and done-when proof
 
+**Status.** Done.
+
 **Goal.** Prove independent buses and Create Node in the running editor.
 
 **Work**

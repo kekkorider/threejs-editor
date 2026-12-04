@@ -27,6 +27,7 @@ export class AudioModule extends ContextModule {
   private voices: Audio[] = []
   private nodeVoices = new Map<string, Audio>()
   private playbackPaused = false
+  private gameplayDemo = false
 
   private onUnlock = () => {
     void this.unlock()
@@ -45,6 +46,15 @@ export class AudioModule extends ContextModule {
 
     window.addEventListener('pointerdown', this.onUnlock, { capture: true })
     window.addEventListener('keydown', this.onUnlock, { capture: true })
+  }
+
+  onUpdate(): void {
+    if (!this.gameplayDemo || this.playbackPaused) return
+    const input = this.ctx.modules.input
+    if (!input?.actionPressed('jump')) return
+    void this.play(DEMO_PATH, 'ui', { loop: false, volume: 1 }).catch((error) => {
+      console.warn('[audio] jump ui failed', error)
+    })
   }
 
   onDestroy(): void {
@@ -140,6 +150,11 @@ export class AudioModule extends ContextModule {
         sound.play()
       }
     }
+  }
+
+  /** Enable jump → ui one-shot while Play is active (Milestone 6 demo). */
+  setGameplayDemo(active: boolean): void {
+    this.gameplayDemo = active
   }
 
   async unlock(): Promise<void> {

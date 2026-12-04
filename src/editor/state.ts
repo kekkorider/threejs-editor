@@ -976,6 +976,7 @@ export class EditorState {
     if (!audio) return
     await audio.unlock()
     this.syncAudioListener()
+    audio.setGameplayDemo(true)
     for (const node of this.nodes.values()) {
       if (node.kind !== 'AudioPlayer') continue
       const settings = readAudio(node.object)
@@ -988,11 +989,16 @@ export class EditorState {
         console.warn('[audio] player failed', node.name, error)
       })
     }
+    // Milestone 6: prove music bus independently of scene players.
+    void audio.playDemoMusic().catch((error) => {
+      console.warn('[audio] demo music failed', error)
+    })
   }
 
   private stopAudioPlayback(): void {
     const audio = this.starter?.ctx.modules.audio
     if (!audio || !this.starter) return
+    audio.setGameplayDemo(false)
     audio.stopAll()
     audio.attachListenerTo(this.starter.ctx.camera)
   }
