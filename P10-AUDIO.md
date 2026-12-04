@@ -176,6 +176,8 @@ Spatial falloff is optional on the emitter.
 
 ## Milestone 4 — Inspector
 
+**Status.** Done.
+
 **Goal.** Selected audio nodes are editable in the inspector.
 
 **Files**

@@ -176,6 +176,8 @@ import {
   copyAudioSettings,
   defaultAudioSettings,
   readAudio,
+  resetAudioField,
+  sanitizeAudio,
   type AudioSettings,
 } from './audioSettings'
 import type { PhysicsWorldSettings } from './physicsSettings'
@@ -1455,6 +1457,29 @@ export class EditorState {
     this.log(`Added ${node.name}`)
     this.select(node.id)
     return node
+  }
+
+  updateAudio(id: string, mutate: (settings: AudioSettings) => void): void {
+    const node = this.nodes.get(id)
+    if (!node || node.kind !== 'AudioPlayer') return
+    const settings = readAudio(node.object)
+    mutate(settings)
+    sanitizeAudio(settings)
+    node.object.userData.audio = settings
+    this.touchScene()
+  }
+
+  resetAudio(id: string, key: keyof AudioSettings): void {
+    const defaults = this.nodes.get(id)?.defaults.audio
+    if (!defaults) return
+    this.updateAudio(id, (settings) => {
+      resetAudioField(settings, defaults, key)
+    })
+  }
+
+  audioInspector(node: EditorNode): { settings: AudioSettings } | null {
+    if (node.kind !== 'AudioPlayer') return null
+    return { settings: readAudio(node.object) }
   }
 
   cameraInspector(node: EditorNode): CameraInspector | null {

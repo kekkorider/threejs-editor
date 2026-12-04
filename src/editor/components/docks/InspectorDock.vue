@@ -34,6 +34,7 @@
         </div>
         <EnvironmentSection />
         <BodySection />
+        <AudioSection />
         <GridSection />
         <TransformSection />
         <CameraSection />
@@ -51,6 +52,7 @@
 import { computed } from 'vue'
 import { kindClass, kindIcon } from '../../lib/format'
 import { useEditorStore } from '../../stores/editor'
+import AudioSection from '../inspector/AudioSection.vue'
 import BodySection from '../inspector/BodySection.vue'
 import CameraSection from '../inspector/CameraSection.vue'
 import ComponentSection from '../inspector/ComponentSection.vue'

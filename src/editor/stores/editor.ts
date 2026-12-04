@@ -64,6 +64,7 @@ import {
   type PhysicsWorldSettings,
 } from '../physicsSettings'
 import type { BodySettings } from '../physicsBody'
+import type { AudioSettings } from '../audioSettings'
 import {
   ensureImportSidecar,
   isImportableAssetPath,
@@ -185,6 +186,9 @@ export interface InspectorView {
     settings: BodySettings
     layer: string
     meshes: { id: string, name: string }[]
+  } | null
+  audio: {
+    settings: AudioSettings
   } | null
 }
 
@@ -630,6 +634,7 @@ export const useEditorStore = defineStore('editor', () => {
       camera: engine.cameraInspector(node),
       environment: engine.environmentView(node),
       body: engine.bodyInspector(node),
+      audio: engine.audioInspector(node),
     }
   }
 
@@ -3617,6 +3622,18 @@ export const useEditorStore = defineStore('editor', () => {
     })
   }
 
+  function editAudio(id: string, label: string, mutate: (settings: AudioSettings) => void): void {
+    record(`${label} ${nodeLabel(id)}`, () => {
+      engine.updateAudio(id, mutate)
+    })
+  }
+
+  function resetAudio(id: string, key: keyof AudioSettings): void {
+    record(`Reset ${nodeLabel(id)}`, () => {
+      engine.resetAudio(id, key)
+    })
+  }
+
   function componentsOn(nodeId: string): { id: string, name: string }[] {
     void revision.value
     const node = engine.nodes.get(nodeId)
@@ -4446,6 +4463,8 @@ export const useEditorStore = defineStore('editor', () => {
     setPhysicsPair,
     editBody,
     resetBody,
+    editAudio,
+    resetAudio,
   }
 })
 
