@@ -50,7 +50,7 @@ Register every new runtime module on `ThreeStartRegister` in [src/types.d.ts](sr
 | Character movement           | CharacterController / CharacterBody3D                   | Runtime kcc behaviour; no Create Node yet            | Done (P7)   |
 | Animation                    | Skeleton, clips, blend trees, keys                      | Host transform keys on AnimationPlayer               | Done (P8–P9) |
 | Audio                        | Buses, 2D/3D players                                    | Music/ui buses + AudioListener/AudioPlayer           | Done (P10)  |
-| Simulation / ECS             | DOTS / MassEntity / custom                              | Behaviours only                                      | P11         |
+| Simulation / ECS             | DOTS / MassEntity / custom                              | Koota via `EcsModule` (behaviours stay)              | P11         |
 | Navigation                   | NavMesh, Recast                                         | Missing                                              | P12         |
 | Particles / VFX              | GPU particles, trails                                   | Missing                                              | P13         |
 | Game HUD / UI                | UGUI / UMG / Control                                    | No gameplay HUD                                      | P14         |
@@ -111,7 +111,7 @@ Do not add these while implementing a phase.
 - [x] **P8** — Skeleton and AnimationPlayer nodes
 - [x] **P9** — Animation keys in the inspector
 - [x] **P10** — Audio module and audio nodes
-- [ ] **P11** — Koota simulation module
+- [x] **P11** — Koota ECS module (`EcsModule`)
 - [ ] **P12** — Recast navigation
 - [ ] **P13** — TSL particles and trails
 - [ ] **P14** — HTML HUD module

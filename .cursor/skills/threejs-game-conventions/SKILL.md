@@ -14,12 +14,13 @@ Read [ROADMAP.md](../../../ROADMAP.md) before editing. Implement one phase per s
 
 ## Scene shell
 
-three-start owns the renderer, the loop, modules, and behaviours. Koota, when phase P11 exists, owns simulation traits and syncs into `Object3D`. It does not replace three-start.
+three-start owns the renderer, the loop, modules, and behaviours. `EcsModule` (`modules.ecs`) owns the Koota world, traits under [src/webgl/ecs/](../../../src/webgl/ecs/), and systems that sync into `Object3D`. It does not replace three-start or `PhysicsModule`.
 
-- Modules extend `ContextModule` from `three-start`. Lifecycle hooks already in use: `onAwake`, `onUpdate`, `onDestroy`. See [src/webgl/modules/Physics.ts](../../../src/webgl/modules/Physics.ts) and [src/webgl/modules/Input.ts](../../../src/webgl/modules/Input.ts).
+- Modules extend `ContextModule` from `three-start`. Lifecycle hooks already in use: `onAwake`, `onUpdate`, `onDestroy`. See [src/webgl/modules/Physics.ts](../../../src/webgl/modules/Physics.ts), [src/webgl/modules/Input.ts](../../../src/webgl/modules/Input.ts), and [src/webgl/modules/Ecs.ts](../../../src/webgl/modules/Ecs.ts).
 - Register every module twice: `starter.addModules({ key: new Module() })` in [src/webgl/index.ts](../../../src/webgl/index.ts), and `ThreeStartRegister.modules` in [src/types.d.ts](../../../src/types.d.ts).
 - Behaviours extend `Object3DBehaviour`. Attach with `addComponent(object, Behaviour, ...constructorArgs)` as in [src/webgl/index.ts](../../../src/webgl/index.ts).
 - Import renderer and materials from `three/webgpu`. Import node helpers from `three/tsl`. Addons use `three/addons/...`.
+- Do not import `modules.ecs` from physics or input code.
 
 ## Physics behaviours
 
@@ -47,7 +48,7 @@ Files in [src/webgl/materials/](../../../src/webgl/materials/) export one `Mesh*
 | glTF Meshopt runtime                                             | Three.js `MeshoptDecoder`, beside the existing Draco loader                                                   |
 | KTX2 / Draco files already in the repo                           | Existing loaders and `/basis/`, `/draco/` paths                                                               |
 | Character movement                                               | `crashcat` `kcc`                                                                                              |
-| ECS                                                              | `koota`                                                                                                       |
+| ECS                                                              | `koota` via `EcsModule` / `src/webgl/ecs/`                                                                    |
 | Music and UI audio                                               | Three.js `AudioListener` / `Audio` / `AudioLoader` (bus gains in `AudioModule`; see [P10-AUDIO.md](../../../P10-AUDIO.md)) |
 | Navmesh                                                          | `@recast-navigation/core`, plus `recast-navigation` for `init` and `@recast-navigation/generators` for baking |
 | Frame time                                                       | `three-perf`, beside the Three.js inspector                                                                   |

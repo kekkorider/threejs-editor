@@ -101,6 +101,17 @@ These names are also hidden: `object`, `ctx`, `modules`, `enabled`, and `isObjec
 The Inspector edits the visible fields.
 Spin exposes axis and speed that way.
 
+## Components vs ECS traits
+
+Components here are three-start behaviours on scene nodes (`Object3DBehaviour`).
+Create Component, the Inspector, and the scene file all talk about that path.
+
+Koota ECS is a different lane.
+`EcsModule` (`modules.ecs`) owns traits and systems under `src/webgl/ecs/`.
+Those traits are not Create Component scripts, and they are not physics bodies.
+A sync system may copy trait data onto an `Object3D`.
+Read [[Architecture]] for the module map.
+
 ## Physics character
 
 `CharacterController` is a built-in component like `Spin`.

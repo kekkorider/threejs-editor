@@ -56,6 +56,24 @@ It syncs the view camera.
 It updates camera helpers.
 It updates selection boxes and light icons.
 
+## Runtime modules
+
+Registered modules live on `starter.ctx.modules` (see `src/types.d.ts`).
+
+| Key | File | Owns |
+| --- | --- | --- |
+| `physics` | `src/webgl/modules/Physics.ts` | crashcat world (optional at boot) |
+| `input` | `src/webgl/modules/Input.ts` | Actions, gamepad, pointer lock |
+| `audio` | `src/webgl/modules/Audio.ts` | Listener and bus gains |
+| `ecs` | `src/webgl/modules/Ecs.ts` | Koota world, traits, systems |
+
+`EcsModule` is separate from physics.
+It owns a Koota `createWorld()` and runs systems in `onUpdate`.
+Traits and systems live under `src/webgl/ecs/`.
+Boot spawns a demo `EcsCube` whose transform is written from traits.
+Physics bodies and input do not import `modules.ecs`.
+To drop ECS, unregister `ecs` in `src/webgl/index.ts` and `src/types.d.ts`, and remove the demo spawn block. Leave `PhysicsModule` alone.
+
 ## Scripts and materials
 
 `behaviors.ts` compiles a component with Sucrase.
@@ -105,6 +123,8 @@ flowchart LR
 | `src/editor/components/icons/lightIcons.ts` | Light badges, arrow, and spot cone. |
 | `src/editor/editor.css` | Shared layout CSS. |
 | `src/webgl/index.ts` | `ThreeStart` boot and debug shading. |
+| `src/webgl/modules/Ecs.ts` | Koota ECS module (`modules.ecs`). |
+| `src/webgl/ecs/` | ECS traits and systems. |
 
 ## See also
 

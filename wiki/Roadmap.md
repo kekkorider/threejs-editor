@@ -14,6 +14,7 @@ The editor already covers the spine that Unity, Unreal, and Godot all share at t
 - Project files under `res://`
 - TSL materials and a node-based material editor
 - Components (TypeScript behaviours), groups, and signals
+- Koota ECS through `EcsModule` (traits sync to meshes; not Create Component)
 
 Details live under [[Home]] and in [GODOT.md](../GODOT.md).
 

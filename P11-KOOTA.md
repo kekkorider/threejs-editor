@@ -228,7 +228,7 @@ Do not mark the phase done in `ROADMAP.md` until Milestone 5 exit check passes.
 
 ### Milestone 0 — Plan + branch (docs only)
 
-**Status.** In progress (this file + branch).
+**Status.** Done.
 
 **Goal.** Branch exists; plan is the checklist source of truth; module name is decided.
 
@@ -351,21 +351,21 @@ Do **not** import `modules.ecs` from physics or input code.
 
 ### Milestone 5 — Docs close-out
 
-**Status.** Not started.
+**Status.** Done.
 
 **Goal.** Roadmap, wiki, GODOT, Limits match shipped behaviour and naming.
 
 **Work**
 
-- [ ] Mark **P11** checkbox in `ROADMAP.md`
-- [ ] Ensure `ROADMAP.md` P11 files/steps name the chosen module (not `SimulationModule`)
-- [ ] Update [[Architecture]] (ECS module ≠ physics)
-- [ ] Update [[Components]]
-- [ ] Update [[Limits]] (drop “Koota missing” claim)
-- [ ] Update `GODOT.md` (ECS sibling note under Simulation section; physics bullets untouched)
-- [ ] Align [threejs-game-conventions](.cursor/skills/threejs-game-conventions/SKILL.md) wording if it still says “Koota… simulation” without the module name
-- [ ] Mark all milestones in this file complete
-- [ ] STE100 session report (phase id, result, files, wiki titles)
+- [x] Mark **P11** checkbox in `ROADMAP.md`
+- [x] Ensure `ROADMAP.md` P11 files/steps name the chosen module (not `SimulationModule`)
+- [x] Update [[Architecture]] (ECS module ≠ physics)
+- [x] Update [[Components]]
+- [x] Update [[Limits]] (drop “Koota missing” claim)
+- [x] Update `GODOT.md` (ECS sibling note under Simulation section; physics bullets untouched)
+- [x] Align [threejs-game-conventions](.cursor/skills/threejs-game-conventions/SKILL.md) wording if it still says “Koota… simulation” without the module name
+- [x] Mark all milestones in this file complete
+- [x] STE100 session report (phase id, result, files, wiki titles)
 
 **Exit check.** Done-when both clauses true; wiki does not claim Koota is missing; no `SimulationModule` for ECS.
 

@@ -101,6 +101,7 @@ When a feature lands, move it from **Not yet** into **Already in place**. Do not
 - Create Node → Body adds a physics body. It is the root of that element: it can sit on World or a Node, and a mesh can be dragged under it. It cannot be dropped onto a mesh or onto another body.
 - The inspector sets motion type (Static, Kinematic, Dynamic), the collision shape (Box, Sphere, Triangle Mesh, Convex Hull), and the rigid-body fields crashcat stores on a body. Static uses the Not Moving layer. The others use Moving. Triangle mesh and convex hull read a child mesh. The shape is drawn in the editor and hides while playing.
 - Play steps the world. Stop removes the simulated bodies, puts each body back to the transform it had in the editor, and leaves the nodes. Pause still sets the timescale to 0.
+- Optional ECS (Koota) lives in a dedicated `EcsModule` (`modules.ecs`), not inside `PhysicsModule`. Traits and systems under `src/webgl/ecs/` can drive an `Object3D` (boot demo: `EcsCube`). Godot itself is not ECS-first; this matches a Unity DOTS / Unreal Mass hybrid beside the node tree. There is no Create Node for ECS entities. Bodies stay on crashcat.
 
 ### Animation
 

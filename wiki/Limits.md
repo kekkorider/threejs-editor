@@ -21,7 +21,7 @@ These viewport and inspector tools are not finished yet.
 
 These gameplay systems are not in the runtime yet.
 
-- Koota simulation (**P11**), navmesh (**P12**), particles (**P13**), HTML HUD (**P14**), level flow (**P15**).
+- Navmesh (**P12**), particles (**P13**), HTML HUD (**P14**), level flow (**P15**).
 
 ## What does work (do not treat as missing)
 
@@ -29,6 +29,7 @@ These gameplay systems are not in the runtime yet.
 - Create Node → Body adds a physics body. The inspector edits motion type, collision shape (box, sphere, triangle mesh, convex hull), and rigid-body fields. The shape draws in the editor and hides while playing.
 - Built-in `CharacterController` (crashcat `kcc`) attaches like `Spin` and walks with [[Input]] actions when physics is on. There is no Create Node Character kind yet.
 - Create Node → Audio adds `AudioListener` and `AudioPlayer`. Play mixes music and ui buses through Three.js audio. See [[Audio]].
+- Koota ECS via `EcsModule` (`modules.ecs`). Boot shows a spinning `EcsCube` driven by traits. There is no Create Node for ECS entities yet. See [[Architecture]] and [[Components]].
 - The File system dock shows the on-disk tree for `res://`.
 
 ## History limits
