@@ -265,7 +265,7 @@ Do not mark the phase done in `ROADMAP.md` until Milestone 5 exit check passes.
 
 ### Milestone 2 — Dedicated ECS module shell + registration
 
-**Status.** Not started.
+**Status.** Done.
 
 **Goal.** Chosen module owns an empty Koota world and runs an empty system list each frame. Physics untouched.
 
@@ -277,17 +277,17 @@ Do not mark the phase done in `ROADMAP.md` until Milestone 5 exit check passes.
 
 **Work**
 
-- [ ] Confirm “Chosen name” is set (block if still pending)
-- [ ] `EcsModule extends ContextModule` (or B/C class name)
-- [ ] `onAwake`: koota `createWorld()`, store on `this.world`
-- [ ] `onUpdate`: iterate registered systems with `ctx.getDeltaTime()`
-- [ ] `onDestroy`: clear systems / world handle safely
-- [ ] Register `ecs: new EcsModule()` in `starter.addModules` (or `koota` / `entities`)
-- [ ] Add matching key to `ThreeStartRegister.modules`
-- [ ] Amend `ROADMAP.md` P11 **Files** lines away from `Simulation.ts` to the chosen paths
-- [ ] Zero edits to `Physics.ts`
+- [x] Confirm “Chosen name” is set (block if still pending)
+- [x] `EcsModule extends ContextModule` (or B/C class name)
+- [x] `onAwake`: koota `createWorld()`, store on `this.world`
+- [x] `onUpdate`: iterate registered systems with `ctx.getDeltaTime()`
+- [x] `onDestroy`: clear systems / world handle safely
+- [x] Register `ecs: new EcsModule()` in `starter.addModules` (or `koota` / `entities`)
+- [x] Add matching key to `ThreeStartRegister.modules`
+- [x] Amend `ROADMAP.md` P11 **Files** lines away from `Simulation.ts` to the chosen paths
+- [x] Zero edits to `Physics.ts`
 
-**Exit check.** App boots. `modules.ecs.world` (or chosen key) exists. Physics play/pause wording unchanged.
+**Exit check.** App boots. `modules.ecs.world` (or chosen key) exists. Physics play/pause wording unchanged. `tsc --noEmit` clean.
 
 ---
 

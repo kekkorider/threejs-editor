@@ -404,20 +404,20 @@ Do not add these while implementing a phase.
 
 ## P11 — Koota simulation
 
-**Goal.** Koota owns some simulation traits. three-start still owns modules, behaviours, and the render loop.
+**Goal.** Koota owns some ECS traits. three-start still owns modules, behaviours, and the render loop. Physics stays in `PhysicsModule`.
 
 **Library.** `koota`.
 
 **Files.**
 
-- [src/webgl/modules/Simulation.ts](src/webgl/modules/Simulation.ts) (new)
-- [src/webgl/simulation/](src/webgl/simulation/)
+- [src/webgl/modules/Ecs.ts](src/webgl/modules/Ecs.ts) (new)
+- [src/webgl/ecs/](src/webgl/ecs/)
 - [src/types.d.ts](src/types.d.ts), [src/webgl/index.ts](src/webgl/index.ts)
 
 **Steps.**
 
 1. Read installed `koota` API. `createWorld`, traits, spawn, query.
-2. `SimulationModule` runs systems in `onUpdate`.
+2. `EcsModule` (`modules.ecs`) runs systems in `onUpdate`. Do not use `SimulationModule` (physics naming).
 3. Demo: `Position` + `SpinSpeed` traits, sync system writes one `Object3D`.
 4. Do not move `CharacterController` or `Body*` into Koota in this phase.
 

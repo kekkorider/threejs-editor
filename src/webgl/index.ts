@@ -22,6 +22,7 @@ import { InspectorModule } from './modules/Inspector'
 import { InputModule } from './modules/Input'
 import { FollowCameraModule } from './modules/FollowCamera'
 import { AudioModule } from './modules/Audio'
+import { EcsModule } from './modules/Ecs'
 import { physicsEnabled, readPhysicsState } from '../editor/physicsSettings'
 import { ensureProject } from '../editor/projectFs'
 
@@ -39,6 +40,7 @@ starter.addModules({
   input: new InputModule(),
   followCamera: new FollowCameraModule(),
   audio: new AudioModule(),
+  ecs: new EcsModule(),
 })
 
 const { scene, renderer, camera, modules, scenePass, renderPipeline } = starter.ctx
