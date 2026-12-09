@@ -211,11 +211,13 @@ pnpm add koota
 
 Then open `node_modules/koota` types/README and confirm:
 
-- [ ] `createWorld` export
-- [ ] `trait` export
-- [ ] `world.spawn(...)`
-- [ ] `world.query(...).updateEach(...)`
-- [ ] Whether `createQuery` caching is needed (optional optimization; skip unless profiling says otherwise)
+- [x] `createWorld` export
+- [x] `trait` export
+- [x] `world.spawn(...)`
+- [x] `world.query(...).updateEach(...)`
+- [x] Whether `createQuery` caching is needed (optional optimization; skip unless profiling says otherwise)
+
+**Installed note (Milestone 1).** `koota@0.6.6`. Smoke test: `createWorld` + `trait` + `spawn` + `query().updateEach` + `createQuery` all work. Skip `createQuery` caching in P11 unless a hot path needs it.
 
 ---
 
@@ -235,7 +237,7 @@ Do not mark the phase done in `ROADMAP.md` until Milestone 5 exit check passes.
 - [x] Reject `SimulationModule` as the ECS host; require a dedicated module name
 - [x] Human picks module name: **A `EcsModule`**
 - [x] Record choice under “Chosen name” above (Option A — no path retarget)
-- [ ] Human acknowledges plan (or says start coding) before Milestone 1 lands code
+- [x] Human acknowledges plan (or says start coding) before Milestone 1 lands code
 
 **Exit check.** Branch checked out; this file at repo root; **Chosen name** filled in.
 
@@ -243,7 +245,7 @@ Do not mark the phase done in `ROADMAP.md` until Milestone 5 exit check passes.
 
 ### Milestone 1 — Install and confirm Koota API
 
-**Status.** Not started.
+**Status.** Done.
 
 **Goal.** Dependency present; API notes match installed package.
 
@@ -253,11 +255,11 @@ Do not mark the phase done in `ROADMAP.md` until Milestone 5 exit check passes.
 
 **Work**
 
-- [ ] `pnpm add koota`
-- [ ] Read installed README/types; note any API drift under “API confirmation” above (append a one-line note in this file if needed)
-- [ ] No other new packages
+- [x] `pnpm add koota` → `koota@0.6.6`
+- [x] Read installed API; note under “API confirmation” above (no drift vs plan sketch)
+- [x] No other new packages
 
-**Exit check.** `import { createWorld, trait } from 'koota'` typechecks in a scratch import or the next milestone’s module.
+**Exit check.** `import { createWorld, trait } from 'koota'` typechecks in a scratch import or the next milestone’s module. Passed via Node ESM smoke test (`spawn` / `updateEach` / `createQuery`).
 
 ---
 

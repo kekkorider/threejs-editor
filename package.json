@@ -43,6 +43,7 @@
     "crashcat": "^0.0.5",
     "eventemitter3": "^5.0.4",
     "gsap": "^3.15.0",
+    "koota": "^0.6.6",
     "pinia": "^4.1.0",
     "sucrase": "^3.35.1",
     "three": "^0.186.1",
