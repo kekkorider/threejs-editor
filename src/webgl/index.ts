@@ -144,6 +144,20 @@ scene.add(floor)
 floor.updateMatrixWorld(true)
 if (!modules.navigation.isReady || !modules.navigation.bakeFromMeshes([floor])) {
   console.warn('[navigation] Floor bake did not succeed')
+} else {
+  // P12 M4: on-floor path has waypoints; off-floor fails clean.
+  const onFloor = modules.navigation.findPath(
+    new THREE.Vector3(-4, 0, -4),
+    new THREE.Vector3(4, 0, 4),
+  )
+  modules.navigation.drawPath(onFloor)
+  console.info('[navigation] on-floor path waypoints', onFloor.length)
+
+  const offFloor = modules.navigation.findPath(
+    new THREE.Vector3(0, 100, 0),
+    new THREE.Vector3(4, 0, 4),
+  )
+  console.info('[navigation] off-floor path waypoints', offFloor.length)
 }
 
 // P11: trait-driven spin. Motion comes from EcsModule systems, not a behaviour.

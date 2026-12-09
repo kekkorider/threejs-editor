@@ -3,8 +3,16 @@ import {
   generateSoloNavMesh,
   type SoloNavMeshGeneratorConfig,
 } from '@recast-navigation/generators'
-import { Matrix4, Vector3, type Mesh } from 'three/webgpu'
-import { ContextModule, ThreeContextEvents } from 'three-start'
+import {
+  BufferGeometry,
+  Float32BufferAttribute,
+  Line,
+  LineBasicNodeMaterial,
+  Matrix4,
+  Vector3,
+  type Mesh,
+} from 'three/webgpu'
+import { ContextModule } from 'three-start'
 
 /** Bake defaults for ~1 m character scale (cell size 0.2). Radius/height are voxel units. */
 const DEFAULT_BAKE: Partial<SoloNavMeshGeneratorConfig> = {
@@ -19,8 +27,8 @@ const DEFAULT_BAKE: Partial<SoloNavMeshGeneratorConfig> = {
  * Owns Recast WASM init, navmesh bake, and path queries.
  * Separate from PhysicsModule and EcsModule. Does not drive CharacterController.
  *
- * three-start never calls module `onDestroy`. Scene-bound debug teardown runs via
- * `ThreeContextEvents.Unmount`. NavMesh survives canvas remount; rebake replaces it.
+ * three-start never calls module `onDestroy`. NavMesh and debug path Line survive
+ * canvas remount; rebake replaces the mesh; `disposeResources` (via `ctx.dispose`) frees both.
  */
 export class NavigationModule extends ContextModule {
   private _resolveReady: () => void = () => {}
@@ -38,17 +46,18 @@ export class NavigationModule extends ContextModule {
   private _ready = false
   private navMesh: NavMesh | null = null
   private query: NavMeshQuery | null = null
+  private pathLine: Line | null = null
+  private pathLineMaterial: LineBasicNodeMaterial | null = null
 
   onAwake(): void {
     void this.bootstrap().finally(() => this._resolveReady())
-    this.ctx.on(ThreeContextEvents.Unmount, this.onUnmount)
     this.hookContextDispose()
   }
 
   /**
    * three-start `ctx.dispose()` does not call module teardown.
-   * Wrap it so full app dispose frees NavMesh / NavMeshQuery WASM.
-   * Remount-only `unmount()` still keeps the bake (see `onUnmount`).
+   * Wrap it so full app dispose frees NavMesh / NavMeshQuery / debug Line.
+   * Remount-only `unmount()` keeps bake and path Line in the scene.
    */
   private hookContextDispose(): void {
     const ctx = this.ctx as typeof this.ctx & { dispose?: () => void }
@@ -134,10 +143,54 @@ export class NavigationModule extends ContextModule {
 
   /**
    * Straight corridor path. Empty when not ready, not baked, or unreachable.
-   * Stub until Milestone 4.
+   * Never throws for ordinary miss cases.
    */
-  findPath(_from: Vector3, _to: Vector3): Vector3[] {
-    return []
+  findPath(from: Vector3, to: Vector3): Vector3[] {
+    if (!this.query) return []
+
+    try {
+      const start = this.query.findClosestPoint({
+        x: from.x,
+        y: from.y,
+        z: from.z,
+      })
+      if (!start.success) return []
+
+      const end = this.query.findClosestPoint({
+        x: to.x,
+        y: to.y,
+        z: to.z,
+      })
+      if (!end.success) return []
+
+      const result = this.query.computePath(start.point, end.point)
+      if (!result.success || !result.path?.length) return []
+
+      return result.path.map((point) => new Vector3(point.x, point.y, point.z))
+    } catch (error) {
+      console.warn('[navigation] findPath failed', error)
+      return []
+    }
+  }
+
+  /** Draw the last path as a Line in the scene. Replaces any previous debug path. */
+  drawPath(path: Vector3[]): void {
+    this.destroyDebug()
+    if (path.length < 2) return
+
+    const positions = new Float32Array(path.length * 3)
+    for (let i = 0; i < path.length; i++) {
+      positions[i * 3] = path[i].x
+      positions[i * 3 + 1] = path[i].y + 0.05
+      positions[i * 3 + 2] = path[i].z
+    }
+
+    const geometry = new BufferGeometry()
+    geometry.setAttribute('position', new Float32BufferAttribute(positions, 3))
+    this.pathLineMaterial = new LineBasicNodeMaterial({ color: 0xffcc00 })
+    this.pathLine = new Line(geometry, this.pathLineMaterial)
+    this.pathLine.name = 'NavigationPath'
+    this.ctx.scene.add(this.pathLine)
   }
 
   /**
@@ -149,11 +202,6 @@ export class NavigationModule extends ContextModule {
     this.destroyNav()
   }
 
-  /** Canvas remount: drop scene-bound debug only. Keep baked navmesh. */
-  private onUnmount = (): void => {
-    this.destroyDebug()
-  }
-
   private destroyNav(): void {
     this.query?.destroy()
     this.query = null
@@ -162,7 +210,12 @@ export class NavigationModule extends ContextModule {
   }
 
   private destroyDebug(): void {
-    // M4: remove path Line from the scene
+    if (!this.pathLine) return
+    this.ctx.scene.remove(this.pathLine)
+    this.pathLine.geometry.dispose()
+    this.pathLineMaterial?.dispose()
+    this.pathLineMaterial = null
+    this.pathLine = null
   }
 }
 

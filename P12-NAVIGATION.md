@@ -329,7 +329,7 @@ Ordered from foundations. Each milestone has an exit check. Prefer **one milesto
 
 ### Milestone 4 — `findPath` + debug draw + fail-clean
 
-**Status.** Not started.
+**Status.** Done.
 
 **Goal.** Satisfy the phase done-when.
 
@@ -340,13 +340,13 @@ Ordered from foundations. Each milestone has an exit check. Prefer **one milesto
 
 **Work**
 
-- [ ] Implement `findPath(from, to): Vector3[]` around `computePath` (+ closest-point if needed)
-- [ ] On-floor demo: non-empty waypoint list
-- [ ] Off-floor / unreachable demo: `[]`, no throw
-- [ ] Draw path (preferred) or log waypoints
-- [ ] Dispose debug geometry in `onDestroy`
+- [x] Implement `findPath(from, to): Vector3[]` around `computePath` (+ closest-point if needed)
+- [x] On-floor demo: non-empty waypoint list
+- [x] Off-floor / unreachable demo: `[]`, no throw
+- [x] Draw path (preferred) or log waypoints
+- [x] Dispose debug geometry in `destroyDebug` via `disposeResources` / `ctx.dispose` (kept across remount; not dead `onDestroy`)
 
-**Exit check.** Human or agent can see an on-floor path in the viewport (or logged waypoints). Off-floor returns `[]`.
+**Exit check.** Human or agent can see an on-floor path in the viewport (or logged waypoints). Off-floor returns `[]`. (Node smoke: on-floor 2 waypoints; off-floor closest fails → `[]`.)
 
 ---
 
