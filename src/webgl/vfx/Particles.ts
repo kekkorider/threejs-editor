@@ -50,24 +50,25 @@ export class Particles {
   emitting = true
 
   private readonly renderer: WebGPURenderer
-  private readonly positionLife: ReturnType<typeof instancedArray>
-  private readonly velocity: ReturnType<typeof instancedArray>
-  private readonly seed: ReturnType<typeof instancedArray>
-  private readonly spawnCounter: ReturnType<typeof instancedArray>
+  // Opaque: three@0.186 instancedArray overloads do not keep buffer item types on class fields.
+  private readonly positionLife: any
+  private readonly velocity: any
+  private readonly seed: any
+  private readonly spawnCounter: any
   private readonly uDelta = uniform(0)
   private readonly uGravity = uniform(new Vector3(0, -2, 0))
   private readonly uEmitOrigin = uniform(new Vector3())
-  private readonly uEmitCount = uniform(0, 'uint')
+  private readonly uEmitCount = uniform(0)
   private readonly uEmitSeed = uniform(0)
   private readonly uSpeed = uniform(2)
   private readonly uLifetime = uniform(0.8)
   private readonly uSize = uniform(0.15)
   private readonly uColor = uniform(new Color(0xffaa44))
   private readonly material: SpriteNodeMaterial
-  private initCompute: { compute: unknown } | null = null
-  private updateCompute: { compute: unknown } | null = null
-  private resetCounterCompute: { compute: unknown } | null = null
-  private emitCompute: { compute: unknown } | null = null
+  private initCompute: any = null
+  private updateCompute: any = null
+  private resetCounterCompute: any = null
+  private emitCompute: any = null
   private ready = false
   private failed = false
   private sleeping = true
@@ -78,7 +79,7 @@ export class Particles {
   private lifetime = 0.8
 
   /**
-   * @param host - Emitter marker. Draw mesh is parented to `host`'s scene root (world-space sim).
+   * @param host - Emitter marker. Draw mesh is parented under the scene (world-space sim).
    */
   constructor(renderer: WebGPURenderer, host: Object3D, options: ParticlesOptions = {}) {
     this.renderer = renderer
@@ -102,20 +103,20 @@ export class Particles {
     this.material.positionNode = this.positionLife.toAttribute().xyz
     this.material.scaleNode = Fn(() => {
       const life = this.positionLife.toAttribute().w
-      const seed = this.seed.toAttribute()
-      const fade = life.div(float(this.uLifetime)).clamp(0, 1)
-      const size = mix(float(0.5), float(1.2), seed).mul(this.uSize).mul(fade)
+      const seedAttr = this.seed.toAttribute()
+      const fade = life.div(this.uLifetime).clamp(0, 1)
+      const size = mix(float(0.5), float(1.2), seedAttr).mul(this.uSize).mul(fade)
       return life.greaterThan(0).select(size, float(0))
     })()
     this.material.colorNode = Fn(() => {
       const life = this.positionLife.toAttribute().w
-      const fade = life.div(float(this.uLifetime)).clamp(0, 1)
+      const fade = life.div(this.uLifetime).clamp(0, 1)
       return vec4(this.uColor, fade)
     })()
     this.material.opacityNode = Fn(() => {
       const life = this.positionLife.toAttribute().w
       const circle = uv().sub(0.5).length().mul(2).oneMinus().saturate()
-      const fade = life.div(float(this.uLifetime)).clamp(0, 1)
+      const fade = life.div(this.uLifetime).clamp(0, 1)
       return life.greaterThan(0).select(circle.mul(fade), float(0))
     })()
 
@@ -126,7 +127,6 @@ export class Particles {
     this.mesh.receiveShadow = false
     this.mesh.name = 'GPUParticlesDraw'
     this.mesh.userData.editorHidden = true
-    // World-space positions: keep draw mesh under the scene, not the moving host.
     const root = host.parent ?? host
     root.add(this.mesh)
 
@@ -156,10 +156,8 @@ export class Particles {
     this.uEmitSeed.value = this.emitSerial++
     this.wake(this.lifetime)
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      this.renderer.compute(this.resetCounterCompute as any)
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      this.renderer.compute(this.emitCompute as any)
+      this.renderer.compute(this.resetCounterCompute!)
+      this.renderer.compute(this.emitCompute!)
     } catch (error) {
       this.markFailed(error)
     }
@@ -192,8 +190,7 @@ export class Particles {
 
     this.uDelta.value = Math.min(step, 0.05)
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      this.renderer.compute(this.updateCompute as any)
+      this.renderer.compute(this.updateCompute!)
     } catch (error) {
       this.markFailed(error)
     }
@@ -202,8 +199,7 @@ export class Particles {
   clear(): void {
     if (this.disposed || this.failed || !this.ready || !this.initCompute) return
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      this.renderer.compute(this.initCompute as any)
+      this.renderer.compute(this.initCompute)
       this.sleeping = true
       this.busyUntil = 0
     } catch (error) {
@@ -275,8 +271,8 @@ export class Particles {
       const pos = positionLife.element(instanceIndex)
       const life = pos.w
       If(life.lessThanEqual(0), () => {
-        const claimed = atomicAdd(spawnCounter.element(0), uint(1))
-        If(claimed.lessThan(uEmitCount), () => {
+        const claimed: any = atomicAdd(spawnCounter.element(0), uint(1))
+        If(claimed.lessThan(uint(uEmitCount)), () => {
           const base = hash(instanceIndex.add(uint(uEmitSeed)))
           const a = hash(instanceIndex.add(uint(uEmitSeed)).add(uint(17)))
           const b = hash(instanceIndex.add(uint(uEmitSeed)).add(uint(31)))
@@ -295,8 +291,7 @@ export class Particles {
   private async bootstrap(): Promise<void> {
     try {
       await this.renderer.init()
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      this.renderer.compute(this.initCompute as any)
+      this.renderer.compute(this.initCompute!)
       this.ready = true
     } catch (error) {
       this.markFailed(error)
