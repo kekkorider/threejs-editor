@@ -114,6 +114,13 @@ Create Node → Audio adds `AudioListener` (the ear in play mode) and `AudioPlay
 The Inspector edits stream, bus, autoplay, volume, loop, and playing.
 Full setup steps are in [[Audio]].
 
+## Effects
+
+Create Node → Effects adds `GPUParticles` and `Trail` (no `3D` suffix).
+GPUParticles runs WebGPU TSL compute bursts with an Emitting preview in the editor.
+Trail follows a Target NodePath as an object ribbon.
+See [[Particles]].
+
 ## What is not a node
 
 The grid is not a node.
@@ -128,6 +135,7 @@ The scene file does not store them as nodes.
 [[Scene tree]]
 [[Animation]]
 [[Audio]]
+[[Particles]]
 [[Components]]
 [[Scene file format]]
 [[Limits]]

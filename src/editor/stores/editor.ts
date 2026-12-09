@@ -65,6 +65,8 @@ import {
 } from '../physicsSettings'
 import type { BodySettings } from '../physicsBody'
 import type { AudioSettings } from '../audioSettings'
+import type { ParticlesSettings } from '../particlesSettings'
+import type { TrailSettings } from '../trailSettings'
 import {
   ensureImportSidecar,
   isImportableAssetPath,
@@ -189,6 +191,12 @@ export interface InspectorView {
   } | null
   audio: {
     settings: AudioSettings
+  } | null
+  particles: {
+    settings: ParticlesSettings
+  } | null
+  trail: {
+    settings: TrailSettings
   } | null
 }
 
@@ -635,6 +643,8 @@ export const useEditorStore = defineStore('editor', () => {
       environment: engine.environmentView(node),
       body: engine.bodyInspector(node),
       audio: engine.audioInspector(node),
+      particles: engine.particlesInspector(node),
+      trail: engine.trailInspector(node),
     }
   }
 
@@ -3029,6 +3039,10 @@ export const useEditorStore = defineStore('editor', () => {
           engine.createAudioListener(parentId, draft.name)
         } else if (draft.kind === 'AudioPlayer') {
           engine.createAudioPlayer(parentId, draft.name)
+        } else if (draft.kind === 'GPUParticles') {
+          engine.createGPUParticles(parentId, draft.name)
+        } else if (draft.kind === 'Trail') {
+          engine.createTrail(parentId, draft.name)
         } else if (draft.kind === 'Camera3D') {
           engine.createCamera({
             name: draft.name,
@@ -3632,6 +3646,35 @@ export const useEditorStore = defineStore('editor', () => {
     record(`Reset ${nodeLabel(id)}`, () => {
       engine.resetAudio(id, key)
     })
+  }
+
+  function editParticles(id: string, label: string, mutate: (settings: ParticlesSettings) => void): void {
+    record(`${label} ${nodeLabel(id)}`, () => {
+      engine.updateParticles(id, mutate)
+    })
+  }
+
+  function resetParticles(id: string, key: keyof ParticlesSettings): void {
+    record(`Reset ${nodeLabel(id)}`, () => {
+      engine.resetParticles(id, key)
+    })
+  }
+
+  function editTrail(id: string, label: string, mutate: (settings: TrailSettings) => void): void {
+    record(`${label} ${nodeLabel(id)}`, () => {
+      engine.updateTrail(id, mutate)
+    })
+  }
+
+  function resetTrail(id: string, key: keyof TrailSettings): void {
+    record(`Reset ${nodeLabel(id)}`, () => {
+      engine.resetTrail(id, key)
+    })
+  }
+
+  function sceneNodePaths(): { path: string; id: string; kind: string }[] {
+    void revision.value
+    return engine.listSceneNodePaths()
   }
 
   function componentsOn(nodeId: string): { id: string, name: string }[] {
@@ -4465,6 +4508,11 @@ export const useEditorStore = defineStore('editor', () => {
     resetBody,
     editAudio,
     resetAudio,
+    editParticles,
+    resetParticles,
+    editTrail,
+    resetTrail,
+    sceneNodePaths,
   }
 })
 
