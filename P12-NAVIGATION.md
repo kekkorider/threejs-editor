@@ -462,4 +462,4 @@ Tick the milestone checklist when the exit check passes.
 - [x] `wiki/Limits.md` updated
 - [x] `GODOT.md` updated without overclaiming editor nodes
 - [x] This file milestones marked done
-- [ ] Feature branch merged to `main` only after human approval
+- [x] Feature branch merged to `main` only after human approval
