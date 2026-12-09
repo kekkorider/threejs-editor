@@ -36,6 +36,7 @@
 [[Animation]]
 [[Audio]]
 [[Navigation]]
+[[Particles]]
 [[Play mode]]
 [[History]]
 

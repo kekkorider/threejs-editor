@@ -21,7 +21,7 @@ These viewport and inspector tools are not finished yet.
 
 These gameplay systems are not in the runtime yet.
 
-- Particles (**P13**), HTML HUD (**P14**), level flow (**P15**).
+- HTML HUD (**P14**), level flow (**P15**).
 
 ## What does work (do not treat as missing)
 

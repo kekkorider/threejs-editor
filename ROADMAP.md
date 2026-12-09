@@ -52,7 +52,7 @@ Register every new runtime module on `ThreeStartRegister` in [src/types.d.ts](sr
 | Audio                        | Buses, 2D/3D players                                    | Music/ui buses + AudioListener/AudioPlayer           | Done (P10)  |
 | Simulation / ECS             | DOTS / MassEntity / custom                              | Koota via `EcsModule` (behaviours stay)              | P11         |
 | Navigation                   | NavMesh, Recast                                         | Bake + `findPath` via `NavigationModule`             | Done (P12)  |
-| Particles / VFX              | GPU particles, trails                                   | Missing                                              | P13         |
+| Particles / VFX              | GPU particles, trails                                   | TSL compute GPUParticles + object Trail              | Done (P13)  |
 | Game HUD / UI                | UGUI / UMG / Control                                    | No gameplay HUD                                      | P14         |
 | Level flow                   | Scenes, sub-scenes, pause                               | Play mode only                                       | P15         |
 | Profiling                    | Profiler, GPU timers                                    | Three.js inspector only                              | P16         |
@@ -113,7 +113,7 @@ Do not add these while implementing a phase.
 - [x] **P10** — Audio module and audio nodes
 - [x] **P11** — Koota ECS module (`EcsModule`)
 - [x] **P12** — Recast navigation
-- [ ] **P13** — TSL particles and trails
+- [x] **P13** — TSL particles and trails
 - [ ] **P14** — HTML HUD module
 - [ ] **P15** — Scene and level flow (boot / play / pause / unload)
 

@@ -127,6 +127,14 @@ When a feature lands, move it from **Not yet** into **Already in place**. Do not
 - No Audio bus dock, bus effects, or `AudioStreamPlayer3D` / `PositionalAudio` yet.
 - Human setup guide: [wiki/Audio.md](wiki/Audio.md).
 
+### Particles / trails
+
+- Create Node → Effects → `GPUParticles` and `Trail` (no `3D` suffix).
+- Godot `GPUParticles3D` → editor `GPUParticles` → WebGPU TSL compute pool (`src/webgl/vfx/Particles.ts`). **Emitting** previews in the edit viewport and in Play. Capacity defaults to 512. Full pool drops new emits.
+- Trail is an object-follow ribbon with a NodePath **Target** (Babylon-style). It is not Godot per-particle `trail_enabled` / RibbonTrailMesh.
+- No CPUParticles, attractors, collision, or particle trails yet.
+- Human setup guide: [wiki/Particles.md](wiki/Particles.md).
+
 ### Components
 
 - Components are three-start behaviors (`Object3DBehaviour`) stored as TypeScript files under `res://components`.
