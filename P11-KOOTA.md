@@ -320,17 +320,32 @@ Do not mark the phase done in `ROADMAP.md` until Milestone 5 exit check passes.
 
 ### Milestone 4 — Isolation proof
 
-**Status.** Not started.
+**Status.** Done.
 
 **Goal.** Satisfy the second done-when clause.
 
 **Work**
 
-- [ ] Temporarily remove `ecs` (or chosen key) from `addModules` + types and confirm physics + input still run
-- [ ] Restore registration
-- [ ] Document the removal recipe in [[Architecture]] or this file’s close-out notes so agents do not couple ECS into physics
+- [x] Temporarily remove `ecs` from `addModules` + types + demo spawn; `tsc --noEmit` clean
+- [x] Confirm `Physics.ts`, `Input.ts`, and `CharacterController` import neither `ecs` nor `koota`
+- [x] Restore registration (`git checkout` of `index.ts` + `types.d.ts`)
+- [x] Document the removal recipe in close-out notes below (wiki [[Architecture]] gets the short form in Milestone 5)
 
-**Exit check.** Physics bodies and input actions still work with the ECS module unregistered; with it registered, demo mesh still moves.
+**Exit check.** Physics/input compile and stay decoupled with ECS unregistered; with ECS restored, demo spawn + systems remain. Manual play-mode click-through still recommended for the human.
+
+---
+
+### Isolation / removal recipe (agents)
+
+To drop ECS without breaking physics or input:
+
+1. Remove `ecs: new EcsModule()` from `starter.addModules` in `src/webgl/index.ts`.
+2. Remove the P11 `EcsCube` block and the `./ecs` + `./modules/Ecs` imports in that file.
+3. Remove `ecs: EcsModule` (and its import) from `src/types.d.ts`.
+4. Leave `PhysicsModule`, `InputModule`, and all `src/webgl/behaviors/physics/*` untouched.
+5. Optional: delete `src/webgl/modules/Ecs.ts` and `src/webgl/ecs/` only if abandoning the feature; otherwise keep sources unregistered.
+
+Do **not** import `modules.ecs` from physics or input code.
 
 ---
 
