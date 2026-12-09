@@ -132,6 +132,20 @@ cube.name = 'Cube'
 cube.castShadow = true
 scene.add(cube)
 
+// P12: walkable floor for navmesh bake (XZ plane at y = 0).
+const floorMaterial = compileTSLMaterial(lit.source, { ...DEFAULT_FLAGS })
+floorMaterial.name = `${lit.name} Floor`
+floorMaterial.userData.tslSource = lit.source
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), floorMaterial)
+floor.name = 'Floor'
+floor.rotation.x = -Math.PI / 2
+floor.receiveShadow = true
+scene.add(floor)
+floor.updateMatrixWorld(true)
+if (!modules.navigation.isReady || !modules.navigation.bakeFromMeshes([floor])) {
+  console.warn('[navigation] Floor bake did not succeed')
+}
+
 // P11: trait-driven spin. Motion comes from EcsModule systems, not a behaviour.
 const ecsCubeMaterial = compileTSLMaterial(lit.source, { ...DEFAULT_FLAGS })
 ecsCubeMaterial.name = `${lit.name} Ecs`

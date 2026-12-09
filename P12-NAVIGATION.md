@@ -304,7 +304,7 @@ Ordered from foundations. Each milestone has an exit check. Prefer **one milesto
 
 ### Milestone 3 — Geometry extract + bake from floor
 
-**Status.** Not started.
+**Status.** Done.
 
 **Goal.** Solo navmesh builds from a floor mesh in the boot scene.
 
@@ -313,15 +313,17 @@ Ordered from foundations. Each milestone has an exit check. Prefer **one milesto
 - `src/webgl/modules/Navigation.ts`
 - `src/webgl/index.ts` (add Floor mesh; call bake after ready)
 
+**Defaults.** `cs`/`ch` 0.2; `walkableRadius` 2 vx; `walkableHeight` 10 vx; `walkableClimb` 2 vx.
+
 **Work**
 
-- [ ] Add world-space Floor plane mesh to boot scene
-- [ ] Implement positions/indices extraction (+ multi-mesh merge if needed)
-- [ ] Call `generateSoloNavMesh` with conservative defaults (`cs`/`ch`/walkable radius tuned for a 1-unit character scale)
-- [ ] Store `NavMesh` + create `NavMeshQuery`
-- [ ] Log bake success/failure once
+- [x] Add world-space Floor plane mesh to boot scene
+- [x] Implement positions/indices extraction (+ multi-mesh merge if needed)
+- [x] Call `generateSoloNavMesh` with conservative defaults (`cs`/`ch`/walkable radius tuned for a 1-unit character scale)
+- [x] Store `NavMesh` + create `NavMeshQuery`
+- [x] Log bake success/failure once
 
-**Exit check.** Bake reports success. Optional: dump polygon count or sample a random point on the mesh via query helpers if available.
+**Exit check.** Bake reports success. Optional: dump polygon count or sample a random point on the mesh via query helpers if available. (Node smoke: Three `PlaneGeometry` + rotateX bake `success true`.)
 
 ---
 
