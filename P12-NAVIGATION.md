@@ -352,7 +352,7 @@ Ordered from foundations. Each milestone has an exit check. Prefer **one milesto
 
 ### Milestone 5 — Docs close-out
 
-**Status.** Not started.
+**Status.** Done.
 
 **Goal.** Roadmap, wiki, GODOT, Limits match shipped behaviour.
 
@@ -367,12 +367,12 @@ Ordered from foundations. Each milestone has an exit check. Prefer **one milesto
 
 **Work**
 
-- [ ] Mark **P12** checkbox in `ROADMAP.md`
-- [ ] Write human-readable [[Navigation]] wiki page (what user/dev can do, where it lives, Limits note)
-- [ ] Link wiki from sidebar / home
-- [ ] Update Limits
-- [ ] GODOT: short “Already in place” note for runtime navmesh bake/query; keep region/agent nodes under Not yet if not built
-- [ ] STE100 session report when coding session ends
+- [x] Mark **P12** checkbox in `ROADMAP.md`
+- [x] Write human-readable [[Navigation]] wiki page (what user/dev can do, where it lives, Limits note)
+- [x] Link wiki from sidebar / home
+- [x] Update Limits
+- [x] GODOT: short “Already in place” note for runtime navmesh bake/query; keep region/agent nodes under Not yet if not built
+- [x] STE100 session report when coding session ends
 
 **Exit check.** Done-when true; wiki does not claim navmesh is missing; no claim of full Godot NavigationRegion UI unless it exists.
 
@@ -454,12 +454,12 @@ Tick the milestone checklist when the exit check passes.
 
 ## Close-out checklist (phase)
 
-- [ ] On-floor `findPath` returns waypoints
-- [ ] Off-floor returns `[]` without throw
-- [ ] Path drawn or logged
-- [ ] `ROADMAP.md` P12 checked
-- [ ] Wiki [[Navigation]] written and linked
-- [ ] `wiki/Limits.md` updated
-- [ ] `GODOT.md` updated without overclaiming editor nodes
-- [ ] This file milestones marked done
+- [x] On-floor `findPath` returns waypoints
+- [x] Off-floor returns `[]` without throw
+- [x] Path drawn or logged
+- [x] `ROADMAP.md` P12 checked
+- [x] Wiki [[Navigation]] written and linked
+- [x] `wiki/Limits.md` updated
+- [x] `GODOT.md` updated without overclaiming editor nodes
+- [x] This file milestones marked done
 - [ ] Feature branch merged to `main` only after human approval

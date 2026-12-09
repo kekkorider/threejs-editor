@@ -125,6 +125,7 @@ flowchart LR
 | `src/webgl/index.ts` | `ThreeStart` boot and debug shading. |
 | `src/webgl/modules/Ecs.ts` | Koota ECS module (`modules.ecs`). |
 | `src/webgl/ecs/` | ECS traits and systems. |
+| `src/webgl/modules/Navigation.ts` | Recast navmesh bake and `findPath` (`modules.navigation`). |
 
 ## See also
 

@@ -103,6 +103,7 @@ flowchart TD
 | Read gameplay input | [[Input]] |
 | Play a glTF clip | [[Animation]] |
 | Play audio | [[Audio]] |
+| Bake a navmesh / find a path | [[Navigation]] |
 | Undo an edit | [[History]] |
 | Read the code path | [[Architecture]] |
 | Read the save schema | [[Scene file format]] |

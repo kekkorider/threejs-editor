@@ -103,6 +103,13 @@ When a feature lands, move it from **Not yet** into **Already in place**. Do not
 - Play steps the world. Stop removes the simulated bodies, puts each body back to the transform it had in the editor, and leaves the nodes. Pause still sets the timescale to 0.
 - Optional ECS (Koota) lives in a dedicated `EcsModule` (`modules.ecs`), not inside `PhysicsModule`. Traits and systems under `src/webgl/ecs/` can drive an `Object3D` (boot demo: `EcsCube`). Godot itself is not ECS-first; this matches a Unity DOTS / Unreal Mass hybrid beside the node tree. There is no Create Node for ECS entities. Bodies stay on crashcat.
 
+### Navigation
+
+- Runtime `NavigationModule` (`modules.navigation`) bakes a solo Recast navmesh from meshes and returns `findPath(from, to)` as `Vector3[]` (or `[]` off-mesh).
+- Boot demos a Floor bake and a yellow debug path line. Paths are not auto-followed.
+- Godot `NavigationRegion3D` / `NavigationMesh` / `NavigationAgent3D` Create Node kinds are not in the editor yet.
+- Human setup guide: [wiki/Navigation.md](wiki/Navigation.md).
+
 ### Animation
 
 - Built-in `AnimationPlayer` component on an imported glTF root (or ancestor with `importPath`). Inspector picks clip, playing, loop, time, and showBones (`SkeletonHelper`).
@@ -158,6 +165,7 @@ Build these in the order in [ROADMAP.md](ROADMAP.md). A half-wired Godot feature
 ### Nodes still missing
 
 - Skeleton3D / bone Create Node tree (`ROADMAP` P8 shipped AnimationPlayer + bone visibility only).
+- NavigationRegion / NavigationAgent Create Node kinds (`ROADMAP` P12 shipped runtime bake + `findPath` only).
 - Labels and other 3D UI, only if a scene needs them.
 
 ### Resources and import

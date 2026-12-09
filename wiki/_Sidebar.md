@@ -35,6 +35,7 @@
 [[Input]]
 [[Animation]]
 [[Audio]]
+[[Navigation]]
 [[Play mode]]
 [[History]]
 

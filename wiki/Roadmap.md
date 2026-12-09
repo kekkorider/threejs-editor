@@ -15,6 +15,7 @@ The editor already covers the spine that Unity, Unreal, and Godot all share at t
 - TSL materials and a node-based material editor
 - Components (TypeScript behaviours), groups, and signals
 - Koota ECS through `EcsModule` (traits sync to meshes; not Create Component)
+- Recast navigation through `NavigationModule` (bake + `findPath`; not Create Node region/agent)
 
 Details live under [[Home]] and in [GODOT.md](../GODOT.md).
 
