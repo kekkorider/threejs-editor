@@ -40,11 +40,14 @@
     "vite": "^8.3.3"
   },
   "dependencies": {
+    "@recast-navigation/core": "^0.44.0",
+    "@recast-navigation/generators": "^0.44.0",
     "crashcat": "^0.0.5",
     "eventemitter3": "^5.0.4",
     "gsap": "^3.15.0",
     "koota": "^0.6.6",
     "pinia": "^4.1.0",
+    "recast-navigation": "^0.44.0",
     "sucrase": "^3.35.1",
     "three": "^0.186.1",
     "three-start": "^0.3.1",

@@ -240,14 +240,14 @@ Ordered from foundations. Each milestone has an exit check. Prefer **one milesto
 
 ### Milestone 0 — Plan locked (this file)
 
-**Status.** Done when this file exists and the human accepts the approach.
+**Status.** Done.
 
 **Work**
 
 - [x] Investigate Recast role, peer mapping, engine benefit
 - [x] Map to `NavigationModule` + registration + bake/`findPath`/debug
 - [x] Record agent orchestration recommendation
-- [ ] Human acknowledges plan (or amends package / Floor / debug choices)
+- [x] Human acknowledges plan (or amends package / Floor / debug choices)
 
 **Exit check.** Plan file in project root; no code required.
 
@@ -255,7 +255,7 @@ Ordered from foundations. Each milestone has an exit check. Prefer **one milesto
 
 ### Milestone 1 — Dependencies and Vite
 
-**Status.** Not started.
+**Status.** Done.
 
 **Goal.** Packages install; WASM `init()` runs in the Vite app without a broken prebundle.
 
@@ -263,15 +263,18 @@ Ordered from foundations. Each milestone has an exit check. Prefer **one milesto
 
 - `package.json` / lockfile
 - `vite.config.ts` (`optimizeDeps.exclude` as needed)
+- `scripts/smokeRecast.mjs` (M1 smoke; kept out of boot)
+
+**Installed.** `recast-navigation@0.44.0`, `@recast-navigation/core@0.44.0`, `@recast-navigation/generators@0.44.0`. `init` imports from `recast-navigation` (re-exports core).
 
 **Work**
 
-- [ ] `pnpm add recast-navigation @recast-navigation/core @recast-navigation/generators` (or the minimal set the meta-package already pulls — avoid duplicate versions)
-- [ ] Confirm import paths from installed types (`init` from `recast-navigation` vs `@recast-navigation/core`)
-- [ ] Add Vite exclude / assets config so WASM loads
-- [ ] Tiny throwaway smoke (temporary script or boot log): `await init()` then remove smoke if it clutters boot
+- [x] `pnpm add recast-navigation @recast-navigation/core @recast-navigation/generators` (or the minimal set the meta-package already pulls — avoid duplicate versions)
+- [x] Confirm import paths from installed types (`init` from `recast-navigation` vs `@recast-navigation/core`)
+- [x] Add Vite exclude / assets config so WASM loads
+- [x] Tiny throwaway smoke (temporary script or boot log): `await init()` then remove smoke if it clutters boot
 
-**Exit check.** Dev server starts; `await init()` resolves once with no console WASM errors.
+**Exit check.** Dev server starts; `await init()` resolves once with no console WASM errors. (`node scripts/smokeRecast.mjs` → `init ok`; Vite `optimizeDeps.exclude` includes Recast packages.)
 
 ---
 
