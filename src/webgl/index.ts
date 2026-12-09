@@ -23,6 +23,7 @@ import { InputModule } from './modules/Input'
 import { FollowCameraModule } from './modules/FollowCamera'
 import { AudioModule } from './modules/Audio'
 import { EcsModule } from './modules/Ecs'
+import { NavigationModule } from './modules/Navigation'
 import { ObjectRef, Position, SpinSpeed, spinSystem, syncObject3DSystem } from './ecs'
 import { physicsEnabled, readPhysicsState } from '../editor/physicsSettings'
 import { ensureProject } from '../editor/projectFs'
@@ -42,6 +43,7 @@ starter.addModules({
   followCamera: new FollowCameraModule(),
   audio: new AudioModule(),
   ecs: new EcsModule(),
+  navigation: new NavigationModule(),
 })
 
 const { scene, renderer, camera, modules, scenePass, renderPipeline } = starter.ctx
@@ -100,6 +102,9 @@ renderer.shadowMap.enabled = true
 renderer.shadowMap.type = THREE.PCFShadowMap
 
 modules.assetLoader.createKTX2Loader()
+
+// P12: Recast WASM must init before bake / findPath (Milestones 3–4).
+await modules.navigation.ready
 
 // P10: independent bus defaults. Scene players start in play mode (Milestone 5).
 modules.audio.setGroupVolume('music', 0.8)

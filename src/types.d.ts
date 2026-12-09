@@ -6,6 +6,7 @@ import { InputModule } from './webgl/modules/Input'
 import { FollowCameraModule } from './webgl/modules/FollowCamera'
 import { AudioModule } from './webgl/modules/Audio'
 import { EcsModule } from './webgl/modules/Ecs'
+import { NavigationModule } from './webgl/modules/Navigation'
 
 declare module "three-start" {
   interface ThreeStartRegister {
@@ -18,6 +19,7 @@ declare module "three-start" {
       followCamera: FollowCameraModule
       audio: AudioModule
       ecs: EcsModule
+      navigation: NavigationModule
     }
   }
 }

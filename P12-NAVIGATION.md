@@ -280,7 +280,7 @@ Ordered from foundations. Each milestone has an exit check. Prefer **one milesto
 
 ### Milestone 2 — Module skeleton and registration
 
-**Status.** Not started.
+**Status.** Done.
 
 **Goal.** `modules.navigation` exists, types compile, lifecycle hooks are wired.
 
@@ -292,11 +292,11 @@ Ordered from foundations. Each milestone has an exit check. Prefer **one milesto
 
 **Work**
 
-- [ ] Create `NavigationModule extends ContextModule`
-- [ ] `onAwake` starts `ready = bootstrap()` with `await init()`
-- [ ] Register in `addModules` and `ThreeStartRegister`
-- [ ] Stub `bakeFromMeshes`, `findPath` returning `[]`, empty `onDestroy`
-- [ ] Do not touch Physics / Ecs / CharacterController
+- [x] Create `NavigationModule extends ContextModule`
+- [x] `onAwake` starts `ready = bootstrap()` with `await init()`
+- [x] Register in `addModules` and `ThreeStartRegister`
+- [x] Stub `bakeFromMeshes`, `findPath` returning `[]`, empty `onDestroy`
+- [x] Do not touch Physics / Ecs / CharacterController
 
 **Exit check.** `tsc --noEmit` clean; `modules.navigation` typed; `await modules.navigation.ready` works from boot.
 
