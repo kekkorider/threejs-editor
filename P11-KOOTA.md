@@ -293,7 +293,7 @@ Do not mark the phase done in `ROADMAP.md` until Milestone 5 exit check passes.
 
 ### Milestone 3 — Traits, systems, demo mesh sync
 
-**Status.** Not started.
+**Status.** Done.
 
 **Goal.** Demo mesh motion comes from traits.
 
@@ -307,14 +307,14 @@ Do not mark the phase done in `ROADMAP.md` until Milestone 5 exit check passes.
 
 **Work**
 
-- [ ] Define `Position` and `SpinSpeed` traits (and `ObjectRef` or equivalent if needed)
-- [ ] Implement integrate/spin system
-- [ ] Implement sync-to-`Object3D` system
-- [ ] Register those systems on the ECS module
-- [ ] Spawn one entity + one visible mesh; prove motion
-- [ ] Do not touch `CharacterController`, `Body*`, or `PhysicsModule`
+- [x] Define `Position` and `SpinSpeed` traits (and `ObjectRef` or equivalent if needed)
+- [x] Implement integrate/spin system
+- [x] Implement sync-to-`Object3D` system
+- [x] Register those systems on the ECS module
+- [x] Spawn one entity + one visible mesh; prove motion (`EcsCube` at x=2)
+- [x] Do not touch `CharacterController`, `Body*`, or `PhysicsModule`
 
-**Exit check.** Watching the viewport, the demo mesh moves/spins from ECS data. Removing only the sync would freeze the mesh while systems still mutate traits (optional sanity check).
+**Exit check.** Watching the viewport, the demo mesh moves/spins from ECS data. Removing only the sync would freeze the mesh while systems still mutate traits (optional sanity check). `tsc --noEmit` clean.
 
 ---
 

@@ -23,6 +23,7 @@ import { InputModule } from './modules/Input'
 import { FollowCameraModule } from './modules/FollowCamera'
 import { AudioModule } from './modules/Audio'
 import { EcsModule } from './modules/Ecs'
+import { ObjectRef, Position, SpinSpeed, spinSystem, syncObject3DSystem } from './ecs'
 import { physicsEnabled, readPhysicsState } from '../editor/physicsSettings'
 import { ensureProject } from '../editor/projectFs'
 
@@ -125,6 +126,22 @@ const cube = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), cubeMaterial)
 cube.name = 'Cube'
 cube.castShadow = true
 scene.add(cube)
+
+// P11: trait-driven spin. Motion comes from EcsModule systems, not a behaviour.
+const ecsCubeMaterial = compileTSLMaterial(lit.source, { ...DEFAULT_FLAGS })
+ecsCubeMaterial.name = `${lit.name} Ecs`
+ecsCubeMaterial.userData.tslSource = lit.source
+const ecsCube = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.75, 0.75), ecsCubeMaterial)
+ecsCube.name = 'EcsCube'
+ecsCube.castShadow = true
+scene.add(ecsCube)
+
+modules.ecs.setSystems([spinSystem, syncObject3DSystem])
+modules.ecs.world.spawn(
+  ObjectRef({ object: ecsCube }),
+  Position({ x: 2, y: 0.5, z: 0 }),
+  SpinSpeed({ radiansPerSecond: 1.2, angle: 0 }),
+)
 
 camera.position.set(6.2, 4.2, 7.4)
 camera.lookAt(0, 0, 0)
