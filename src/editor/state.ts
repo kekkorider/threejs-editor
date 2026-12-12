@@ -198,10 +198,22 @@ import {
   trailFromUnknown,
   type TrailSettings,
 } from './trailSettings'
+import {
+  copyControlSettings,
+  controlFromUnknown,
+  defaultControlSettings,
+  readControl,
+  resetControlField,
+  sanitizeControl,
+  type ControlSettings,
+  type HudNodeKind,
+} from './controlSettings'
+import { themeFromPath, ensureDefaultThemeFile } from './themeFile'
 import { listNodePaths, resolveNodePath } from './nodePath'
 import { Particles } from '../webgl/vfx/Particles'
 import { Trail } from '../webgl/vfx/Trail'
 import type { AudioBus } from '../webgl/modules/Audio'
+import type { HudControlSpec, HudLayerSpec } from '../webgl/modules/Hud'
 import type { PhysicsWorldSettings } from './physicsSettings'
 import { Body } from '../webgl/behaviors/physics/Body'
 import { SceneBody } from '../webgl/behaviors/physics/SceneBody'
@@ -225,6 +237,10 @@ export type NodeKind =
   | 'AudioPlayer'
   | 'GPUParticles'
   | 'Trail'
+  | 'CanvasLayer'
+  | 'Panel'
+  | 'Label'
+  | 'Button'
 
 export type ToolMode = 'select' | 'list' | 'translate' | 'rotate' | 'scale'
 export type ShadingMode = 'shaded' | 'debug'
@@ -250,6 +266,7 @@ export interface NodeDefaults {
   audio: AudioSettings | null
   particles: ParticlesSettings | null
   trail: TrailSettings | null
+  control: ControlSettings | null
 }
 
 export interface LightDefaults {
@@ -388,6 +405,10 @@ export const NODE_LABEL: Record<NodeKind, string> = {
   AudioPlayer: 'AudioPlayer',
   GPUParticles: 'GPUParticles',
   Trail: 'Trail',
+  CanvasLayer: 'CanvasLayer',
+  Panel: 'Panel',
+  Label: 'Label',
+  Button: 'Button',
 }
 
 export type ShadowTypeName = 'basic' | 'pcf' | 'vsm'
@@ -621,6 +642,8 @@ export class EditorState {
       this.sceneDirty = true
     }
     this.syncEnvironment(true)
+    starter.ctx.modules.hud?.setInteractive(this.playing)
+    this.syncHudTree()
     return true
   }
 
@@ -997,10 +1020,14 @@ export class EditorState {
     if (starting) {
       this.emitReady()
       void this.startAudioPlayback()
+      this.starter?.ctx.modules.hud?.setInteractive(true)
+      this.syncHudTree()
     }
     if (stopping) {
       this.stopAudioPlayback()
       this.resetVfxOnStop()
+      this.starter?.ctx.modules.hud?.setInteractive(false)
+      this.syncHudTree()
     }
   }
 
@@ -1573,6 +1600,123 @@ export class EditorState {
     return node
   }
 
+  createCanvasLayer(parentId?: string | null, name?: string, settings?: ControlSettings): EditorNode {
+    ensureDefaultThemeFile()
+    const parent = this.parentOrSelected(parentId)
+    const object = new THREE.Object3D()
+    object.name = this.uniqueName(name?.trim() || 'CanvasLayer')
+    object.userData.control = copyControlSettings(settings ?? defaultControlSettings('CanvasLayer'))
+    parent.object.add(object)
+    const node = this.addNode(object, parent.id, 'CanvasLayer', false)
+    this.syncHudTree()
+    this.log(`Added ${node.name}`)
+    this.select(node.id)
+    return node
+  }
+
+  createPanel(parentId?: string | null, name?: string, settings?: ControlSettings): EditorNode {
+    return this.createHudControl('Panel', parentId, name, settings)
+  }
+
+  createLabel(parentId?: string | null, name?: string, settings?: ControlSettings): EditorNode {
+    return this.createHudControl('Label', parentId, name, settings)
+  }
+
+  createButton(parentId?: string | null, name?: string, settings?: ControlSettings): EditorNode {
+    return this.createHudControl('Button', parentId, name, settings)
+  }
+
+  private createHudControl(
+    kind: Exclude<HudNodeKind, 'CanvasLayer'>,
+    parentId?: string | null,
+    name?: string,
+    settings?: ControlSettings,
+  ): EditorNode {
+    const parent = this.parentOrSelected(parentId)
+    const object = new THREE.Object3D()
+    object.name = this.uniqueName(name?.trim() || kind)
+    object.userData.control = copyControlSettings(settings ?? defaultControlSettings(kind))
+    parent.object.add(object)
+    const node = this.addNode(object, parent.id, kind, false)
+    this.syncHudTree()
+    this.log(`Added ${node.name}`)
+    this.select(node.id)
+    return node
+  }
+
+  updateControl(id: string, mutate: (settings: ControlSettings) => void): void {
+    const node = this.nodes.get(id)
+    if (!node || !this.isHudKind(node.kind)) return
+    const settings = copyControlSettings(readControl(node.object, node.kind as HudNodeKind))
+    mutate(settings)
+    sanitizeControl(settings)
+    node.object.userData.control = settings
+    this.syncHudTree()
+    this.touchScene()
+  }
+
+  resetControl(id: string, key: keyof ControlSettings): void {
+    const defaults = this.nodes.get(id)?.defaults.control
+    if (!defaults) return
+    this.updateControl(id, (settings) => {
+      resetControlField(settings, defaults, key)
+    })
+  }
+
+  controlInspector(node: EditorNode): { settings: ControlSettings } | null {
+    if (!this.isHudKind(node.kind)) return null
+    return { settings: readControl(node.object, node.kind as HudNodeKind) }
+  }
+
+  private isHudKind(kind: NodeKind): kind is HudNodeKind {
+    return kind === 'CanvasLayer' || kind === 'Panel' || kind === 'Label' || kind === 'Button'
+  }
+
+  /** Push CanvasLayer trees into HudModule. Safe to call often. */
+  syncHudTree(): void {
+    const hud = this.starter?.ctx.modules.hud
+    if (!hud) return
+    const layers: HudLayerSpec[] = []
+    for (const node of this.nodes.values()) {
+      if (node.kind !== 'CanvasLayer') continue
+      const settings = readControl(node.object, 'CanvasLayer')
+      layers.push({
+        id: node.id,
+        layer: settings.layer,
+        visible: node.object.visible,
+        theme: themeFromPath(settings.themePath),
+        children: this.buildHudChildren(node),
+      })
+    }
+    hud.syncTree(layers)
+  }
+
+  private buildHudChildren(parent: EditorNode): HudControlSpec[] {
+    const out: HudControlSpec[] = []
+    for (const childId of parent.childIds) {
+      const child = this.nodes.get(childId)
+      if (!child || child.kind === 'CanvasLayer') continue
+      if (child.kind !== 'Panel' && child.kind !== 'Label' && child.kind !== 'Button') continue
+      const settings = readControl(child.object, child.kind)
+      out.push({
+        id: child.id,
+        kind: child.kind,
+        visible: child.object.visible,
+        text: settings.text,
+        action: settings.action,
+        themeTypeVariation: settings.themeTypeVariation,
+        overrides: { ...settings.overrides },
+        anchor: settings.anchor,
+        offsetLeft: settings.offsetLeft,
+        offsetTop: settings.offsetTop,
+        offsetRight: settings.offsetRight,
+        offsetBottom: settings.offsetBottom,
+        children: this.buildHudChildren(child),
+      })
+    }
+    return out
+  }
+
   updateAudio(id: string, mutate: (settings: AudioSettings) => void): void {
     const node = this.nodes.get(id)
     if (!node || node.kind !== 'AudioPlayer') return
@@ -1792,6 +1936,7 @@ export class EditorState {
     this.pruneSelection(parent?.id ?? this.rootId)
     this.syncViewCamera()
     this.syncEnvironment()
+    this.syncHudTree()
     if (!quiet) this.log(`Removed ${node.name}`)
     this.touchScene()
   }
@@ -2046,6 +2191,7 @@ export class EditorState {
     node.object.visible = visible
     this.updateBodyShapes()
     this.emitNode(node.id, 'visibility_changed')
+    if (this.isHudKind(node.kind)) this.syncHudTree()
     this.touchScene()
   }
 
@@ -3200,6 +3346,7 @@ export class EditorState {
         audio: node.kind === 'AudioPlayer' ? readAudio(node.object) : null,
         particles: node.kind === 'GPUParticles' ? readParticles(node.object) : null,
         trail: node.kind === 'Trail' ? readTrail(node.object) : null,
+        control: this.isHudKind(node.kind) ? readControl(node.object, node.kind) : null,
         importPath,
       })
       if (node.instancePath) return
@@ -3311,6 +3458,7 @@ export class EditorState {
       this.enforceSingleCurrent()
       this.syncViewCamera()
       this.rebuildVfxRuntimes()
+      this.syncHudTree()
       this.select(this.rootId)
       this.sceneDirty = false
       void this.hydrateImportMeshes()
@@ -3431,6 +3579,14 @@ export class EditorState {
     } else if (record.kind === 'Trail') {
       object = new THREE.Object3D()
       object.userData.trail = trailFromUnknown(record.trail)
+    } else if (
+      record.kind === 'CanvasLayer'
+      || record.kind === 'Panel'
+      || record.kind === 'Label'
+      || record.kind === 'Button'
+    ) {
+      object = new THREE.Object3D()
+      object.userData.control = controlFromUnknown(record.control, record.kind)
     } else {
       object = new THREE.Group()
     }
@@ -4626,6 +4782,9 @@ export class EditorState {
     if (node.kind === 'Trail') {
       object.userData.trail = copyTrailSettings(readTrail(node.object))
     }
+    if (this.isHudKind(node.kind)) {
+      object.userData.control = copyControlSettings(readControl(node.object, node.kind))
+    }
     const parent = this.nodes.get(parentId)
     parent?.object.add(object)
     const copy = this.addNode(object, parentId, node.kind, node.imported, {
@@ -4912,6 +5071,16 @@ export class EditorState {
       audio: object.userData.audio ? copyAudioSettings(readAudio(object)) : null,
       particles: object.userData.particles ? copyParticlesSettings(readParticles(object)) : null,
       trail: object.userData.trail ? copyTrailSettings(readTrail(object)) : null,
+      control: object.userData.control
+        ? copyControlSettings(
+          readControl(
+            object,
+            this.isHudKind(object.userData.editorKind as NodeKind)
+              ? (object.userData.editorKind as HudNodeKind)
+              : 'Label',
+          ),
+        )
+        : null,
     }
   }
 
@@ -5888,5 +6057,33 @@ export const NODE_TYPES: { kind: NodeKind, label: string, group: string, descrip
     group: 'Effects',
     description: 'A ribbon that follows a Target node (NodePath). Not a per-particle trail.',
     inherits: 'Trail < Node',
+  },
+  {
+    kind: 'CanvasLayer',
+    label: 'CanvasLayer',
+    group: 'UI',
+    description: 'HTML HUD root over the viewport. Put Panel, Label, and Button under it. Theme path is optional.',
+    inherits: 'CanvasLayer < Node',
+  },
+  {
+    kind: 'Panel',
+    label: 'Panel',
+    group: 'UI',
+    description: 'A themed HUD panel. Parent it under a CanvasLayer (or another Control).',
+    inherits: 'Panel < Control < Node',
+  },
+  {
+    kind: 'Label',
+    label: 'Label',
+    group: 'UI',
+    description: 'A themed HUD text label. Parent it under a CanvasLayer.',
+    inherits: 'Label < Control < Node',
+  },
+  {
+    kind: 'Button',
+    label: 'Button',
+    group: 'UI',
+    description: 'A themed HUD button. Action mute toggles audio in Play. Parent it under a CanvasLayer.',
+    inherits: 'Button < Control < Node',
   },
 ]

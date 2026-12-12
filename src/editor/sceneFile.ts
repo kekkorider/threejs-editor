@@ -8,6 +8,7 @@ import { isBodySettings, type BodySettings } from './physicsBody'
 import { isAudioSettings, type AudioSettings } from './audioSettings'
 import { isParticlesSettings, type ParticlesSettings } from './particlesSettings'
 import { isTrailSettings, type TrailSettings } from './trailSettings'
+import { isControlSettings, type ControlSettings } from './controlSettings'
 import {
   fileStem,
   isScenePath,
@@ -94,6 +95,8 @@ export interface SceneNodeRecord {
   particles?: ParticlesSettings | null
   /** Present on Trail nodes. Older scene files omit it. */
   trail?: TrailSettings | null
+  /** Present on CanvasLayer / Panel / Label / Button. Older scene files omit it. */
+  control?: ControlSettings | null
   /** Placed import (`res://…`). Mesh/texture children reload from this path. Older scene files omit it. */
   importPath?: string | null
 }
@@ -157,6 +160,10 @@ const NODE_KINDS = new Set<NodeKind>([
   'AudioPlayer',
   'GPUParticles',
   'Trail',
+  'CanvasLayer',
+  'Panel',
+  'Label',
+  'Button',
 ])
 
 const GEOMETRY_TYPES = new Set<GeometryType>(GEOMETRY_CATALOG.map((entry) => entry.type))
@@ -370,6 +377,7 @@ function isNodeRecord(value: unknown): value is SceneNodeRecord {
     && (record.audio == null || isAudioSettings(record.audio))
     && (record.particles == null || isParticlesSettings(record.particles))
     && (record.trail == null || isTrailSettings(record.trail))
+    && (record.control == null || isControlSettings(record.control))
     && (record.importPath == null || (typeof record.importPath === 'string' && record.importPath.startsWith('res://')))
 }
 

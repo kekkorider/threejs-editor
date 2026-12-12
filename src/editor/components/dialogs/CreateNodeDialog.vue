@@ -150,7 +150,18 @@
           <template v-else-if="draft.pick === 'GPUParticles' || draft.pick === 'Trail'">
             <div class="hint">{{ draft.pick === 'GPUParticles' ? 'WebGPU particle bursts. Emitting previews in the editor. Set capacity, lifetime, and burst in the inspector.' : 'Object-follow ribbon. Pick a Target NodePath in the inspector.' }}</div>
           </template>
-          <template v-else-if="draft.pick !== 'Node3D' && draft.pick !== 'Body' && draft.pick !== 'AudioListener' && draft.pick !== 'AudioPlayer' && draft.pick !== 'GPUParticles' && draft.pick !== 'Trail' && !isResource">
+          <template v-else-if="draft.pick === 'CanvasLayer' || draft.pick === 'Panel' || draft.pick === 'Label' || draft.pick === 'Button'">
+            <div class="hint">{{
+              draft.pick === 'CanvasLayer'
+                ? 'HTML HUD root over the viewport. Add Panel, Label, and Button under it. Theme path is set in the inspector.'
+                : draft.pick === 'Panel'
+                  ? 'Themed HUD panel. Parent under a CanvasLayer.'
+                  : draft.pick === 'Label'
+                    ? 'Themed HUD text. Parent under a CanvasLayer.'
+                    : 'Themed HUD button. Set Action to mute in the inspector. Parent under a CanvasLayer.'
+            }}</div>
+          </template>
+          <template v-else-if="draft.pick !== 'Node3D' && draft.pick !== 'Body' && draft.pick !== 'AudioListener' && draft.pick !== 'AudioPlayer' && draft.pick !== 'GPUParticles' && draft.pick !== 'Trail' && draft.pick !== 'CanvasLayer' && draft.pick !== 'Panel' && draft.pick !== 'Label' && draft.pick !== 'Button' && !isResource">
             <div class="prop">
               <div class="prop-label">Color</div>
               <input v-model="draft.color" type="color" />
@@ -243,7 +254,7 @@ const draft = reactive({
   bottom: defaultCameraSettings().bottom,
 })
 const error = ref('')
-const groups = ['Node', 'Mesh', 'Camera', 'Light', 'Physics', 'Audio', 'Effects', 'Resource']
+const groups = ['Node', 'Mesh', 'Camera', 'Light', 'Physics', 'Audio', 'Effects', 'UI', 'Resource']
 const resources = [
   {
     id: 'Material' as const,

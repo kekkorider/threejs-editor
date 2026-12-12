@@ -37,6 +37,7 @@
 [[Audio]]
 [[Navigation]]
 [[Particles]]
+[[HUD]]
 [[Play mode]]
 [[History]]
 

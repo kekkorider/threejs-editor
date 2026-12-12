@@ -66,6 +66,7 @@ Registered modules live on `starter.ctx.modules` (see `src/types.d.ts`).
 | `input` | `src/webgl/modules/Input.ts` | Actions, gamepad, pointer lock |
 | `audio` | `src/webgl/modules/Audio.ts` | Listener and bus gains |
 | `ecs` | `src/webgl/modules/Ecs.ts` | Koota world, traits, systems |
+| `hud` | `src/webgl/modules/Hud.ts` | DOM overlay status, prompt, mute, Control tree |
 
 `EcsModule` is separate from physics.
 It owns a Koota `createWorld()` and runs systems in `onUpdate`.
