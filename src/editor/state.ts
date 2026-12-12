@@ -180,6 +180,27 @@ import {
   sanitizeAudio,
   type AudioSettings,
 } from './audioSettings'
+import {
+  copyParticlesSettings,
+  defaultParticlesSettings,
+  particlesFromUnknown,
+  readParticles,
+  resetParticlesField,
+  sanitizeParticles,
+  type ParticlesSettings,
+} from './particlesSettings'
+import {
+  copyTrailSettings,
+  defaultTrailSettings,
+  readTrail,
+  resetTrailField,
+  sanitizeTrail,
+  trailFromUnknown,
+  type TrailSettings,
+} from './trailSettings'
+import { listNodePaths, resolveNodePath } from './nodePath'
+import { Particles } from '../webgl/vfx/Particles'
+import { Trail } from '../webgl/vfx/Trail'
 import type { AudioBus } from '../webgl/modules/Audio'
 import type { PhysicsWorldSettings } from './physicsSettings'
 import { Body } from '../webgl/behaviors/physics/Body'
@@ -202,6 +223,8 @@ export type NodeKind =
   | 'Body'
   | 'AudioListener'
   | 'AudioPlayer'
+  | 'GPUParticles'
+  | 'Trail'
 
 export type ToolMode = 'select' | 'list' | 'translate' | 'rotate' | 'scale'
 export type ShadingMode = 'shaded' | 'debug'
@@ -225,6 +248,8 @@ export interface NodeDefaults {
   environment: EnvironmentSettings | null
   body: BodySettings | null
   audio: AudioSettings | null
+  particles: ParticlesSettings | null
+  trail: TrailSettings | null
 }
 
 export interface LightDefaults {
@@ -361,6 +386,8 @@ export const NODE_LABEL: Record<NodeKind, string> = {
   Body: 'Body',
   AudioListener: 'AudioListener',
   AudioPlayer: 'AudioPlayer',
+  GPUParticles: 'GPUParticles',
+  Trail: 'Trail',
 }
 
 export type ShadowTypeName = 'basic' | 'pcf' | 'vsm'
@@ -476,6 +503,15 @@ export class EditorState {
   private readonly signalBus = new SignalBus()
   private signalDepth = 0
   private projectComponentsLoaded = false
+  /** Live GPUParticles helpers keyed by editor node id. */
+  private particleRuntimes = new Map<string, Particles>()
+  /** Live Trail helpers keyed by editor node id. */
+  private trailRuntimes = new Map<string, Trail>()
+  /** Auto-burst timers (seconds) keyed by GPUParticles node id. */
+  private particleEmitTimers = new Map<string, number>()
+  private readonly emitOrigin = new THREE.Vector3()
+  private readonly frustum = new THREE.Frustum()
+  private readonly projScreen = new THREE.Matrix4()
 
   constructor() {
     bindSceneRuntime({
@@ -962,7 +998,10 @@ export class EditorState {
       this.emitReady()
       void this.startAudioPlayback()
     }
-    if (stopping) this.stopAudioPlayback()
+    if (stopping) {
+      this.stopAudioPlayback()
+      this.resetVfxOnStop()
+    }
   }
 
   setPaused(paused: boolean): void {
@@ -1508,6 +1547,32 @@ export class EditorState {
     return node
   }
 
+  createGPUParticles(parentId?: string | null, name?: string, settings?: ParticlesSettings): EditorNode {
+    const parent = this.parentOrSelected(parentId)
+    const object = new THREE.Object3D()
+    object.name = this.uniqueName(name?.trim() || 'GPUParticles')
+    object.userData.particles = copyParticlesSettings(settings ?? defaultParticlesSettings())
+    parent.object.add(object)
+    const node = this.addNode(object, parent.id, 'GPUParticles', false)
+    this.ensureParticleRuntime(node)
+    this.log(`Added ${node.name}`)
+    this.select(node.id)
+    return node
+  }
+
+  createTrail(parentId?: string | null, name?: string, settings?: TrailSettings): EditorNode {
+    const parent = this.parentOrSelected(parentId)
+    const object = new THREE.Object3D()
+    object.name = this.uniqueName(name?.trim() || 'Trail')
+    object.userData.trail = copyTrailSettings(settings ?? defaultTrailSettings())
+    parent.object.add(object)
+    const node = this.addNode(object, parent.id, 'Trail', false)
+    this.ensureTrailRuntime(node)
+    this.log(`Added ${node.name}`)
+    this.select(node.id)
+    return node
+  }
+
   updateAudio(id: string, mutate: (settings: AudioSettings) => void): void {
     const node = this.nodes.get(id)
     if (!node || node.kind !== 'AudioPlayer') return
@@ -1529,6 +1594,91 @@ export class EditorState {
   audioInspector(node: EditorNode): { settings: AudioSettings } | null {
     if (node.kind !== 'AudioPlayer') return null
     return { settings: readAudio(node.object) }
+  }
+
+  updateParticles(id: string, mutate: (settings: ParticlesSettings) => void): void {
+    const node = this.nodes.get(id)
+    if (!node || node.kind !== 'GPUParticles') return
+    const previous = readParticles(node.object)
+    const settings = copyParticlesSettings(previous)
+    mutate(settings)
+    sanitizeParticles(settings)
+    node.object.userData.particles = settings
+    const capacityChanged = settings.capacity !== previous.capacity
+    if (capacityChanged) {
+      this.disposeParticleRuntime(id)
+      this.ensureParticleRuntime(node)
+    } else {
+      const runtime = this.particleRuntimes.get(id)
+      if (runtime) {
+        runtime.emitting = settings.emitting
+        runtime.setConfig({
+          lifetime: settings.lifetime,
+          speed: settings.speed,
+          size: settings.size,
+          color: settings.color,
+          gravity: new THREE.Vector3(...settings.gravity),
+        })
+      }
+    }
+    this.touchScene()
+  }
+
+  resetParticles(id: string, key: keyof ParticlesSettings): void {
+    const defaults = this.nodes.get(id)?.defaults.particles
+    if (!defaults) return
+    this.updateParticles(id, (settings) => {
+      resetParticlesField(settings, defaults, key)
+    })
+  }
+
+  particlesInspector(node: EditorNode): { settings: ParticlesSettings } | null {
+    if (node.kind !== 'GPUParticles') return null
+    return { settings: readParticles(node.object) }
+  }
+
+  updateTrail(id: string, mutate: (settings: TrailSettings) => void): void {
+    const node = this.nodes.get(id)
+    if (!node || node.kind !== 'Trail') return
+    const previous = readTrail(node.object)
+    const settings = copyTrailSettings(previous)
+    mutate(settings)
+    sanitizeTrail(settings)
+    node.object.userData.trail = settings
+    const maxChanged = settings.maxPoints !== previous.maxPoints
+    if (maxChanged) {
+      this.disposeTrailRuntime(id)
+      this.ensureTrailRuntime(node)
+    } else {
+      const runtime = this.trailRuntimes.get(id)
+      if (runtime) {
+        runtime.setEnabled(settings.enabled)
+        runtime.setConfig({
+          width: settings.width,
+          minDistance: settings.minDistance,
+          color: settings.color,
+        })
+        runtime.setTarget(this.resolveTrailTarget(node, settings))
+      }
+    }
+    this.touchScene()
+  }
+
+  resetTrail(id: string, key: keyof TrailSettings): void {
+    const defaults = this.nodes.get(id)?.defaults.trail
+    if (!defaults) return
+    this.updateTrail(id, (settings) => {
+      resetTrailField(settings, defaults, key)
+    })
+  }
+
+  trailInspector(node: EditorNode): { settings: TrailSettings } | null {
+    if (node.kind !== 'Trail') return null
+    return { settings: readTrail(node.object) }
+  }
+
+  listSceneNodePaths(): { path: string; id: string; kind: string }[] {
+    return listNodePaths(this.nodes, this.rootId)
   }
 
   cameraInspector(node: EditorNode): CameraInspector | null {
@@ -1632,6 +1782,7 @@ export class EditorState {
     this.releaseLights(node.object)
     this.releaseBodyShapes(node.object)
     for (const childId of ids) this.forgetNodeComponents(childId)
+    for (const childId of ids) this.disposeVfxRuntime(childId)
     for (const childId of ids) this.signalBus.removeNode(childId)
     destroy(node.object)
     for (const childId of ids) this.nodes.delete(childId)
@@ -3047,6 +3198,8 @@ export class EditorState {
         signals: cloneSignals(node.signals),
         body: node.kind === 'Body' ? readBody(node.object) : null,
         audio: node.kind === 'AudioPlayer' ? readAudio(node.object) : null,
+        particles: node.kind === 'GPUParticles' ? readParticles(node.object) : null,
+        trail: node.kind === 'Trail' ? readTrail(node.object) : null,
         importPath,
       })
       if (node.instancePath) return
@@ -3157,6 +3310,7 @@ export class EditorState {
       this.syncEnvironment(true)
       this.enforceSingleCurrent()
       this.syncViewCamera()
+      this.rebuildVfxRuntimes()
       this.select(this.rootId)
       this.sceneDirty = false
       void this.hydrateImportMeshes()
@@ -3271,6 +3425,12 @@ export class EditorState {
     } else if (record.kind === 'AudioPlayer') {
       object = new THREE.Object3D()
       object.userData.audio = audioFromUnknown(record.audio)
+    } else if (record.kind === 'GPUParticles') {
+      object = new THREE.Object3D()
+      object.userData.particles = particlesFromUnknown(record.particles)
+    } else if (record.kind === 'Trail') {
+      object = new THREE.Object3D()
+      object.userData.trail = trailFromUnknown(record.trail)
     } else {
       object = new THREE.Group()
     }
@@ -3473,6 +3633,8 @@ export class EditorState {
     this.syncViewCamera()
     this.updateCameras()
     this.updateBodyShapes()
+    const dt = this.starter?.ctx.getDeltaTime() ?? 0
+    this.updateVfx(dt)
     if (this.playing || !this.chromeVisible) return
     this.updateSelectionBox()
     this.updateLightIcons()
@@ -4458,6 +4620,12 @@ export class EditorState {
     if (node.kind === 'AudioPlayer') {
       object.userData.audio = copyAudioSettings(readAudio(node.object))
     }
+    if (node.kind === 'GPUParticles') {
+      object.userData.particles = copyParticlesSettings(readParticles(node.object))
+    }
+    if (node.kind === 'Trail') {
+      object.userData.trail = copyTrailSettings(readTrail(node.object))
+    }
     const parent = this.nodes.get(parentId)
     parent?.object.add(object)
     const copy = this.addNode(object, parentId, node.kind, node.imported, {
@@ -4465,6 +4633,8 @@ export class EditorState {
       signals: node.signals,
       silent: true,
     })
+    if (copy.kind === 'GPUParticles') this.ensureParticleRuntime(copy)
+    if (copy.kind === 'Trail') this.ensureTrailRuntime(copy)
     copies.set(node.id, copy.id)
     copy.instancePath = node.instancePath
     copy.instanceOwnerId = ownerId
@@ -4606,6 +4776,120 @@ export class EditorState {
     node.defaults = this.defaultsFrom(node.object)
   }
 
+  private rebuildVfxRuntimes(): void {
+    for (const id of [...this.particleRuntimes.keys()]) this.disposeParticleRuntime(id)
+    for (const id of [...this.trailRuntimes.keys()]) this.disposeTrailRuntime(id)
+    for (const node of this.nodes.values()) {
+      if (node.kind === 'GPUParticles') this.ensureParticleRuntime(node)
+      if (node.kind === 'Trail') this.ensureTrailRuntime(node)
+    }
+  }
+
+  private ensureParticleRuntime(node: EditorNode): void {
+    if (this.particleRuntimes.has(node.id)) return
+    const renderer = this.starter?.ctx.renderer as THREE.WebGPURenderer | undefined
+    if (!renderer || !this.scene) return
+    const settings = readParticles(node.object)
+    const runtime = new Particles(renderer, node.object, {
+      capacity: settings.capacity,
+      lifetime: settings.lifetime,
+      speed: settings.speed,
+      size: settings.size,
+      color: settings.color,
+      gravity: new THREE.Vector3(...settings.gravity),
+    })
+    runtime.emitting = settings.emitting
+    this.particleRuntimes.set(node.id, runtime)
+    this.particleEmitTimers.set(node.id, 0)
+  }
+
+  private ensureTrailRuntime(node: EditorNode): void {
+    if (this.trailRuntimes.has(node.id)) return
+    if (!this.scene) return
+    const settings = readTrail(node.object)
+    const runtime = new Trail(this.scene, this.resolveTrailTarget(node, settings), {
+      maxPoints: settings.maxPoints,
+      width: settings.width,
+      minDistance: settings.minDistance,
+      color: settings.color,
+    })
+    runtime.setEnabled(settings.enabled)
+    this.trailRuntimes.set(node.id, runtime)
+  }
+
+  private resolveTrailTarget(node: EditorNode, settings: TrailSettings): THREE.Object3D {
+    const resolved = settings.targetPath
+      ? resolveNodePath(settings.targetPath, this.nodes, this.rootId)
+      : null
+    return resolved?.object ?? node.object
+  }
+
+  private disposeParticleRuntime(id: string): void {
+    this.particleRuntimes.get(id)?.dispose()
+    this.particleRuntimes.delete(id)
+    this.particleEmitTimers.delete(id)
+  }
+
+  private disposeTrailRuntime(id: string): void {
+    this.trailRuntimes.get(id)?.dispose()
+    this.trailRuntimes.delete(id)
+  }
+
+  private disposeVfxRuntime(id: string): void {
+    this.disposeParticleRuntime(id)
+    this.disposeTrailRuntime(id)
+  }
+
+  private resetVfxOnStop(): void {
+    for (const runtime of this.particleRuntimes.values()) runtime.clear()
+    for (const runtime of this.trailRuntimes.values()) runtime.reset()
+    for (const id of this.particleEmitTimers.keys()) this.particleEmitTimers.set(id, 0)
+  }
+
+  private updateVfx(dt: number): void {
+    if (!this.starter || dt <= 0) return
+    const editMode = !this.playing
+    if (this.camera) {
+      this.projScreen.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse)
+      this.frustum.setFromProjectionMatrix(this.projScreen)
+    }
+    for (const node of this.nodes.values()) {
+      if (node.kind === 'GPUParticles') {
+        this.ensureParticleRuntime(node)
+        const runtime = this.particleRuntimes.get(node.id)
+        if (!runtime) continue
+        const settings = readParticles(node.object)
+        runtime.emitting = settings.emitting
+        const visible = node.object.visible && this.vfxVisibleInFrustum(node.object)
+        if (settings.emitting && visible) {
+          const timer = (this.particleEmitTimers.get(node.id) ?? 0) + dt
+          if (timer >= settings.emitInterval) {
+            this.particleEmitTimers.set(node.id, 0)
+            node.object.getWorldPosition(this.emitOrigin)
+            runtime.emit(this.emitOrigin, settings.burstCount)
+          } else {
+            this.particleEmitTimers.set(node.id, timer)
+          }
+        }
+        runtime.update(dt, { editMode, visible })
+      } else if (node.kind === 'Trail') {
+        this.ensureTrailRuntime(node)
+        const runtime = this.trailRuntimes.get(node.id)
+        if (!runtime) continue
+        const settings = readTrail(node.object)
+        runtime.setEnabled(settings.enabled && node.object.visible)
+        runtime.setTarget(this.resolveTrailTarget(node, settings))
+        if (settings.enabled && node.object.visible) runtime.update(dt)
+      }
+    }
+  }
+
+  private vfxVisibleInFrustum(object: THREE.Object3D): boolean {
+    if (!this.camera) return true
+    object.getWorldPosition(this.tmp)
+    return this.frustum.containsPoint(this.tmp)
+  }
+
   private defaultsFrom(object: THREE.Object3D): NodeDefaults {
     const cast = 'castShadow' in object && typeof (object as { castShadow?: unknown }).castShadow === 'boolean'
       ? (object as { castShadow: boolean }).castShadow
@@ -4626,6 +4910,8 @@ export class EditorState {
       environment: copyStoredEnvironment(object),
       body: object.userData.body ? copyBodySettings(readBody(object)) : null,
       audio: object.userData.audio ? copyAudioSettings(readAudio(object)) : null,
+      particles: object.userData.particles ? copyParticlesSettings(readParticles(object)) : null,
+      trail: object.userData.trail ? copyTrailSettings(readTrail(object)) : null,
     }
   }
 
@@ -5588,5 +5874,19 @@ export const NODE_TYPES: { kind: NodeKind, label: string, group: string, descrip
     group: 'Audio',
     description: 'Plays a stream on the music or ui bus. Set stream, bus, autoplay, volume, and loop in the inspector.',
     inherits: 'AudioPlayer < Node',
+  },
+  {
+    kind: 'GPUParticles',
+    label: 'GPUParticles',
+    group: 'Effects',
+    description: 'WebGPU TSL particle bursts. Emitting previews in the editor and in Play. Capacity defaults to 512.',
+    inherits: 'GPUParticles < Node',
+  },
+  {
+    kind: 'Trail',
+    label: 'Trail',
+    group: 'Effects',
+    description: 'A ribbon that follows a Target node (NodePath). Not a per-particle trail.',
+    inherits: 'Trail < Node',
   },
 ]

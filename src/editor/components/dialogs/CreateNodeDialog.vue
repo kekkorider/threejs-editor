@@ -147,7 +147,10 @@
           <template v-else-if="draft.pick === 'AudioListener' || draft.pick === 'AudioPlayer'">
             <div class="hint">{{ draft.pick === 'AudioListener' ? 'Marks the active ear in play mode.' : 'The inspector sets stream, bus, autoplay, volume, and loop after create.' }}</div>
           </template>
-          <template v-else-if="draft.pick !== 'Node3D' && draft.pick !== 'Body' && draft.pick !== 'AudioListener' && draft.pick !== 'AudioPlayer' && !isResource">
+          <template v-else-if="draft.pick === 'GPUParticles' || draft.pick === 'Trail'">
+            <div class="hint">{{ draft.pick === 'GPUParticles' ? 'WebGPU particle bursts. Emitting previews in the editor. Set capacity, lifetime, and burst in the inspector.' : 'Object-follow ribbon. Pick a Target NodePath in the inspector.' }}</div>
+          </template>
+          <template v-else-if="draft.pick !== 'Node3D' && draft.pick !== 'Body' && draft.pick !== 'AudioListener' && draft.pick !== 'AudioPlayer' && draft.pick !== 'GPUParticles' && draft.pick !== 'Trail' && !isResource">
             <div class="prop">
               <div class="prop-label">Color</div>
               <input v-model="draft.color" type="color" />
@@ -240,7 +243,7 @@ const draft = reactive({
   bottom: defaultCameraSettings().bottom,
 })
 const error = ref('')
-const groups = ['Node', 'Mesh', 'Camera', 'Light', 'Physics', 'Audio', 'Resource']
+const groups = ['Node', 'Mesh', 'Camera', 'Light', 'Physics', 'Audio', 'Effects', 'Resource']
 const resources = [
   {
     id: 'Material' as const,

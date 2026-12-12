@@ -27,6 +27,8 @@ import { NavigationModule } from './modules/Navigation'
 import { ObjectRef, Position, SpinSpeed, spinSystem, syncObject3DSystem } from './ecs'
 import { physicsEnabled, readPhysicsState } from '../editor/physicsSettings'
 import { ensureProject } from '../editor/projectFs'
+import { Particles } from './vfx/Particles'
+import { Trail } from './vfx/Trail'
 
 import { DEFAULT_FLAGS, compileTSLMaterial, presetById } from '../editor/tsl'
 
@@ -180,6 +182,49 @@ camera.position.set(6.2, 4.2, 7.4)
 camera.lookAt(0, 0, 0)
 modules.orbitControls.controls.target.set(0, 0, 0)
 modules.orbitControls.controls.update()
+
+// P13: dedicated TrailMover + Trail + GPUParticles auto burst (done-when proof).
+const trailMoverMaterial = compileTSLMaterial(lit.source, { ...DEFAULT_FLAGS })
+trailMoverMaterial.name = `${lit.name} TrailMover`
+trailMoverMaterial.userData.tslSource = lit.source
+const trailMover = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 12), trailMoverMaterial)
+trailMover.name = 'TrailMover'
+trailMover.position.set(0, 1.2, 3)
+trailMover.castShadow = true
+scene.add(trailMover)
+
+const trail = new Trail(scene, trailMover, { maxPoints: 48, width: 0.1 })
+const particles = new Particles(renderer as THREE.WebGPURenderer, trailMover, {
+  capacity: 512,
+  lifetime: 0.8,
+  speed: 2.2,
+  size: 0.12,
+  color: 0xffaa44,
+  gravity: new THREE.Vector3(0, -2, 0),
+})
+particles.emitting = true
+
+let burstTimer = 0
+const burstOrigin = new THREE.Vector3()
+const particleMeshId = particles.mesh.uuid
+starter.ctx.on(ThreeContextEvents.Update, () => {
+  const dt = starter.ctx.getDeltaTime()
+  const t = performance.now() * 0.001
+  trailMover.position.set(Math.cos(t * 0.7) * 2.4, 1.2 + Math.sin(t * 1.3) * 0.35, 3 + Math.sin(t * 0.7) * 2.4)
+  trailMover.updateMatrixWorld(true)
+  trail.update(dt)
+  burstTimer += dt
+  if (particles.emitting && burstTimer >= 1.5) {
+    burstTimer = 0
+    trailMover.getWorldPosition(burstOrigin)
+    particles.emit(burstOrigin, 32)
+    if (particles.mesh.uuid !== particleMeshId) {
+      console.warn('[particles] draw mesh was replaced; reuse failed')
+    }
+  }
+  particles.update(dt, { editMode: false, visible: true })
+})
+console.info('[particles] P13 demo: TrailMover + Trail + GPUParticles auto burst (mesh', particleMeshId, ')')
 
 const hideProfiler = () => {
   try { starter.ctx.modules.inspector.inspector.setVisible(false) } catch { /* mounts lazily */ }

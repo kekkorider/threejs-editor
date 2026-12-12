@@ -126,6 +126,8 @@ flowchart LR
 | `src/webgl/modules/Ecs.ts` | Koota ECS module (`modules.ecs`). |
 | `src/webgl/ecs/` | ECS traits and systems. |
 | `src/webgl/modules/Navigation.ts` | Recast navmesh bake and `findPath` (`modules.navigation`). |
+| `src/webgl/vfx/Particles.ts` | WebGPU TSL compute particle bursts (`GPUParticles`). |
+| `src/webgl/vfx/Trail.ts` | Object-follow ribbon trail. |
 
 ## See also
 

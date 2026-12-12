@@ -35,6 +35,8 @@
         <EnvironmentSection />
         <BodySection />
         <AudioSection />
+        <ParticlesSection />
+        <TrailSection />
         <GridSection />
         <TransformSection />
         <CameraSection />
@@ -53,6 +55,8 @@ import { computed } from 'vue'
 import { kindClass, kindIcon } from '../../lib/format'
 import { useEditorStore } from '../../stores/editor'
 import AudioSection from '../inspector/AudioSection.vue'
+import ParticlesSection from '../inspector/ParticlesSection.vue'
+import TrailSection from '../inspector/TrailSection.vue'
 import BodySection from '../inspector/BodySection.vue'
 import CameraSection from '../inspector/CameraSection.vue'
 import ComponentSection from '../inspector/ComponentSection.vue'

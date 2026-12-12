@@ -16,6 +16,8 @@ export function kindIcon(kind: NodeKind): string {
   if (kind === 'Body') return 'body'
   if (kind === 'AudioListener') return 'audio-listener'
   if (kind === 'AudioPlayer') return 'audio-player'
+  if (kind === 'GPUParticles') return 'particles'
+  if (kind === 'Trail') return 'trail'
   return 'node'
 }
 
@@ -26,5 +28,6 @@ export function kindClass(kind: NodeKind): string {
   if (kind === 'WorldEnvironment') return 'world'
   if (kind === 'Body') return 'body'
   if (kind === 'AudioListener' || kind === 'AudioPlayer') return 'audio'
+  if (kind === 'GPUParticles' || kind === 'Trail') return 'component'
   return 'light'
 }
