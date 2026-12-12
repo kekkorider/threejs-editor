@@ -67,6 +67,7 @@ import type { BodySettings } from '../physicsBody'
 import type { AudioSettings } from '../audioSettings'
 import type { ParticlesSettings } from '../particlesSettings'
 import type { TrailSettings } from '../trailSettings'
+import type { ControlSettings } from '../controlSettings'
 import {
   ensureImportSidecar,
   isImportableAssetPath,
@@ -197,6 +198,9 @@ export interface InspectorView {
   } | null
   trail: {
     settings: TrailSettings
+  } | null
+  control: {
+    settings: ControlSettings
   } | null
 }
 
@@ -645,6 +649,7 @@ export const useEditorStore = defineStore('editor', () => {
       audio: engine.audioInspector(node),
       particles: engine.particlesInspector(node),
       trail: engine.trailInspector(node),
+      control: engine.controlInspector(node),
     }
   }
 
@@ -3043,6 +3048,14 @@ export const useEditorStore = defineStore('editor', () => {
           engine.createGPUParticles(parentId, draft.name)
         } else if (draft.kind === 'Trail') {
           engine.createTrail(parentId, draft.name)
+        } else if (draft.kind === 'CanvasLayer') {
+          engine.createCanvasLayer(parentId, draft.name)
+        } else if (draft.kind === 'Panel') {
+          engine.createPanel(parentId, draft.name)
+        } else if (draft.kind === 'Label') {
+          engine.createLabel(parentId, draft.name)
+        } else if (draft.kind === 'Button') {
+          engine.createButton(parentId, draft.name)
         } else if (draft.kind === 'Camera3D') {
           engine.createCamera({
             name: draft.name,
@@ -3669,6 +3682,18 @@ export const useEditorStore = defineStore('editor', () => {
   function resetTrail(id: string, key: keyof TrailSettings): void {
     record(`Reset ${nodeLabel(id)}`, () => {
       engine.resetTrail(id, key)
+    })
+  }
+
+  function editControl(id: string, label: string, mutate: (settings: ControlSettings) => void): void {
+    record(`${label} ${nodeLabel(id)}`, () => {
+      engine.updateControl(id, mutate)
+    })
+  }
+
+  function resetControl(id: string, key: keyof ControlSettings): void {
+    record(`Reset ${nodeLabel(id)}`, () => {
+      engine.resetControl(id, key)
     })
   }
 
@@ -4512,6 +4537,8 @@ export const useEditorStore = defineStore('editor', () => {
     resetParticles,
     editTrail,
     resetTrail,
+    editControl,
+    resetControl,
     sceneNodePaths,
   }
 })

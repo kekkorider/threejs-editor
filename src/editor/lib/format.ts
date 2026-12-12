@@ -18,6 +18,10 @@ export function kindIcon(kind: NodeKind): string {
   if (kind === 'AudioPlayer') return 'audio-player'
   if (kind === 'GPUParticles') return 'particles'
   if (kind === 'Trail') return 'trail'
+  if (kind === 'CanvasLayer') return 'canvas-layer'
+  if (kind === 'Panel') return 'hud-panel'
+  if (kind === 'Label') return 'hud-label'
+  if (kind === 'Button') return 'hud-button'
   return 'node'
 }
 
@@ -29,5 +33,6 @@ export function kindClass(kind: NodeKind): string {
   if (kind === 'Body') return 'body'
   if (kind === 'AudioListener' || kind === 'AudioPlayer') return 'audio'
   if (kind === 'GPUParticles' || kind === 'Trail') return 'component'
+  if (kind === 'CanvasLayer' || kind === 'Panel' || kind === 'Label' || kind === 'Button') return 'component'
   return 'light'
 }

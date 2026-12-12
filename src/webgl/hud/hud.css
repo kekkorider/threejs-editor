@@ -1,0 +1,150 @@
+/* Gameplay HUD overlay (not editor chrome). Tokens live here, not in editor tokens.css. */
+
+.hud-root {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	pointer-events: none;
+	box-sizing: border-box;
+	padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0)
+		env(safe-area-inset-left, 0);
+	font-family: var(--hud-font-family, system-ui, sans-serif);
+	color: var(--hud-font-color, #f2f2f2);
+	opacity: 1;
+	transition: none;
+}
+
+.hud-root[aria-hidden='true'] {
+	visibility: hidden;
+}
+
+.hud-interactive {
+	pointer-events: auto;
+}
+
+.hud-chrome {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.hud-status {
+	position: absolute;
+	top: 12px;
+	left: 12px;
+	max-width: min(48%, 28rem);
+	font-size: var(--hud-font-size, 14px);
+	font-weight: var(--hud-font-weight, 600);
+	line-height: 1.3;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+.hud-prompt {
+	position: absolute;
+	bottom: 16px;
+	left: 50%;
+	transform: translateX(-50%);
+	max-width: min(80%, 36rem);
+	text-align: center;
+	font-size: var(--hud-font-size, 13px);
+	font-weight: var(--hud-font-weight, 500);
+	opacity: 0.92;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+.hud-mute {
+	position: absolute;
+	top: 12px;
+	right: 12px;
+	min-width: 4.5rem;
+	padding: var(--hud-padding, 0.35rem 0.7rem);
+	border: var(--hud-border-width, 1px) solid var(--hud-border-color, rgba(255, 255, 255, 0.28));
+	border-radius: var(--hud-radius, 4px);
+	background: var(--hud-bg, rgba(12, 14, 18, 0.72));
+	color: var(--hud-font-color, #f2f2f2);
+	font: inherit;
+	font-size: var(--hud-font-size, 12px);
+	font-weight: var(--hud-font-weight, 600);
+	cursor: pointer;
+}
+
+.hud-mute:hover {
+	filter: brightness(1.08);
+}
+
+.hud-layer {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.hud-type-Panel {
+	position: absolute;
+	box-sizing: border-box;
+	background: var(--hud-bg, rgba(12, 14, 18, 0.55));
+	border: var(--hud-border-width, 1px) solid var(--hud-border-color, rgba(255, 255, 255, 0.18));
+	border-radius: var(--hud-radius, 6px);
+	padding: var(--hud-padding, 0.75rem);
+	color: var(--hud-font-color, #f2f2f2);
+	font-size: var(--hud-font-size, 14px);
+	font-weight: var(--hud-font-weight, 500);
+}
+
+.hud-type-Label {
+	position: absolute;
+	box-sizing: border-box;
+	color: var(--hud-font-color, #f2f2f2);
+	font-size: var(--hud-font-size, 14px);
+	font-weight: var(--hud-font-weight, 600);
+	line-height: 1.3;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+	white-space: pre-wrap;
+}
+
+.hud-type-Button {
+	position: absolute;
+	box-sizing: border-box;
+	padding: var(--hud-padding, 0.35rem 0.7rem);
+	border: var(--hud-border-width, 1px) solid var(--hud-border-color, rgba(255, 255, 255, 0.28));
+	border-radius: var(--hud-radius, 4px);
+	background: var(--hud-bg, rgba(12, 14, 18, 0.72));
+	color: var(--hud-font-color, #f2f2f2);
+	font: inherit;
+	font-size: var(--hud-font-size, 12px);
+	font-weight: var(--hud-font-weight, 600);
+	cursor: pointer;
+}
+
+.hud-type-Button:hover {
+	filter: brightness(1.08);
+}
+
+.hud-anchor-top-left {
+	top: 0;
+	left: 0;
+}
+
+.hud-anchor-top-right {
+	top: 0;
+	right: 0;
+}
+
+.hud-anchor-bottom-left {
+	bottom: 0;
+	left: 0;
+}
+
+.hud-anchor-bottom-right {
+	bottom: 0;
+	right: 0;
+}
+
+.hud-anchor-center {
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+}
+
+.hud-anchor-full {
+	inset: 0;
+}

@@ -121,6 +121,13 @@ GPUParticles runs WebGPU TSL compute bursts with an Emitting preview in the edit
 Trail follows a Target NodePath as an object ribbon.
 See [[Particles]].
 
+## UI / HUD
+
+Create Node → UI adds `CanvasLayer`, `Panel`, `Label`, and `Button`.
+These nodes are empty Object3D markers.
+Their look is an HTML overlay driven by `modules.hud`.
+See [[HUD]].
+
 ## What is not a node
 
 The grid is not a node.
@@ -136,6 +143,7 @@ The scene file does not store them as nodes.
 [[Animation]]
 [[Audio]]
 [[Particles]]
+[[HUD]]
 [[Components]]
 [[Scene file format]]
 [[Limits]]

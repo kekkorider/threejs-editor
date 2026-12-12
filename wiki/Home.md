@@ -105,6 +105,7 @@ flowchart TD
 | Play audio | [[Audio]] |
 | Bake a navmesh / find a path | [[Navigation]] |
 | Emit particles / trails | [[Particles]] |
+| Show a gameplay HUD | [[HUD]] |
 | Undo an edit | [[History]] |
 | Read the code path | [[Architecture]] |
 | Read the save schema | [[Scene file format]] |

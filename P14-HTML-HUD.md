@@ -71,11 +71,13 @@ todos:
     status: pending
 ---
 
-# P14 — HTML HUD (planning only)
+# P14 — HTML HUD
 
 **Phase.** **P14** — HTML HUD module.
 
-**Branch.** `roadmap/p14-html-hud` (planning only; no repo code edits, no commits).
+**Status.** Implemented on `roadmap/p14-html-hud`. This document remains the design plan.
+
+**Branch.** `roadmap/p14-html-hud`.
 
 **Base.** Latest `origin/main` (P13 merged).
 

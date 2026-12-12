@@ -135,6 +135,14 @@ When a feature lands, move it from **Not yet** into **Already in place**. Do not
 - No CPUParticles, attractors, collision, or particle trails yet.
 - Human setup guide: [wiki/Particles.md](wiki/Particles.md).
 
+### HUD / UI
+
+- Runtime `HudModule` (`modules.hud`) owns a DOM overlay: status, prompt, mute. Mute calls `AudioModule.setMuted`. Overlay uses `pointer-events: none` with interactive children opting in.
+- Create Node → UI → `CanvasLayer`, `Panel`, `Label`, `Button` (no `3D` suffix). Markers are empty `Object3D`s; layout is CSS anchors on the overlay.
+- Themes are `.theme.json` resources applied as CSS variables and type / variation classes (not StyleBox resources). Inheritance follows the CSS cascade.
+- Buttons are interactive in Play only. Full Godot Control set, StyleBox, and 3D UI are not shipped.
+- Human setup guide: [wiki/HUD.md](wiki/HUD.md).
+
 ### Components
 
 - Components are three-start behaviors (`Object3DBehaviour`) stored as TypeScript files under `res://components`.
@@ -174,7 +182,8 @@ Build these in the order in [ROADMAP.md](ROADMAP.md). A half-wired Godot feature
 
 - Skeleton3D / bone Create Node tree (`ROADMAP` P8 shipped AnimationPlayer + bone visibility only).
 - NavigationRegion / NavigationAgent Create Node kinds (`ROADMAP` P12 shipped runtime bake + `findPath` only).
-- Labels and other 3D UI, only if a scene needs them.
+- Labels and other 3D UI, only if a scene needs them (screen HUD Labels are HTML via P14).
+- Full Control set, StyleBox resources, and theme editor UI beyond CSS-variable Themes.
 
 ### Resources and import
 

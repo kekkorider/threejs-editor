@@ -37,6 +37,8 @@
         <AudioSection />
         <ParticlesSection />
         <TrailSection />
+        <HudLayerSection />
+        <HudControlSection />
         <GridSection />
         <TransformSection />
         <CameraSection />
@@ -57,6 +59,8 @@ import { useEditorStore } from '../../stores/editor'
 import AudioSection from '../inspector/AudioSection.vue'
 import ParticlesSection from '../inspector/ParticlesSection.vue'
 import TrailSection from '../inspector/TrailSection.vue'
+import HudLayerSection from '../inspector/HudLayerSection.vue'
+import HudControlSection from '../inspector/HudControlSection.vue'
 import BodySection from '../inspector/BodySection.vue'
 import CameraSection from '../inspector/CameraSection.vue'
 import ComponentSection from '../inspector/ComponentSection.vue'

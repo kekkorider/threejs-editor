@@ -9,7 +9,7 @@ The Godot-facing contributor list is also in [GODOT.md](../GODOT.md) under **Not
 These nodes are not in the create list yet.
 
 - A Skeleton / Bone Create Node tree (roadmap later; **P8** ships AnimationPlayer + bone visibility only).
-- A 3D label, unless a later scene needs one.
+- A 3D label, unless a later scene needs one. Screen HUD Labels are HTML (see [[HUD]]).
 
 These resource tools are not finished yet.
 
@@ -21,7 +21,7 @@ These viewport and inspector tools are not finished yet.
 
 These gameplay systems are not in the runtime yet.
 
-- HTML HUD (**P14**), level flow (**P15**).
+- Level flow (**P15**).
 
 ## What does work (do not treat as missing)
 
@@ -31,6 +31,7 @@ These gameplay systems are not in the runtime yet.
 - Create Node → Audio adds `AudioListener` and `AudioPlayer`. Play mixes music and ui buses through Three.js audio. See [[Audio]].
 - Koota ECS via `EcsModule` (`modules.ecs`). Boot shows a spinning `EcsCube` driven by traits. There is no Create Node for ECS entities yet. See [[Architecture]] and [[Components]].
 - Recast navmesh via `NavigationModule` (`modules.navigation`). Boot bakes the Floor mesh and draws a debug path. There is no Create Node for navigation regions or agents yet. See [[Navigation]].
+- HTML HUD via `HudModule` (`modules.hud`). Status and mute work from code. Create Node → UI adds CanvasLayer, Panel, Label, and Button. Themes use CSS variables. See [[HUD]].
 - The File system dock shows the on-disk tree for `res://`.
 
 ## History limits

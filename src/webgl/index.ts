@@ -24,6 +24,7 @@ import { FollowCameraModule } from './modules/FollowCamera'
 import { AudioModule } from './modules/Audio'
 import { EcsModule } from './modules/Ecs'
 import { NavigationModule } from './modules/Navigation'
+import { HudModule } from './modules/Hud'
 import { ObjectRef, Position, SpinSpeed, spinSystem, syncObject3DSystem } from './ecs'
 import { physicsEnabled, readPhysicsState } from '../editor/physicsSettings'
 import { ensureProject } from '../editor/projectFs'
@@ -46,6 +47,7 @@ starter.addModules({
   audio: new AudioModule(),
   ecs: new EcsModule(),
   navigation: new NavigationModule(),
+  hud: new HudModule(),
 })
 
 const { scene, renderer, camera, modules, scenePass, renderPipeline } = starter.ctx
@@ -225,6 +227,12 @@ starter.ctx.on(ThreeContextEvents.Update, () => {
   particles.update(dt, { editMode: false, visible: true })
 })
 console.info('[particles] P13 demo: TrailMover + Trail + GPUParticles auto burst (mesh', particleMeshId, ')')
+
+// P14: DOM HUD status + mute (done-when proof). Interactive after first pointer (Play also enables).
+modules.hud.setStatus('HUD ready')
+modules.hud.setPrompt('Mute toggles audio without blocking the canvas')
+modules.hud.setInteractive(true)
+console.info('[hud] P14 demo: status + mute → audio.setMuted')
 
 const hideProfiler = () => {
   try { starter.ctx.modules.inspector.inspector.setVisible(false) } catch { /* mounts lazily */ }
